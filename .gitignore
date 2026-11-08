@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+api/uploads/
+*.log
+playwright-report/
+test-results/
+.sites-runtime/
+.mysql/
+.opencode-agentshop-key
+.env.*
+!.env.example
+*.rar
+*.zip
+*.pem
+*.key

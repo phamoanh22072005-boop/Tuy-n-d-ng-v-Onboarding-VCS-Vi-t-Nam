@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "name": "@vcs/frontend",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite --host 127.0.0.1",
+    "test": "tsx --test tests/*.test.ts",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "@types/react-dom": "^19.2.2",
+    "@types/node": "^24.7.2",
+    "@types/react": "^19.2.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9",
+    "prettier": "^3.9.9",
+    "tsx": "^4.20.6"
+  },
+  "type": "module",
+  "dependencies": {
+    "react-router-dom": "^7.9.4",
+    "zustand": "^5.0.8",
+    "react": "^19.2.0",
+    "zod": "^4.1.12",
+    "recharts": "^3.3.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.65.0",
+    "lucide-react": "^0.468.0",
+    "@hookform/resolvers": "^5.2.2",
+    "@radix-ui/react-dialog": "^1.1.15"
+  },
+  "private": true
+}

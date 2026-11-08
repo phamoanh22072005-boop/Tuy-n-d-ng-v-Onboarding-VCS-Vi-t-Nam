@@ -1,0 +1,20 @@
+name: vcs_main
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:3307:3306"
+    environment:
+      MYSQL_DATABASE: vcs_talent
+      MYSQL_USER: vcs
+      MYSQL_PASSWORD: ${DB_PASSWORD:-vcs_local_2026}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-vcs_root_local_2026}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+volumes:
+  mysql_data:

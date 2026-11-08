@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>VCS Talent — Tài liệu bàn giao và hướng dẫn sử dụng</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 18mm; }
+* { box-sizing: border-box; }
+body { margin:0; color:#243247; background:#fff; font:11pt/1.5 "Segoe UI",Arial,sans-serif; }
+.page { break-after:page; padding:0; }
+.page:last-child { break-after:auto; }
+h1 { font-size:26pt; line-height:1.18; color:#12365b; margin:8px 0 20px; }
+h2 { font-size:21pt; line-height:1.22; color:#12365b; margin:8px 0 18px; }
+h3 { font-size:12pt; color:#126c77; margin:17px 0 6px; }
+p { margin:7px 0; } ul,ol { padding-left:21px; margin:7px 0; } li { margin:4px 0; }
+.eyebrow { color:#16818a; font-size:9pt; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; }
+.lead { font-size:13pt; color:#566b7e; }
+.note { padding:11px 14px; border-left:4px solid #16818a; background:#edf7f8; margin:13px 0; }
+.warn { border-left-color:#b77b24; background:#fff7e9; }
+.small { font-size:9pt; color:#566b7e; }
+table { width:100%; border-collapse:collapse; margin:11px 0; font-size:9.5pt; }
+th { background:#12365b; color:white; text-align:left; font-weight:600; }
+td,th { border:1px solid #d8e2eb; padding:7px 9px; vertical-align:top; }
+tr:nth-child(even) td { background:#f4f7fa; }
+code { font:9.5pt Consolas,monospace; overflow-wrap:anywhere; }
+pre { background:#f0f4f8; border:1px solid #d8e2eb; border-radius:5px; padding:11px 13px; font:9pt/1.5 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.flow { border:1px solid #b9d8df; padding:15px; text-align:center; color:#12365b; background:#f3f9fb; font-weight:600; margin:13px 0; }
+.cover { padding-top:48px; }
+.cover h1 { font-size:38pt; margin-top:30px; }
+.cover .band { width:70px; height:7px; background:#16818a; margin:26px 0; }
+.cover table { margin-top:40px; }
+.toc td:first-child { width:45px; font-weight:700; color:#16818a; }
+.check { list-style:none; padding-left:0; } .check li:before { content:"□ "; color:#16818a; font-weight:bold; }
+a { color:#126c77; text-decoration:none; }
+@media screen { body { background:#e8eef3; } .page { width:178mm; min-height:263mm; margin:20px auto; background:white; padding:12mm; box-shadow:0 3px 20px #12365b20; } }
+</style>
+</head>
+<body>
+<section class="page cover">
+<div class="eyebrow">Hồ sơ bàn giao • Phiên bản 1.0 • 31/10/2026</div>
+<h1>VCS TALENT</h1>
+<div class="band"></div>
+<p class="lead">TÀI LIỆU BÀN GIAO<br>VÀ HƯỚNG DẪN SỬ DỤNG</p>
+<p>Hệ thống quản lý tuyển dụng, tiếp nhận nhân viên<br>và theo dõi hội nhập có tích hợp AI hỗ trợ rà soát CV.</p>
+<table>
+<tr><th>Thông tin</th><th>Nội dung</th></tr>
+<tr><td>Đối tượng tiếp nhận</td><td>Sinh viên thực hiện đồ án tốt nghiệp; người vận hành và phát triển tiếp hệ thống</td></tr>
+<tr><td>Phạm vi bàn giao</td><td>Sử dụng • Cài đặt • Kiến trúc • Database • AI • Vận hành • Demo bảo vệ</td></tr>
+<tr><td>Sinh viên / nhóm</td><td>................................................................</td></tr>
+<tr><td>Giảng viên hướng dẫn</td><td>................................................................</td></tr>
+<tr><td>Đơn vị / người bàn giao</td><td>................................................................</td></tr>
+</table>
+<div class="note">Tài liệu được đối chiếu với mã nguồn tại thời điểm bàn giao. Các ảnh chụp, số liệu kiểm thử và kết quả thực nghiệm trong báo cáo tốt nghiệp cần được sinh viên tự thực hiện, lưu minh chứng và cập nhật theo môi trường của mình.</div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Điểm bắt đầu</div><h2>01. Cách dùng tài liệu</h2>
+<p>Tài liệu này giúp người nhận <b>chạy được dự án, hiểu quy trình, tìm được mã nguồn cần sửa và trình bày được nguyên lý hoạt động</b>. Đây là hướng dẫn bàn giao phần mềm, không thay thế toàn bộ báo cáo đồ án theo mẫu của trường.</p>
+<table class="toc">
+<tr><th>Mục</th><th>Nội dung / số trang</th></tr>
+<tr><td>01</td><td>Cách dùng tài liệu — trang 2</td></tr>
+<tr><td>02</td><td>Tổng quan và quy trình nghiệp vụ — trang 3</td></tr>
+<tr><td>03</td><td>Cài đặt và chạy trên Windows — trang 4</td></tr>
+<tr><td>04</td><td>Cấu hình, địa chỉ truy cập và Cloudflare — trang 5</td></tr>
+<tr><td>05</td><td>Đăng nhập, vai trò và thao tác chung — trang 6</td></tr>
+<tr><td>06</td><td>Đề xuất, kế hoạch và tin tuyển dụng — trang 7</td></tr>
+<tr><td>07</td><td>Ứng viên và rà soát CV bằng AI — trang 8</td></tr>
+<tr><td>08</td><td>Phỏng vấn, đánh giá và offer — trang 9</td></tr>
+<tr><td>09</td><td>Hồ sơ nhân viên và hội nhập — trang 10</td></tr>
+<tr><td>10</td><td>Thử việc, báo cáo và quản trị — trang 11</td></tr>
+<tr><td>11</td><td>Kiến trúc và cấu trúc mã nguồn — trang 12</td></tr>
+<tr><td>12</td><td>Database và lưu trữ tệp — trang 13</td></tr>
+<tr><td>13</td><td>Luồng kỹ thuật AI và tích hợp — trang 14</td></tr>
+<tr><td>14</td><td>Vận hành, sao lưu và xử lý lỗi — trang 15</td></tr>
+<tr><td>15</td><td>Kiểm thử và kịch bản bảo vệ — trang 16</td></tr>
+<tr><td>16</td><td>Checklist bàn giao và phát triển tiếp — trang 17</td></tr>
+</table>
+<h3>Lộ trình đọc đề xuất</h3>
+<p><b>Chạy lần đầu:</b> mục 03–05. <b>Học nghiệp vụ:</b> mục 06–10. <b>Hiểu để sửa và bảo vệ:</b> mục 11–15. <b>Nghiệm thu:</b> mục 16.</p>
+<p class="small">Quy ước: các đường dẫn tệp tính từ thư mục gốc dự án. Các lệnh có ghi “tại thư mục gốc” phải chạy nơi có package.json của VCS Talent. Dữ liệu minh họa cần là dữ liệu giả, dùng email thử nghiệm do người vận hành kiểm soát.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Hiểu sản phẩm</div><h2>02. Tổng quan hệ thống</h2>
+<p><b>VCS Talent</b> hỗ trợ quản lý quá trình từ phát sinh nhu cầu tuyển dụng đến tiếp nhận và đánh giá nhân viên trong giai đoạn hội nhập. Hệ thống có giao diện nội bộ và các trang công khai dành cho ứng viên/nhân viên mới.</p>
+<div class="flow">Nhu cầu tuyển dụng → Kế hoạch được duyệt → JD và tin tuyển dụng<br>↓<br>Ứng tuyển + CV → AI hỗ trợ → HR sàng lọc → Phỏng vấn, đánh giá<br>↓<br>Offer được duyệt → Ứng viên nhận việc → Hồ sơ nhân viên<br>↓<br>Hội nhập, bàn giao → Báo cáo thử việc → Đánh giá và quyết định</div>
+<table>
+<tr><th>Nhóm chức năng</th><th>Giá trị và dữ liệu chính</th></tr>
+<tr><td>Chuẩn bị tuyển dụng</td><td>Đề xuất, kế hoạch, vị trí, mô tả công việc, bộ bài test, tin đăng</td></tr>
+<tr><td>Quản lý ứng viên</td><td>Hồ sơ, CV, bằng chứng đối chiếu JD, lịch phỏng vấn và phiếu đánh giá</td></tr>
+<tr><td>Mời nhận việc</td><td>Offer, phê duyệt, thư mời và phản hồi của ứng viên</td></tr>
+<tr><td>Tiếp nhận nhân viên</td><td>Hồ sơ nhân viên, phiếu thông tin, checklist tài liệu, hội nhập và bàn giao</td></tr>
+<tr><td>Đánh giá, điều hành</td><td>Thử việc, tổng quan, báo cáo, người dùng, vai trò và quyền</td></tr>
+</table>
+<h3>Các nguyên tắc cần hiểu trước khi thao tác</h3>
+<ul>
+<li><b>Không nhảy bước:</b> offer được duyệt chưa đồng nghĩa ứng viên đã đồng ý nhận việc.</li>
+<li><b>Có phân quyền và phạm vi:</b> cùng một màn hình nhưng tài khoản khác nhau có thể thấy dữ liệu/nút khác nhau.</li>
+<li><b>AI là công cụ hỗ trợ:</b> việc không đọc được CV hoặc lỗi nhà cung cấp không phải kết luận ứng viên không đạt.</li>
+<li><b>Dữ liệu thay đổi có thể làm kết luận cũ hết hiệu lực:</b> cần kiểm tra lại nếu CV, JD hoặc phiếu đánh giá thay đổi.</li>
+</ul>
+<div class="note">Các hành động thực hiện theo trạng thái hiện tại của hồ sơ. Khi nút chưa xuất hiện, hãy kiểm tra vai trò, bản ghi liên quan và điều kiện nghiệp vụ trước khi coi đó là lỗi.</div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Khởi động</div><h2>03. Cài đặt và chạy Windows</h2>
+<h3>3.1. Chuẩn bị</h3>
+<ul><li>Node.js LTS; nên dùng bản 24.x như môi trường bàn giao. Helper chấp nhận 20.19+, 22.12+ hoặc 24+.</li><li>Docker Desktop đang chạy; Internet khi cài thư viện/tải image. Trình duyệt hiện đại, VS Code nếu chỉnh sửa mã nguồn.</li><li>Giải nén dự án vào thư mục có quyền ghi. Giữ nguyên <code>api/uploads</code> và dữ liệu MySQL được bàn giao.</li></ul>
+<h3>3.2. Cách nhanh bằng tệp CMD</h3>
+<ol><li>Mở Docker Desktop và chờ engine sẵn sàng.</li><li>Bấm đúp <code>CAI_MOI_TRUONG_VA_CHAY.cmd</code> tại thư mục gốc.</li><li>Nếu vừa cài Node/Docker, hoàn tất hướng dẫn cài đặt rồi chạy lại CMD.</li><li>Chờ xuất hiện <code>READY: http://127.0.0.1:3000</code>, sau đó mở địa chỉ này.</li></ol>
+<p>Helper giữ <code>.env</code> hiện có, khởi động MySQL, chỉ khởi tạo/seed khi DB hoàn toàn trống, chạy API/frontend nền và kiểm tra sức khỏe. Thư viện của mỗi ứng dụng được cài nếu chưa thiết lập.</p>
+<h3>3.3. Chạy thủ công để dễ quan sát log</h3>
+<p class="small">Tại thư mục gốc, cài dependencies và khởi động MySQL:</p>
+<pre>npm ci
+node scripts/setup-env.cjs
+docker compose -f api/compose.yaml --env-file api/.env up -d --wait mysql</pre>
+<p>Đối chiếu cấu hình DB trong <code>api/.env</code> với MySQL thực tế. Chỉ với <b>database mới</b>, chạy <code>npm run db:init</code>; nếu cần dữ liệu demo, bật <code>SEED_DEMO</code> theo mẫu rồi chạy <code>npm run db:seed</code>. Không seed lại DB có dữ liệu cần giữ.</p>
+<pre>npm run dev</pre>
+<p>Hoặc mở hai terminal: tại <code>api</code> chạy <code>npm run dev</code>; tại <code>frontend</code> chạy <code>npm run dev</code>. Nếu cài riêng từng ứng dụng, chạy <code>npm ci</code> trong thư mục tương ứng.</p>
+<div class="note warn">Dữ liệu DB nằm trong Docker volume; file upload nằm ngoài DB. Không xóa volume hoặc chạy lệnh reset để xử lý lỗi đăng nhập/cấu hình. Trình cài tự động chưa được kiểm chứng trên mọi máy Windows sạch.</div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Cấu hình và chia sẻ demo</div><h2>04. Địa chỉ, môi trường, tunnel</h2>
+<table><tr><th>Thành phần</th><th>Địa chỉ mặc định</th></tr><tr><td>Ứng dụng / tuyển dụng</td><td><code>http://127.0.0.1:3000</code> / <code>/careers</code></td></tr><tr><td>Kiểm tra API</td><td><code>http://127.0.0.1:4000/api/health</code></td></tr><tr><td>MySQL từ máy host</td><td><code>127.0.0.1:3307</code>; trong container: <code>3306</code></td></tr></table>
+<h3>4.1. Cấu hình trong api/.env</h3>
+<table><tr><th>Nhóm biến</th><th>Mục đích</th></tr><tr><td><code>PORT, NODE_ENV, APP_URL</code></td><td>Cổng/môi trường API và URL bên ngoài dùng cho ứng dụng/liên kết email</td></tr><tr><td><code>DB_HOST, DB_PORT, DB_NAME,<br>DB_USER, DB_PASSWORD</code></td><td>Kết nối MySQL; phải khớp môi trường Docker hoặc server đang dùng</td></tr><tr><td><code>JWT_SECRET, UPLOAD_DIR, SEED_DEMO</code></td><td>Khóa phiên đăng nhập tối thiểu 32 ký tự, nơi lưu tệp, cho phép seed demo</td></tr><tr><td><code>SMTP_HOST, SMTP_PORT, SMTP_USER,<br>SMTP_PASSWORD, SMTP_FROM</code></td><td>Gửi email thật; cần tài khoản SMTP riêng</td></tr><tr><td><code>TYPESAFE_ENABLED, TYPESAFE_API_KEY,<br>TYPESAFE_MODEL</code></td><td>Bật và cấu hình AI đối chiếu CV/JD</td></tr><tr><td><code>GEMINI_ENABLED, GEMINI_API_KEY,<br>GEMINI_MODEL, GEMINI_OCR_MODEL</code></td><td>Cấu hình Gemini, trong đó OCR phục vụ CV scan/ảnh</td></tr></table>
+<h3>4.2. Chạy qua Cloudflare Tunnel</h3>
+<p>Sau khi local hoạt động, mở terminal riêng và chạy:</p>
+<pre>cloudflared tunnel --url http://127.0.0.1:3000 --no-autoupdate</pre>
+<ol><li>Lấy URL HTTPS <code>*.trycloudflare.com</code> trong log.</li><li>Nếu gửi email demo, đặt <code>APP_URL</code> bằng URL công khai đó và khởi động lại API trước khi tạo liên kết mới.</li><li>Mở URL và kiểm tra thêm <code>/api/health</code>; kết quả cần có <code>status: ok</code> và <code>database: mysql</code>.</li></ol>
+<div class="note">Quick Tunnel đổi URL khi tạo phiên mới và cần máy chủ vẫn chạy. Khi URL thay đổi, kiểm tra lại các liên kết đã gửi. Đây là cách chia sẻ môi trường demo; triển khai ổn định cần tên miền, HTTPS và cấu hình vận hành riêng.</div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Hướng dẫn người dùng</div><h2>05. Đăng nhập và vai trò</h2>
+<p>Truy cập <code>/login</code>, nhập tài khoản được bàn giao. Với database được tạo đúng từ seed demo, các tên đăng nhập chuẩn là <code>admin</code>, <code>hr</code>, <code>manager</code>, <code>director</code>, <code>interviewer</code>; mật khẩu demo theo seed: <code>Vcs@2026Demo!</code>. Tài khoản hiện hữu có thể đã đổi mật khẩu.</p>
+<table><tr><th>Vai trò</th><th>Thao tác chính trong luồng chuẩn</th></tr>
+<tr><td>ADMIN</td><td>Quản lý tài khoản, vai trò, quyền và thực hiện nghiệp vụ được hệ thống cho phép</td></tr>
+<tr><td>HR</td><td>Duyệt nhu cầu, lập kế hoạch, đăng tin, quản lý ứng viên, chốt sàng lọc/phỏng vấn, offer, hồ sơ và thử việc</td></tr>
+<tr><td>DEPT_MANAGER</td><td>Đề xuất nhu cầu của phòng ban, phối hợp đánh giá ứng viên và đánh giá thử việc phòng ban</td></tr>
+<tr><td>DIRECTOR</td><td>Duyệt kế hoạch/offer; xem dữ liệu và báo cáo theo quyền được cấp</td></tr>
+<tr><td>INTERVIEWER</td><td>Xem lịch được phân công, ứng viên liên quan; tạo/cập nhật phiếu đánh giá theo phạm vi</td></tr>
+<tr><td>Ứng viên / nhân viên mới</td><td>Dùng trang công khai và liên kết riêng để ứng tuyển, phản hồi và bổ sung hồ sơ</td></tr></table>
+<h3>5.1. Thao tác dùng chung ở danh sách</h3>
+<ol><li>Chọn mục ở menu → tìm theo từ khóa → lọc trạng thái/phòng ban/vị trí nếu màn hình có hỗ trợ.</li><li>Chọn thêm mới → điền trường bắt buộc → kiểm tra bản ghi tham chiếu → lưu.</li><li>Mở chi tiết để xem thông tin, tệp đính kèm, lịch sử và thao tác theo trạng thái.</li><li>Chỉnh sửa khi được phép; xuất dữ liệu nếu có quyền và nút xuất trên màn hình.</li></ol>
+<h3>5.2. Tại sao không thấy cùng dữ liệu?</h3>
+<p>Quyền được lấy từ DB và kiểm tra lại ở backend. Trưởng phòng bị giới hạn theo phòng ban; người phỏng vấn theo lịch/email phân công và phiếu của mình. Vai trò tự tạo ban đầu không có quyền; cấp CRUD không tự cấp quyền phê duyệt theo vai trò nghiệp vụ.</p>
+<div class="note">Tài khoản demo chỉ dùng trong môi trường thử nghiệm. Khi bàn giao môi trường có thể truy cập công khai, người nhận cần quản lý tài khoản/mật khẩu theo phạm vi sử dụng thực tế.</div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Nghiệp vụ • giai đoạn 1</div><h2>06. Từ nhu cầu đến tin tuyển dụng</h2>
+<h3>6.1. Đề xuất tuyển dụng — /proposals</h3>
+<ol><li>Trưởng phòng tạo đề xuất thuộc phòng ban mình; điền vị trí, số lượng và thông tin theo biểu mẫu.</li><li>Lưu nháp, kiểm tra rồi gửi duyệt. HR đăng nhập để xem và chấp nhận, từ chối hoặc yêu cầu chỉnh sửa.</li><li>Nếu bị trả sửa, người tạo cập nhật và gửi lại. Có thể rút hồ sơ khi đang chờ theo quyền được cấp.</li></ol>
+<h3>6.2. Kế hoạch — /plans</h3>
+<p>HR tạo kế hoạch từ đề xuất đã được chấp nhận, hoàn thiện nội dung và gửi giám đốc phê duyệt. Kế hoạch cần được duyệt trước khi dùng làm tham chiếu bắt buộc ở bước sau.</p>
+<h3>6.3. Danh mục hỗ trợ đăng tin</h3>
+<table><tr><th>Trang</th><th>Cách dùng</th></tr><tr><td>Vị trí — <code>/positions</code></td><td>Quản lý danh mục vị trí; chọn nhất quán ở JD, tin và các hồ sơ liên quan</td></tr><tr><td>JD/JS — <code>/jobDescriptions</code></td><td>Khai báo mô tả, yêu cầu và tiêu chí; chọn đúng vị trí và trạng thái đang sử dụng</td></tr><tr><td>Bộ bài test — <code>/tests</code></td><td>Quản lý dữ liệu bài test phục vụ tuyển dụng theo biểu mẫu; không mặc định hiểu là nền tảng thi trực tuyến/chấm thi tự động</td></tr><tr><td>Tin tuyển dụng — <code>/jobs</code></td><td>Chọn JD phù hợp, kế hoạch liên quan theo yêu cầu, hạn nhận hồ sơ và nội dung tin; chuyển trạng thái đăng</td></tr></table>
+<h3>6.4. Kiểm tra ngoài giao diện nội bộ</h3>
+<p>Mở <code>/careers</code> bằng cửa sổ riêng: tin đúng trạng thái và còn hạn phải xuất hiện; chọn tin để xem chi tiết và ứng tuyển. Không dùng tin nháp/hết hạn để kiểm tra luồng nộp hồ sơ.</p>
+<div class="note warn">Hồ sơ có phê duyệt thường chỉ được sửa ở “Bản nháp” hoặc “Yêu cầu chỉnh sửa”. Việc tham chiếu đúng một ID nhưng sai trạng thái/vị trí vẫn có thể bị từ chối khi lưu.</div>
+<p class="small">Kết quả mong đợi để chuyển bước: một tin tuyển dụng đang đăng, còn hạn, gắn JD đang sử dụng và vị trí nhất quán.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Nghiệp vụ • giai đoạn 2</div><h2>07. Ứng viên và AI rà soát CV</h2>
+<h3>7.1. Ứng viên nộp hồ sơ</h3>
+<ol><li>Vào <code>/careers</code>, chọn tin đang nhận hồ sơ.</li><li>Điền thông tin, đính kèm CV hợp lệ và xác nhận đồng ý xử lý dữ liệu theo biểu mẫu.</li><li>Gửi hồ sơ, lưu thông tin phản hồi/liên kết được cấp. Kiểm tra email nếu SMTP đã cấu hình.</li></ol>
+<p>Hệ thống lưu ứng viên trước, sau đó worker xử lý AI. Trùng thông tin có thể được đánh dấu để HR kiểm tra, không tự suy ra hồ sơ không được nhận. Trang <code>/candidate-portal</code> dùng liên kết riêng được cấp để theo dõi tiến trình.</p>
+<h3>7.2. HR kiểm tra tại /candidates</h3>
+<ol><li>Mở hồ sơ, kiểm tra tin/JD nguồn, thông tin ứng viên và CV đính kèm.</li><li>Xem vùng kết quả AI: bằng chứng theo tiêu chí, thông tin còn thiếu và đề xuất hỗ trợ nếu có.</li><li>Nếu đang chờ/thử lại, kiểm tra trạng thái; nếu cần, yêu cầu đánh giá lại theo nút được cấp cho HR/Admin.</li><li>Đọc CV thực tế, kiểm tra từng nhận định, xác nhận đã rà soát và ghi lý do khi chốt sàng lọc.</li></ol>
+<table><tr><th>Trạng thái AI</th><th>Cách hiểu / xử lý</th></tr><tr><td><code>pending / processing</code></td><td>Đang đợi hoặc đang xử lý; không gửi lặp nhiều yêu cầu</td></tr><tr><td><code>retry_wait</code></td><td>Lỗi tạm thời; worker đã lên lịch thử lại</td></tr><tr><td><code>completed</code></td><td>Có kết quả; HR vẫn phải kiểm chứng</td></tr><tr><td><code>failed / needs_review</code></td><td>Cần đọc lý do và xử lý thủ công hoặc sửa điều kiện đầu vào</td></tr><tr><td><code>not_configured / skipped</code></td><td>Thiếu cấu hình hoặc bỏ qua vì điều kiện nguồn; không phải ứng viên bị loại</td></tr></table>
+<div class="note"><b>AI có lưu DB:</b> kết quả nằm tại <code>candidates.data.aiReview</code>; tiến trình tự động tại <code>data.automaticAiReview</code>. Tải lại trang không làm mất kết quả đã lưu. Khi CV/JD thay đổi, kết quả cũ có thể không còn hợp lệ để chốt quyết định.</div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Nghiệp vụ • giai đoạn 3</div><h2>08. Phỏng vấn, đánh giá và offer</h2>
+<h3>8.1. Tổ chức phỏng vấn — /interviews</h3>
+<ol><li>HR tạo lịch cho ứng viên; điền thời gian, hình thức/địa điểm và người tham gia.</li><li>Kiểm tra nội dung rồi gửi thư mời. Lịch tạo mới ở trạng thái chưa gửi không được coi là ứng viên đã xác nhận.</li><li>Ứng viên mở liên kết <code>/interview-response</code> và phản hồi.</li><li>Sau khi có xác nhận tham gia và thực hiện buổi phỏng vấn, cập nhật hoàn thành theo điều kiện hệ thống.</li></ol>
+<p>Lịch đã gửi không sửa tùy ý nội dung chính. Nếu cần thay đổi, dùng luồng hủy và tạo lịch mới để giữ nhất quán thông báo.</p>
+<h3>8.2. Phiếu đánh giá — /evaluations</h3>
+<p>Người được phân công mở ứng viên/lịch liên quan, tạo phiếu đánh giá và hoàn thiện các tiêu chí. Phiếu phải gắn đúng ứng viên và lịch đã hoàn thành. HR xem tổng hợp rồi ghi nhận kết luận phỏng vấn.</p>
+<div class="note">Offer cần kết luận “Phù hợp” của HR còn hiệu lực dựa trên phiếu đánh giá hiện tại. Sửa phiếu sau khi đã kết luận có thể làm kết luận hết hiệu lực. Khi offer chờ duyệt/đã chấp nhận, hệ thống chặn thay đổi phiếu liên quan.</div>
+<h3>8.3. Offer — /offers</h3>
+<ol><li>HR tạo offer từ ứng viên đủ điều kiện, nhập thông tin công việc, lương, ngày nhận việc và thời hạn phản hồi theo form.</li><li>Gửi giám đốc phê duyệt; xử lý trường hợp trả sửa/từ chối.</li><li>Sau khi duyệt, gửi thư mời. Ứng viên phản hồi qua <code>/offer-response</code>.</li><li>Khi ứng viên đồng ý nhận việc, kiểm tra liên kết hồ sơ nhân viên và các bước tiếp nhận tiếp theo.</li></ol>
+<p>Không tạo song song nhiều lời mời đang chờ/đã nhận việc cho cùng ứng viên. Hạn phản hồi không vượt mốc nhận việc 08:00 theo quy tắc hiện tại; hệ thống xử lý deadline theo giờ Việt Nam.</p>
+<p class="small">Minh chứng nên chụp khi làm báo cáo: lịch đã được xác nhận, phiếu đánh giá, kết luận HR, offer đã duyệt và phản hồi nhận việc. Dùng dữ liệu giả và che token liên kết cá nhân.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Nghiệp vụ • giai đoạn 4</div><h2>09. Hồ sơ nhân viên và hội nhập</h2>
+<h3>9.1. Hồ sơ nhân viên — /employeeFiles</h3>
+<p>Sau khi ứng viên nhận offer, HR kiểm tra hồ sơ liên kết đúng ứng viên/offer. Gửi các liên kết cần thiết để nhân viên khai thông tin và nộp tài liệu. Phiếu thông tin cá nhân dùng trang <code>/employee-questionnaire</code>; tài liệu dùng <code>/employee-documents</code>.</p>
+<h3>9.2. Kiểm tra checklist tài liệu</h3>
+<table><tr><th>Nhóm</th><th>Thành phần cần theo dõi</th></tr><tr><td>Giấy tờ / thông tin</td><td>CCCD; sơ yếu lý lịch; khám sức khỏe; bằng cấp/chứng chỉ; BHXH</td></tr><tr><td>Thỏa thuận / hợp đồng</td><td>Hợp đồng thử việc; cam kết bảo mật; hợp đồng lao động</td></tr></table>
+<ol><li>HR gửi liên kết cho nhân viên → nhân viên upload/khai bổ sung.</li><li>HR mở từng mục, kiểm tra nội dung và xác nhận hợp lệ hoặc trả bổ sung kèm ghi chú rõ ràng.</li><li>Kiểm tra đủ <b>8 nhóm</b> theo quy tắc hiện hành trước khi thực hiện các bước bàn giao yêu cầu đủ hồ sơ.</li></ol>
+<div class="note">“Đã upload” khác với “đã được HR xác nhận”. Khi một tài liệu bị trả bổ sung, cần nộp lại đúng mục rồi HR kiểm tra lại.</div>
+<h3>9.3. Hội nhập — /onboarding</h3>
+<p>Mở hồ sơ hội nhập đúng offer; theo dõi người phụ trách, thời gian thử việc, các hoạt động hội nhập và phần bàn giao. Cập nhật bằng hành động nghiệp vụ trên giao diện, không sửa trực tiếp JSON để bỏ qua điều kiện.</p>
+<h3>9.4. Thiết bị và tài khoản</h3>
+<p>Mỗi phần bàn giao đi theo trạng thái <code>planned → delivered → received</code>: đã lên kế hoạch, đã bàn giao, người nhận đã xác nhận. Chỉ ghi nội dung hoặc đánh dấu một checkbox không thay cho việc xác nhận nhận đủ.</p>
+<p>Để đánh giá cuối thử việc, cần hoàn tất bốn hoạt động hội nhập, nhận thiết bị/tài khoản và đủ hồ sơ theo yêu cầu hệ thống. Trang <code>/documents</code> quản lý danh mục/bản ghi tài liệu theo quyền; tài liệu theo từng nhân viên vẫn cần kiểm tra ở hồ sơ liên quan.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Nghiệp vụ • hoàn tất và quản trị</div><h2>10. Thử việc, báo cáo, quản trị</h2>
+<h3>10.1. Đánh giá thử việc — /onboardingEvaluations</h3>
+<ol><li>HR gửi liên kết báo cáo <code>/probation-report</code>; nhân viên báo cáo kết quả, khó khăn và đề xuất.</li><li>Phòng ban đánh giá khi đủ điều kiện; ghi nhận nhận xét và đề xuất.</li><li>HR đánh giá sau khi có đánh giá phòng ban còn hiệu lực và đến hạn theo quy tắc.</li><li>HR/Admin ghi nhận quyết định: chính thức, chấm dứt hoặc gia hạn theo lựa chọn hợp lệ.</li></ol>
+<p>Báo cáo mới hoặc đánh giá phòng ban thay đổi có thể làm đánh giá HR cũ hết hiệu lực. Quyết định phải khớp đề xuất phòng ban; ngày hiệu lực không trước hôm nay hoặc mốc thử việc liên quan. Nếu nhập KPI, tổng trọng số phải bằng <b>100%</b>.</p>
+<div class="note">Không sửa ngày ở DB để ép demo một nhân viên chưa đến hạn. Chuẩn bị hồ sơ demo có thời điểm phù hợp từ trước hoặc trình bày thông báo điều kiện mà hệ thống đang kiểm soát.</div>
+<h3>10.2. Tổng quan và báo cáo</h3>
+<p>Trang <code>/</code> hỗ trợ theo dõi tổng quan; <code>/reports</code> dùng bộ lọc kỳ và thông tin liên quan để xem thống kê. Kiểm tra phạm vi dữ liệu và quyền tài khoản trước khi đối chiếu số liệu. Có thể xuất CSV/in báo cáo theo chức năng hiển thị.</p>
+<h3>10.3. Tài khoản, vai trò và quyền</h3>
+<table><tr><th>Trang</th><th>Thao tác quản trị</th></tr><tr><td><code>/users</code></td><td>Quản lý tài khoản, vai trò, phòng ban và khóa tài khoản theo quyền</td></tr><tr><td><code>/roles</code></td><td>Tạo vai trò, cấu hình ma trận quyền; vai trò ADMIN được bảo vệ khỏi chỉnh sửa qua luồng sửa vai trò</td></tr><tr><td><code>/permissions</code></td><td>Quản lý các bản ghi cấu hình quyền theo biểu mẫu; phân biệt với màn hình ma trận quyền của vai trò</td></tr></table>
+<p class="small">Sau khi thay đổi quyền, kiểm tra lại bằng chính tài khoản đích. Backend còn kiểm tra vai trò nghiệp vụ/phạm vi, vì vậy việc nút xuất hiện ở frontend chưa đảm bảo một request không hợp lệ sẽ được chấp nhận.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Bàn giao kỹ thuật</div><h2>11. Kiến trúc và mã nguồn</h2>
+<div class="flow">Trình duyệt: React 19 + TypeScript + Vite 7<br>↓ HTTP cùng origin, /api được Vite proxy<br>API: Express 5 + TypeScript / tsx<br>↓ mysql2 &nbsp; | &nbsp; ↓ filesystem &nbsp; | &nbsp; ↓ tích hợp ngoài<br>MySQL 8.4 &nbsp; | &nbsp; uploads &nbsp; | &nbsp; SMTP, Jev, Gemini</div>
+<table><tr><th>Đường dẫn</th><th>Vai trò / nên đọc khi cần</th></tr><tr><td><code>frontend/src/app</code></td><td>Khởi tạo ứng dụng, route công khai/nội bộ và khung điều hướng</td></tr><tr><td><code>frontend/src/features</code></td><td>Trang, thành phần nghiệp vụ; nhóm records dùng chung danh sách/form/chi tiết</td></tr><tr><td><code>frontend/src/shared</code></td><td>Module, kiểu dữ liệu và policy frontend đang dùng</td></tr><tr><td><code>frontend/vite.config.ts</code></td><td>Cổng 3000, proxy /api, cấu hình build/preview</td></tr><tr><td><code>api/index.ts, api/app.ts</code></td><td>Khởi động API, đăng ký middleware và router</td></tr><tr><td><code>api/modules</code></td><td>Controller/service từng nghiệp vụ: records, AI, offer, interview, hồ sơ, thử việc…</td></tr><tr><td><code>api/shared</code></td><td>Module, policy và validation backend thực sự sử dụng</td></tr><tr><td><code>api/database, api/sql</code></td><td>Khởi tạo, seed, ánh xạ bảng, migration và schema</td></tr><tr><td><code>api/middleware, api/config</code></td><td>Xác thực, quyền, lỗi, cấu hình và kết nối</td></tr><tr><td><code>api/tests, frontend/tests</code></td><td>Unit/integration/E2E theo cấu hình từng ứng dụng</td></tr><tr><td><code>scripts, docs, api/docs</code></td><td>Helper vận hành và tài liệu; cần đối chiếu mã khi tài liệu cũ khác hiện trạng</td></tr></table>
+<p><b>Luồng một thao tác:</b> form kiểm tra đầu vào → API kiểm tra phiên/quyền/phạm vi → policy kiểm tra trạng thái → service đọc/ghi DB → trả bản ghi mới → frontend cập nhật.</p>
+<div class="note warn">Root có cấu hình npm workspaces, nhưng các cây <code>shared/</code>, <code>api/shared/</code>, <code>frontend/src/shared/</code> không tự đồng bộ. Khi sửa hợp đồng dữ liệu, đối chiếu bản API và frontend; chỉ sửa shared ở root có thể không tác động runtime.</div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Bàn giao kỹ thuật</div><h2>12. Database và tệp đính kèm</h2>
+<p>Dữ liệu nghiệp vụ được chia thành <b>14 bảng vật lý</b>. Bảng thường chứa định danh, thông tin quản lý/phiên bản và trường <code>data</code> dạng JSON cho nội dung nghiệp vụ.</p>
+<table><tr><th>Module</th><th>Bảng MySQL</th></tr><tr><td>proposals / plans</td><td><code>recruitment_proposals / recruitment_plans</code></td></tr><tr><td>positions / jobDescriptions</td><td><code>positions / job_descriptions</code></td></tr><tr><td>tests / jobs</td><td><code>recruitment_tests / job_postings</code></td></tr><tr><td>candidates / interviews</td><td><code>candidates / interviews</code></td></tr><tr><td>evaluations / offers</td><td><code>evaluations / offers</code></td></tr><tr><td>employeeFiles / onboarding</td><td><code>employee_files / onboarding</code></td></tr><tr><td>documents / permissions</td><td><code>documents / permission_profiles</code></td></tr></table>
+<p><b>Bảng hỗ trợ:</b> <code>users</code>, <code>roles</code>, <code>files</code>, <code>audit_logs</code>, <code>notifications</code>, <code>mail_outbox</code>, <code>record_identities</code>.</p>
+<h3>12.1. Quan hệ và tính nhất quán</h3>
+<p>Các bản ghi liên kết bằng ID trong dữ liệu nghiệp vụ, ví dụ ứng viên → tin/JD; phiếu đánh giá → ứng viên/lịch; offer → ứng viên; hồ sơ/hội nhập → offer. Phần lớn ràng buộc nghiệp vụ được service/policy kiểm tra, không nên mô tả mọi liên kết JSON là khóa ngoại vật lý.</p>
+<p><code>records</code> hiện là <b>view UNION ALL chỉ đọc</b> phục vụ đọc liên module. Ghi/cập nhật phải vào bảng vật lý. Trigger và <code>record_identities</code> giữ tính duy nhất ID/code; <code>version</code> giúp phát hiện sửa đồng thời.</p>
+<h3>12.2. Kiểm tra kết quả AI bằng SQL chỉ đọc</h3>
+<pre>SELECT id,
+  JSON_EXTRACT(data, '$.aiReview.model') AS ai_model,
+  JSON_EXTRACT(data, '$.aiReview.at') AS reviewed_at
+FROM candidates
+WHERE JSON_EXTRACT(data, '$.aiReview') IS NOT NULL;</pre>
+<h3>12.3. Tệp upload</h3>
+<p>File thật nằm tại <code>UPLOAD_DIR</code>, mặc định <code>api/uploads</code>; DB lưu metadata/tham chiếu. Giới hạn hiện tại 10 MB/tệp; hỗ trợ PDF, DOC, DOCX, JPG, PNG, WebP và kiểm tra signature. Download nội bộ đi qua kiểm tra quyền, không phải thư mục static công khai.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Bàn giao kỹ thuật</div><h2>13. AI và các tích hợp ngoài</h2>
+<div class="flow">Ứng tuyển Web → lưu candidates + trạng thái pending<br>↓ worker đọc hàng đợi trong DB<br>Đọc CV → trích xuất nội dung / Gemini OCR khi cần<br>↓<br>Jev / TypeSafe đối chiếu tiêu chí JD<br>↓ kiểm tra phiên bản nguồn, lưu kết quả<br>data.aiReview + data.automaticAiReview → HR kiểm chứng</div>
+<h3>13.1. Hai vai trò AI khác nhau</h3>
+<ul><li><b>Jev / TypeSafe:</b> đối chiếu bằng chứng nghề nghiệp trong CV với tiêu chí JD.</li><li><b>Gemini OCR:</b> đọc ảnh/PDF scan khi cần. CV có text và DOC/DOCX được trích xuất bằng các thư viện tương ứng.</li></ul>
+<p>Không nên giới thiệu “tất cả đánh giá đều do Gemini”. Router tóm tắt Gemini có mã trong repository nhưng chưa được mount ở app hiện tại; không coi đó là API đang phục vụ.</p>
+<h3>13.2. Xử lý nền và lỗi</h3>
+<p>Worker kiểm tra mỗi 5 giây; queue lưu trong JSON hồ sơ nên tồn tại qua restart. Lease xử lý 120 giây, tối đa 5 lần; lỗi tạm thời như timeout, mạng, 408/429/5xx được xử lý retry có backoff. Request đánh giá thủ công lỗi không tự gửi lặp trả phí.</p>
+<p>Kết quả lưu kèm model, thời gian, người/nguồn thực hiện, ID/phiên bản JD, phiên bản ứng viên và fingerprint nguồn. Hệ thống đối chiếu nguồn trước khi lưu để tránh ghi kết quả sai khi dữ liệu đã đổi.</p>
+<h3>13.3. Tệp mã quan trọng</h3>
+<p><code>api/modules/ai/automatic-application-review.ts</code>, <code>application-review-worker.ts</code>, <code>cv-text.ts</code>, <code>jev.service.ts</code>, <code>ai.routes.ts</code>.</p>
+<div class="note">CV scan/ảnh có thể được gửi nguyên tệp tới dịch vụ OCR ngoài. Khi demo, dùng hồ sơ giả và cấu hình API key riêng. Không đưa secret vào slide, PDF hoặc mã nguồn công khai.</div>
+<p><b>Email:</b> SMTP do người vận hành cấu hình. Không có SMTP thì việc lưu hồ sơ vẫn có thể thành công dù thư xác nhận không gửi được; kiểm tra trạng thái gửi/log trước khi thử gửi lại.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Vận hành</div><h2>14. Bảo trì, sao lưu và xử lý lỗi</h2>
+<h3>14.1. Log và dừng dịch vụ</h3>
+<p>Nếu chạy nền bằng helper, xem <code>api/dev-stdout.log</code>, <code>api/dev-stderr.log</code> và cặp log tương tự trong <code>frontend</code>. Tunnel phiên hiện tại có log <code>cloudflared-session-*.log</code> ở root. Chạy foreground thì đọc terminal.</p>
+<p>Dừng foreground bằng <code>Ctrl+C</code>. Với tiến trình nền, xác định PID đúng theo cổng/command line rồi dừng tiến trình đó. Tại root, dừng MySQL bằng <code>docker compose -f api/compose.yaml stop mysql</code>; lệnh này giữ volume.</p>
+<h3>14.2. Sao lưu và khôi phục</h3>
+<ol><li>Dừng API/worker và mọi tác vụ ghi, chốt thời điểm backup.</li><li>Tạo <b>full mysqldump</b> gồm schema, dữ liệu, view, trigger; giữ cả bảng identity và legacy backup nếu có.</li><li>Sao lưu đồng bộ thư mục upload thực tế. Bàn giao cấu hình/secret qua kênh riêng.</li><li>Khôi phục vào DB mới trống; không chạy init/migration trước import.</li><li>Đối chiếu số bản ghi, view <code>records</code>, trigger/identity và tệp; sau đó trỏ API sang DB đích, khởi động và kiểm tra.</li></ol>
+<p class="small">Lệnh chi tiết và điều kiện restore: <code>docs/physical-business-tables.md</code>, mục “Backup and fresh-database restore”. Không replay data-only identity cùng trigger đang hoạt động. Cú pháp redirect <code>&lt;</code> trong tài liệu dùng shell phù hợp, không chép nguyên vào PowerShell 5.1.</p>
+<table><tr><th>Hiện tượng</th><th>Kiểm tra trước</th></tr><tr><td>Web không mở / cổng bận</td><td>Dịch vụ 3000; log Vite; tiến trình đang giữ cổng; không chạy trùng</td></tr><tr><td>API lỗi DB</td><td>Docker engine/container healthy; DB_HOST/PORT và tài khoản; host dùng 3307</td></tr><tr><td>Không nhận email / link sai</td><td>SMTP, trạng thái gửi; APP_URL đang dùng; hạn và token của liên kết</td></tr><tr><td>AI không chạy</td><td>Provider enabled/key; CV/JD hợp lệ; trạng thái/lý do trong hồ sơ và worker log</td></tr><tr><td>403 / 409 / 410</td><td>403: quyền/phạm vi/origin; 409: tải lại bản ghi mới; 410: link hết hạn/bị thay thế</td></tr><tr><td>Tunnel 502 / không truy cập</td><td>Web local, tiến trình tunnel, mạng; xem URL mới trong log</td></tr></table>
+</section>
+
+<section class="page">
+<div class="eyebrow">Dành cho sinh viên</div><h2>15. Kiểm thử và demo bảo vệ</h2>
+<h3>15.1. Lệnh kiểm tra tại thư mục gốc</h3>
+<pre>npm run typecheck --workspace @vcs/api
+npm run typecheck --workspace @vcs/frontend
+npm run test --workspace @vcs/api
+npm run test --workspace @vcs/frontend
+npm run build
+npm run test:e2e --workspace @vcs/api</pre>
+<p>E2E yêu cầu MySQL, API, frontend và Chrome theo cấu hình Playwright; không tự khởi chạy server. Dùng DB/email thử nghiệm vì test có thể ghi dữ liệu/gửi thư. Root <code>npm test</code> đang trỏ đường dẫn test cũ, nên dùng lệnh workspace ở trên.</p>
+<p><code>npm run build</code> kiểm tra kiểu API và build frontend; không sinh server JS độc lập. <code>npm start</code> chạy API bằng tsx và không tự phục vụ frontend build. Khi triển khai, host <code>frontend/dist</code> và reverse proxy <code>/api</code> về backend.</p>
+<h3>15.2. Kịch bản trình bày khoảng 15–20 phút</h3>
+<table><tr><th>Thời lượng</th><th>Nội dung demo</th></tr><tr><td>2 phút</td><td>Nêu bài toán, đối tượng sử dụng, sơ đồ kiến trúc và luồng tuyển dụng</td></tr><tr><td>3 phút</td><td>Đăng nhập HR/trưởng phòng, cho thấy đề xuất → kế hoạch đã duyệt → tin công khai</td></tr><tr><td>4 phút</td><td>Nộp CV giả qua careers; mở hồ sơ, trạng thái/kết quả AI và phần HR xác nhận</td></tr><tr><td>3 phút</td><td>Dùng hồ sơ chuẩn bị sẵn: lịch đã xác nhận, phiếu đánh giá, offer và phản hồi nhận việc</td></tr><tr><td>3 phút</td><td>Hồ sơ nhân viên, checklist, hội nhập/bàn giao và đánh giá thử việc hợp lệ</td></tr><tr><td>2–3 phút</td><td>Báo cáo, minh họa phân quyền, dữ liệu AI trong DB và giới hạn/hướng phát triển</td></tr></table>
+<h3>15.3. Chuẩn bị trước buổi bảo vệ</h3>
+<p>Tạo sẵn dữ liệu giả ở từng giai đoạn; cấu hình ngày hợp lệ; kiểm tra SMTP/API key/Internet. Chuẩn bị kết quả AI đã lưu để minh họa khi provider chậm, đồng thời nói rõ đâu là xử lý trực tiếp và đâu là hồ sơ có sẵn.</p>
+<p class="small">Đợt biên soạn tài liệu này không chạy lại toàn bộ unit/E2E và không tạo số liệu độ chính xác AI. Sinh viên cần tự chạy, ghi ngày/môi trường và đính kèm bằng chứng trước khi tuyên bố kết quả trong báo cáo.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">Nghiệm thu và phát triển tiếp</div><h2>16. Checklist bàn giao</h2>
+<ul class="check"><li>Nhận đủ mã nguồn, lockfile, hướng dẫn và phiên bản môi trường.</li><li>Nhận bản backup DB và thư mục upload cùng thời điểm; khôi phục thử trên môi trường riêng.</li><li>Nhận tài khoản quản trị; xác nhận đăng nhập và vai trò cần demo.</li><li>Cấu hình .env và quản lý JWT/SMTP/AI key qua kênh riêng.</li><li>Chạy local thành công; API health xác nhận MySQL.</li><li>Đối chiếu một hồ sơ từ ứng tuyển đến AI đã lưu, lịch/offer và hồ sơ nhân viên.</li><li>Kiểm tra quyền/phạm vi của ít nhất HR, trưởng phòng, giám đốc, interviewer.</li><li>Thử liên kết công khai với dữ liệu giả, kiểm tra APP_URL nếu dùng tunnel.</li><li>Chạy kiểm thử phù hợp và lưu kết quả thực tế.</li><li>Điền thông tin người bàn giao/tiếp nhận và danh sách tồn tại đã thống nhất.</li></ul>
+<h3>16.1. Các điểm cần nắm khi bảo vệ</h3>
+<table><tr><th>Câu hỏi</th><th>Ý chính cần giải thích</th></tr><tr><td>Tại sao cần backend kiểm tra quyền?</td><td>Ẩn nút ở frontend không chặn request trực tiếp; phải kiểm tra quyền/phạm vi ở API</td></tr><tr><td>AI có thay HR quyết định?</td><td>Không; AI đối chiếu bằng chứng, HR xác minh và chịu trách nhiệm kết luận</td></tr><tr><td>Kết quả AI có mất khi reload?</td><td>Kết quả đã lưu ở candidates.data.aiReview; queue/trạng thái ở automaticAiReview</td></tr><tr><td>Vì sao không ghi vào records?</td><td>Đây là view đọc liên module; bảng vật lý và identity/trigger đảm bảo tính nhất quán</td></tr><tr><td>Backup DB đã đủ chưa?</td><td>Chưa; cần cả uploads và cấu hình được quản lý riêng</td></tr></table>
+<h3>16.2. Hướng phát triển có thể đề xuất</h3>
+<p>Hợp nhất hợp đồng shared; chuẩn hóa tài liệu/encoding; bổ sung CI và triển khai ổn định; cải thiện quan sát worker; đánh giá AI bằng tập dữ liệu có nhãn và tiêu chí đo rõ ràng. Đây là hướng phát triển, không phải tính năng đã hoàn thành.</p>
+<p><b>Nguồn chỉnh sửa tài liệu:</b> <code>docs/BAN_GIAO_VCS_TALENT.html</code>.<br><b>Tạo lại PDF:</b> <code>node scripts/export-handover-pdf.mjs</code>.</p>
+<p class="small">Người bàn giao: ................................ &nbsp; Người tiếp nhận: ................................<br>Ngày xác nhận: ........................ &nbsp; Ghi chú: ................................................................</p>
+</section>
+</body>
+</html>

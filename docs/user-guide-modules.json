@@ -1,0 +1,1747 @@
+[
+  {
+    "key": "proposals",
+    "label": "Đề xuất tuyển dụng",
+    "singular": "đề xuất",
+    "prefix": "DX",
+    "description": "Tiếp nhận nhu cầu nhân sự và phê duyệt đề xuất từ các phòng ban.",
+    "columns": [
+      "name",
+      "department",
+      "position",
+      "quantity",
+      "status",
+      "approvedAt",
+      "approvedBy"
+    ],
+    "states": [
+      "Bản nháp",
+      "Chờ phê duyệt",
+      "Yêu cầu chỉnh sửa",
+      "Được chấp nhận",
+      "Từ chối"
+    ],
+    "approval": "HR",
+    "creator": "DEPT_MANAGER",
+    "fields": [
+      {
+        "key": "name",
+        "label": "Tên đề xuất",
+        "required": true
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "type": "select",
+        "options": [
+          "Phòng Tổ chức hành chính",
+          "Phòng Tài chính, Kế toán và đầu tư",
+          "Phòng Công nghệ",
+          "Phòng Nghiên cứu - phát triển",
+          "Phòng Triển khai - chăm sóc khách hàng"
+        ],
+        "required": true
+      },
+      {
+        "key": "positionId",
+        "label": "Vị trí tuyển dụng",
+        "type": "select",
+        "ref": "positions",
+        "required": true
+      },
+      {
+        "key": "otherPosition",
+        "label": "Vị trí tuyển dụng khác"
+      },
+      {
+        "key": "reason",
+        "label": "Lý do đề xuất",
+        "required": true,
+        "type": "textarea"
+      },
+      {
+        "key": "quantity",
+        "label": "Số lượng tuyển",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 1000
+      },
+      {
+        "key": "neededDate",
+        "label": "Ngày dự kiến cần nhân sự",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "approvedHeadcount",
+        "label": "Định biên được phê duyệt",
+        "type": "number",
+        "min": 0
+      },
+      {
+        "key": "currentHeadcount",
+        "label": "Định biên hiện có",
+        "type": "number",
+        "min": 0
+      },
+      {
+        "key": "age",
+        "label": "Độ tuổi",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "options": [
+          "Nam",
+          "Nữ",
+          "Không yêu cầu"
+        ],
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "education",
+        "label": "Trình độ",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "specialty",
+        "label": "Chuyên môn",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "experience",
+        "label": "Kinh nghiệm",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "english",
+        "label": "Anh ngữ",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "computer",
+        "label": "Tin học",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "otherRequirements",
+        "label": "Yêu cầu khác",
+        "type": "textarea",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "description",
+        "label": "Mô tả công việc",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "workingHours",
+        "label": "Giờ làm việc",
+        "type": "select",
+        "options": [
+          "Giờ hành chính",
+          "Theo ca",
+          "Thỏa thuận"
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "key": "plans",
+    "label": "Kế hoạch tuyển dụng",
+    "singular": "kế hoạch",
+    "prefix": "KH",
+    "description": "Lập kế hoạch tuyển dụng từ các đề xuất đã được chấp nhận.",
+    "columns": [
+      "name",
+      "position",
+      "owner",
+      "endDate",
+      "status",
+      "approvedAt",
+      "approvedBy"
+    ],
+    "states": [
+      "Bản nháp",
+      "Chờ phê duyệt",
+      "Yêu cầu chỉnh sửa",
+      "Được chấp nhận",
+      "Từ chối"
+    ],
+    "approval": "DIRECTOR",
+    "creator": "HR",
+    "fields": [
+      {
+        "key": "name",
+        "label": "Tên kế hoạch",
+        "required": true
+      },
+      {
+        "key": "proposalId",
+        "label": "Đề xuất đã được chấp nhận",
+        "type": "select",
+        "ref": "proposals",
+        "required": true
+      },
+      {
+        "key": "proposalName",
+        "label": "Tên đề xuất",
+        "readOnly": true
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "readOnly": true
+      },
+      {
+        "key": "executionPeriod",
+        "label": "Thời gian thực hiện"
+      },
+      {
+        "key": "owner",
+        "label": "Người chịu trách nhiệm",
+        "type": "select",
+        "required": true
+      },
+      {
+        "key": "salaryMin",
+        "label": "Mức lương dự kiến từ (VNĐ)",
+        "type": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "key": "salaryMax",
+        "label": "Mức lương dự kiến đến (VNĐ)",
+        "type": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "key": "startDate",
+        "label": "Tuyển dụng từ ngày",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "endDate",
+        "label": "Tuyển dụng đến ngày",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "applicationStart",
+        "label": "Nhận hồ sơ từ ngày",
+        "type": "date"
+      },
+      {
+        "key": "applicationEnd",
+        "label": "Nhận hồ sơ đến ngày",
+        "type": "date"
+      },
+      {
+        "key": "method",
+        "label": "Phương thức tuyển dụng",
+        "type": "select",
+        "options": [
+          "Nội bộ",
+          "Bên ngoài"
+        ],
+        "required": true
+      },
+      {
+        "key": "planNotes",
+        "label": "Ghi chú kế hoạch",
+        "type": "textarea"
+      },
+      {
+        "key": "otherPosition",
+        "label": "Vị trí tuyển dụng khác",
+        "required": false,
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "reason",
+        "label": "Lý do đề xuất",
+        "required": false,
+        "type": "textarea",
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "quantity",
+        "label": "Số lượng tuyển",
+        "type": "number",
+        "required": false,
+        "min": 1,
+        "max": 1000,
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "neededDate",
+        "label": "Ngày dự kiến cần nhân sự",
+        "type": "date",
+        "required": false,
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "approvedHeadcount",
+        "label": "Định biên được phê duyệt",
+        "type": "number",
+        "min": 0,
+        "required": false,
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "currentHeadcount",
+        "label": "Định biên hiện có",
+        "type": "number",
+        "min": 0,
+        "required": false,
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "age",
+        "label": "Độ tuổi",
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "options": [
+          "Nam",
+          "Nữ",
+          "Không yêu cầu"
+        ],
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "education",
+        "label": "Trình độ",
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "specialty",
+        "label": "Chuyên môn",
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "experience",
+        "label": "Kinh nghiệm",
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "english",
+        "label": "Anh ngữ",
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "computer",
+        "label": "Tin học",
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "otherRequirements",
+        "label": "Yêu cầu khác",
+        "type": "textarea",
+        "section": "Thông tin từ đề xuất",
+        "required": false,
+        "readOnly": true
+      },
+      {
+        "key": "description",
+        "label": "Mô tả công việc",
+        "type": "textarea",
+        "required": false,
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "workingHours",
+        "label": "Giờ làm việc",
+        "type": "select",
+        "options": [
+          "Giờ hành chính",
+          "Theo ca",
+          "Thỏa thuận"
+        ],
+        "required": false,
+        "readOnly": true,
+        "section": "Thông tin từ đề xuất"
+      },
+      {
+        "key": "position",
+        "label": "Vị trí cần tuyển",
+        "readOnly": true
+      }
+    ]
+  },
+  {
+    "key": "positions",
+    "label": "Vị trí tuyển dụng",
+    "singular": "vị trí",
+    "prefix": "VT",
+    "description": "Danh mục vị trí tuyển dụng theo phòng ban và cấp bậc.",
+    "columns": [
+      "name",
+      "department",
+      "level",
+      "status"
+    ],
+    "states": [
+      "Đang sử dụng",
+      "Ngừng sử dụng"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "label": "Tên vị trí",
+        "required": true
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "type": "select",
+        "options": [
+          "Phòng Tổ chức hành chính",
+          "Phòng Tài chính, Kế toán và đầu tư",
+          "Phòng Công nghệ",
+          "Phòng Nghiên cứu - phát triển",
+          "Phòng Triển khai - chăm sóc khách hàng"
+        ],
+        "required": true
+      },
+      {
+        "key": "level",
+        "label": "Cấp bậc",
+        "type": "select",
+        "options": [
+          "Học việc",
+          "Nhân viên",
+          "Phó phòng",
+          "Trưởng phòng",
+          "Phó Giám đốc",
+          "Giám đốc"
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "key": "jobDescriptions",
+    "label": "Mô tả công việc JD/JS",
+    "singular": "mô tả công việc",
+    "prefix": "JD",
+    "description": "Quản lý nhiệm vụ, trách nhiệm và tiêu chuẩn của từng vị trí.",
+    "columns": [
+      "name",
+      "position",
+      "department",
+      "status"
+    ],
+    "states": [
+      "Đang sử dụng",
+      "Ngừng sử dụng"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "label": "Tên bản mô tả",
+        "required": true
+      },
+      {
+        "key": "positionId",
+        "label": "Vị trí tuyển dụng",
+        "type": "select",
+        "ref": "positions",
+        "required": true
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "type": "select",
+        "options": [
+          "Phòng Tổ chức hành chính",
+          "Phòng Tài chính, Kế toán và đầu tư",
+          "Phòng Công nghệ",
+          "Phòng Nghiên cứu - phát triển",
+          "Phòng Triển khai - chăm sóc khách hàng"
+        ],
+        "required": true
+      },
+      {
+        "key": "planId",
+        "label": "Kế hoạch tuyển dụng",
+        "type": "select",
+        "ref": "plans"
+      },
+      {
+        "key": "treatment",
+        "label": "Đãi ngộ",
+        "type": "textarea"
+      },
+      {
+        "key": "duties",
+        "label": "Nhiệm vụ",
+        "required": true,
+        "type": "textarea"
+      },
+      {
+        "key": "responsibilities",
+        "label": "Trách nhiệm",
+        "type": "textarea"
+      },
+      {
+        "key": "authority",
+        "label": "Quyền hạn và báo cáo",
+        "type": "textarea"
+      },
+      {
+        "key": "benefits",
+        "label": "Lương, thưởng và phúc lợi",
+        "type": "textarea"
+      },
+      {
+        "key": "workingHours",
+        "label": "Thời gian làm việc"
+      },
+      {
+        "key": "age",
+        "label": "Độ tuổi",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "options": [
+          "Nam",
+          "Nữ",
+          "Không yêu cầu"
+        ],
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "education",
+        "label": "Trình độ",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "specialty",
+        "label": "Chuyên môn",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "experience",
+        "label": "Kinh nghiệm",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "english",
+        "label": "Anh ngữ",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "computer",
+        "label": "Tin học",
+        "section": "Tiêu chuẩn tuyển dụng"
+      },
+      {
+        "key": "otherRequirements",
+        "label": "Yêu cầu khác",
+        "type": "textarea",
+        "section": "Tiêu chuẩn tuyển dụng"
+      }
+    ]
+  },
+  {
+    "key": "jobs",
+    "label": "Tin tuyển dụng",
+    "singular": "tin tuyển dụng",
+    "prefix": "TD",
+    "description": "Đăng và quản lý các cơ hội nghề nghiệp trên trang tuyển dụng VCS.",
+    "columns": [
+      "name",
+      "position",
+      "department",
+      "endDate",
+      "status"
+    ],
+    "states": [
+      "Bản nháp",
+      "Đang đăng tuyển",
+      "Đã đóng"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "label": "Tiêu đề tuyển dụng",
+        "required": true
+      },
+      {
+        "key": "positionId",
+        "label": "Vị trí tuyển dụng",
+        "type": "select",
+        "ref": "positions",
+        "required": true
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "type": "select",
+        "options": [
+          "Phòng Tổ chức hành chính",
+          "Phòng Tài chính, Kế toán và đầu tư",
+          "Phòng Công nghệ",
+          "Phòng Nghiên cứu - phát triển",
+          "Phòng Triển khai - chăm sóc khách hàng"
+        ],
+        "required": true
+      },
+      {
+        "key": "jobDescriptionId",
+        "label": "JD/JS",
+        "type": "select",
+        "ref": "jobDescriptions"
+      },
+      {
+        "key": "skills",
+        "label": "Kỹ năng yêu cầu (phân cách bằng dấu phẩy)"
+      },
+      {
+        "key": "description",
+        "label": "Chi tiết công việc",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "requirements",
+        "label": "Yêu cầu công việc",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "benefits",
+        "label": "Quyền lợi",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "salary",
+        "label": "Mức lương hiển thị"
+      },
+      {
+        "key": "workingHours",
+        "label": "Thời gian làm việc"
+      },
+      {
+        "key": "endDate",
+        "label": "Hạn nộp hồ sơ",
+        "type": "date",
+        "required": true
+      }
+    ]
+  },
+  {
+    "key": "candidates",
+    "label": "Hồ sơ ứng viên",
+    "singular": "ứng viên",
+    "prefix": "UV",
+    "description": "Quản lý hồ sơ, sàng lọc và theo dõi hành trình của từng ứng viên.",
+    "columns": [
+      "name",
+      "position",
+      "phone",
+      "email",
+      "source",
+      "fit",
+      "status"
+    ],
+    "states": [
+      "Chờ sàng lọc",
+      "Lên lịch phỏng vấn",
+      "Chờ lên lịch phỏng vấn",
+      "Không phù hợp",
+      "Đã lên lịch phỏng vấn",
+      "Từ chối phỏng vấn",
+      "Không đạt yêu cầu phỏng vấn",
+      "Đạt yêu cầu phỏng vấn",
+      "Lên lịch phỏng vấn bổ sung",
+      "Đang được đề xuất offer",
+      "Chuẩn bị hội nhập",
+      "Kết thúc tuyển dụng",
+      "Đang hội nhập",
+      "Nhân viên chính thức",
+      "Tiếp tục hội nhập"
+    ],
+    "fields": [
+      {
+        "key": "planId",
+        "label": "Kế hoạch tuyển dụng",
+        "type": "select",
+        "ref": "plans"
+      },
+      {
+        "key": "name",
+        "label": "Họ và tên",
+        "required": true
+      },
+      {
+        "key": "position",
+        "label": "Vị trí tuyển dụng",
+        "required": true
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "type": "select",
+        "options": [
+          "Phòng Tổ chức hành chính",
+          "Phòng Tài chính, Kế toán và đầu tư",
+          "Phòng Công nghệ",
+          "Phòng Nghiên cứu - phát triển",
+          "Phòng Triển khai - chăm sóc khách hàng"
+        ],
+        "required": true
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "required": true
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "key": "birthDate",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "options": [
+          "Nam",
+          "Nữ"
+        ],
+        "required": true
+      },
+      {
+        "key": "address",
+        "label": "Nơi ở hiện tại",
+        "required": true
+      },
+      {
+        "key": "school",
+        "label": "Trường"
+      },
+      {
+        "key": "specialty",
+        "label": "Chuyên ngành"
+      },
+      {
+        "key": "skills",
+        "label": "Kỹ năng ứng viên (phân cách bằng dấu phẩy)"
+      },
+      {
+        "key": "cvFile",
+        "label": "Hồ sơ ứng tuyển (PDF / DOC / DOCX)",
+        "type": "file"
+      },
+      {
+        "key": "source",
+        "label": "Nguồn hồ sơ",
+        "type": "select",
+        "options": [
+          "Website VCS",
+          "TopCV",
+          "LinkedIn",
+          "VietnamWorks",
+          "Giới thiệu nội bộ",
+          "Khác"
+        ]
+      },
+      {
+        "key": "fit",
+        "label": "Mức độ phù hợp do HR đánh giá (%)",
+        "type": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "notes",
+        "label": "Nhận xét sàng lọc",
+        "type": "textarea"
+      }
+    ]
+  },
+  {
+    "key": "interviews",
+    "label": "Lịch phỏng vấn",
+    "singular": "lịch phỏng vấn",
+    "prefix": "PV",
+    "description": "Sắp xếp lịch và điều phối người phỏng vấn với ứng viên.",
+    "columns": [
+      "name",
+      "position",
+      "scheduledAt",
+      "interviewer",
+      "status"
+    ],
+    "states": [
+      "Chưa gửi thư mời",
+      "Đã gửi thư mời",
+      "Đã hoàn thành",
+      "Không tham gia",
+      "Đã hủy"
+    ],
+    "fields": [
+      {
+        "key": "candidateId",
+        "label": "Ứng viên",
+        "type": "select",
+        "ref": "candidates",
+        "required": true
+      },
+      {
+        "key": "scheduledAt",
+        "label": "Thời gian phỏng vấn",
+        "type": "datetime-local",
+        "required": true
+      },
+      {
+        "key": "interviewer",
+        "label": "Người phỏng vấn",
+        "type": "select",
+        "required": true
+      },
+      {
+        "key": "interviewerEmail",
+        "label": "Email người phỏng vấn",
+        "type": "email",
+        "required": true
+      },
+      {
+        "key": "round",
+        "label": "Vòng phỏng vấn",
+        "type": "select",
+        "options": [
+          "Vòng 1",
+          "Vòng 2",
+          "Khác"
+        ],
+        "required": true
+      },
+      {
+        "key": "format",
+        "label": "Hình thức",
+        "type": "select",
+        "options": [
+          "Trực tiếp",
+          "Trực tuyến"
+        ],
+        "required": true
+      },
+      {
+        "key": "meetingUrl",
+        "label": "Link họp (nếu trực tuyến)"
+      },
+      {
+        "key": "responseDeadline",
+        "label": "Hạn phản hồi",
+        "type": "datetime-local"
+      },
+      {
+        "key": "ccInterviewer",
+        "label": "CC người phỏng vấn",
+        "type": "checkbox"
+      },
+      {
+        "key": "notes",
+        "label": "Ghi chú",
+        "type": "textarea"
+      }
+    ]
+  },
+  {
+    "key": "evaluations",
+    "label": "Đánh giá ứng viên",
+    "singular": "phiếu đánh giá",
+    "prefix": "DG",
+    "description": "Đánh giá 15 tiêu chí theo thang điểm 1–5. Tổng điểm tối đa 75.",
+    "columns": [
+      "name",
+      "position",
+      "interviewer",
+      "totalScore",
+      "status"
+    ],
+    "states": [
+      "Bản nháp",
+      "Đã hoàn thành"
+    ],
+    "fields": [
+      {
+        "key": "candidateId",
+        "label": "Ứng viên",
+        "type": "select",
+        "ref": "candidates",
+        "required": true
+      },
+      {
+        "key": "interviewId",
+        "label": "Lịch phỏng vấn đã hoàn thành",
+        "type": "select",
+        "ref": "interviews",
+        "required": true
+      },
+      {
+        "key": "interviewer",
+        "label": "Người phỏng vấn",
+        "required": true
+      },
+      {
+        "key": "candidateCode",
+        "label": "Mã ứng viên",
+        "readOnly": true
+      },
+      {
+        "key": "interviewerTitle",
+        "label": "Chức vụ",
+        "readOnly": true
+      },
+      {
+        "key": "scheduledAt",
+        "label": "Thời gian phỏng vấn",
+        "type": "datetime-local",
+        "readOnly": true
+      },
+      {
+        "key": "format",
+        "label": "Hình thức phỏng vấn",
+        "readOnly": true
+      },
+      {
+        "key": "round",
+        "label": "Vòng phỏng vấn",
+        "type": "select",
+        "options": [
+          "Vòng 1",
+          "Vòng 2",
+          "Khác"
+        ],
+        "required": true
+      },
+      {
+        "key": "score0",
+        "label": "Hiểu biết về lĩnh vực chuyên môn",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "criterionNote0",
+        "label": "Ghi chú: Hiểu biết về lĩnh vực chuyên môn",
+        "type": "textarea",
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "score1",
+        "label": "Kiến thức và nghiệp vụ theo yêu cầu",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "criterionNote1",
+        "label": "Ghi chú: Kiến thức và nghiệp vụ theo yêu cầu",
+        "type": "textarea",
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "score2",
+        "label": "Vận dụng kiến thức vào thực tế",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "criterionNote2",
+        "label": "Ghi chú: Vận dụng kiến thức vào thực tế",
+        "type": "textarea",
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "score3",
+        "label": "Phân tích và tư duy giải quyết vấn đề",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "criterionNote3",
+        "label": "Ghi chú: Phân tích và tư duy giải quyết vấn đề",
+        "type": "textarea",
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "score4",
+        "label": "Năng lực phù hợp với vị trí",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "criterionNote4",
+        "label": "Ghi chú: Năng lực phù hợp với vị trí",
+        "type": "textarea",
+        "section": "Kiến thức & năng lực chuyên môn"
+      },
+      {
+        "key": "score5",
+        "label": "Giao tiếp và trình bày",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "criterionNote5",
+        "label": "Ghi chú: Giao tiếp và trình bày",
+        "type": "textarea",
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "score6",
+        "label": "Phối hợp và làm việc nhóm",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "criterionNote6",
+        "label": "Ghi chú: Phối hợp và làm việc nhóm",
+        "type": "textarea",
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "score7",
+        "label": "Lập kế hoạch và tổ chức công việc",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "criterionNote7",
+        "label": "Ghi chú: Lập kế hoạch và tổ chức công việc",
+        "type": "textarea",
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "score8",
+        "label": "Sử dụng công cụ/phần mềm",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "criterionNote8",
+        "label": "Ghi chú: Sử dụng công cụ/phần mềm",
+        "type": "textarea",
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "score9",
+        "label": "Xử lý tình huống",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "criterionNote9",
+        "label": "Ghi chú: Xử lý tình huống",
+        "type": "textarea",
+        "section": "Kỹ năng"
+      },
+      {
+        "key": "score10",
+        "label": "Trách nhiệm và tính chủ động",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "criterionNote10",
+        "label": "Ghi chú: Trách nhiệm và tính chủ động",
+        "type": "textarea",
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "score11",
+        "label": "Học hỏi và thích nghi",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "criterionNote11",
+        "label": "Ghi chú: Học hỏi và thích nghi",
+        "type": "textarea",
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "score12",
+        "label": "Tác phong và thái độ",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "criterionNote12",
+        "label": "Ghi chú: Tác phong và thái độ",
+        "type": "textarea",
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "score13",
+        "label": "Phù hợp với văn hóa VCS",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "criterionNote13",
+        "label": "Ghi chú: Phù hợp với văn hóa VCS",
+        "type": "textarea",
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "score14",
+        "label": "Động lực và định hướng phát triển",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "criterionNote14",
+        "label": "Ghi chú: Động lực và định hướng phát triển",
+        "type": "textarea",
+        "section": "Thái độ & phù hợp"
+      },
+      {
+        "key": "notes",
+        "label": "Nhận xét của người phỏng vấn",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "result",
+        "label": "Đánh giá chung",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Phù hợp – Đề xuất tuyển dụng",
+          "Cân nhắc – Đánh giá thêm",
+          "Chưa phù hợp – Không đề xuất tuyển dụng"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "offers",
+    "label": "Đề xuất Offer",
+    "singular": "offer",
+    "prefix": "OF",
+    "description": "Đề xuất phúc lợi và trình giám đốc phê duyệt trước khi mời nhận việc.",
+    "columns": [
+      "name",
+      "position",
+      "salary",
+      "startDate",
+      "status",
+      "offerResponse"
+    ],
+    "states": [
+      "Bản nháp",
+      "Chờ phê duyệt",
+      "Yêu cầu chỉnh sửa",
+      "Được chấp nhận",
+      "Từ chối"
+    ],
+    "approval": "DIRECTOR",
+    "creator": "HR",
+    "fields": [
+      {
+        "key": "candidateId",
+        "label": "Ứng viên",
+        "type": "select",
+        "ref": "candidates",
+        "required": true
+      },
+      {
+        "key": "position",
+        "label": "Vị trí ứng tuyển"
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "type": "select",
+        "options": [
+          "Phòng Tổ chức hành chính",
+          "Phòng Tài chính, Kế toán và đầu tư",
+          "Phòng Công nghệ",
+          "Phòng Nghiên cứu - phát triển",
+          "Phòng Triển khai - chăm sóc khách hàng"
+        ],
+        "required": true
+      },
+      {
+        "key": "hrReview",
+        "label": "Đánh giá của HR",
+        "type": "textarea"
+      },
+      {
+        "key": "interviewerReview",
+        "label": "Đánh giá của người phỏng vấn",
+        "type": "textarea"
+      },
+      {
+        "key": "contract",
+        "label": "Loại hợp đồng",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Toàn thời gian cố định",
+          "Hợp đồng dự án",
+          "Khác"
+        ]
+      },
+      {
+        "key": "probationMonths",
+        "label": "Thời gian thử việc (tháng)",
+        "type": "number",
+        "min": 0,
+        "max": 6,
+        "required": true
+      },
+      {
+        "key": "probationStart",
+        "label": "Thử việc từ ngày",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "probationEnd",
+        "label": "Thử việc đến ngày",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "probationSalary",
+        "label": "Lương thử việc Gross (VNĐ)",
+        "type": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "key": "salary",
+        "label": "Lương chính thức Gross (VNĐ)",
+        "type": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "key": "mealAllowance",
+        "label": "Phụ cấp ăn trưa / đi lại",
+        "type": "number",
+        "min": 0
+      },
+      {
+        "key": "phoneAllowance",
+        "label": "Phụ cấp điện thoại / thiết bị",
+        "type": "number",
+        "min": 0
+      },
+      {
+        "key": "bonus",
+        "label": "Chế độ thưởng / KPI",
+        "type": "textarea"
+      },
+      {
+        "key": "startDate",
+        "label": "Ngày dự kiến nhận việc",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "manager",
+        "label": "Người quản lý trực tiếp",
+        "type": "select",
+        "required": true
+      },
+      {
+        "key": "responseDeadline",
+        "label": "Hạn phản hồi thư mời",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "key": "employeeFiles",
+    "label": "Hồ sơ nhân viên mới",
+    "singular": "hồ sơ nhân viên",
+    "prefix": "NV",
+    "description": "Theo dõi checklist tài liệu trước khi nhân viên gia nhập VCS.",
+    "columns": [
+      "name",
+      "position",
+      "email",
+      "progress",
+      "status"
+    ],
+    "states": [
+      "Chưa đủ hồ sơ",
+      "Chờ kiểm tra hồ sơ",
+      "Yêu cầu bổ sung",
+      "Đã đủ hồ sơ"
+    ],
+    "fields": [
+      {
+        "key": "candidateId",
+        "label": "Ứng viên",
+        "type": "select",
+        "ref": "candidates",
+        "required": true
+      },
+      {
+        "key": "doc0",
+        "label": "Bản sao CCCD",
+        "type": "checkbox",
+        "section": "Checklist tài liệu"
+      },
+      {
+        "key": "doc1",
+        "label": "Hồ sơ lao động",
+        "type": "checkbox",
+        "section": "Checklist tài liệu"
+      },
+      {
+        "key": "doc2",
+        "label": "Bằng cấp / chứng chỉ",
+        "type": "checkbox",
+        "section": "Checklist tài liệu"
+      },
+      {
+        "key": "doc3",
+        "label": "Tài liệu bảo hiểm",
+        "type": "checkbox",
+        "section": "Checklist tài liệu"
+      },
+      {
+        "key": "notes",
+        "label": "Ghi chú hồ sơ",
+        "type": "textarea"
+      }
+    ]
+  },
+  {
+    "key": "onboarding",
+    "label": "Kế hoạch hội nhập",
+    "singular": "kế hoạch hội nhập",
+    "prefix": "HN",
+    "description": "Phân công hoạt động và theo dõi những ngày đầu của nhân viên mới.",
+    "columns": [
+      "planName",
+      "name",
+      "position",
+      "manager",
+      "progress",
+      "status",
+      "probationState"
+    ],
+    "states": [
+      "Đang hội nhập",
+      "Kết thúc hội nhập",
+      "Chưa đạt",
+      "Chấm dứt hội nhập"
+    ],
+    "fields": [
+      {
+        "key": "planName",
+        "label": "Tên kế hoạch",
+        "required": true
+      },
+      {
+        "key": "candidateId",
+        "label": "Nhân viên mới",
+        "type": "select",
+        "ref": "candidates",
+        "required": true
+      },
+      {
+        "key": "manager",
+        "label": "Người quản lý / mentor",
+        "required": true
+      },
+      {
+        "key": "startDate",
+        "label": "Ngày bắt đầu",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "description",
+        "label": "Mô tả kế hoạch",
+        "type": "textarea"
+      },
+      {
+        "key": "task0",
+        "label": "Gặp quản lý trực tiếp",
+        "type": "checkbox",
+        "section": "Hoạt động hội nhập"
+      },
+      {
+        "key": "owner0",
+        "label": "Người phụ trách"
+      },
+      {
+        "key": "time0",
+        "label": "Thời gian"
+      },
+      {
+        "key": "place0",
+        "label": "Địa điểm"
+      },
+      {
+        "key": "required0",
+        "label": "Bắt buộc",
+        "type": "checkbox"
+      },
+      {
+        "key": "task1",
+        "label": "Nhận thiết bị",
+        "type": "checkbox",
+        "section": "Hoạt động hội nhập"
+      },
+      {
+        "key": "owner1",
+        "label": "Người phụ trách"
+      },
+      {
+        "key": "time1",
+        "label": "Thời gian"
+      },
+      {
+        "key": "place1",
+        "label": "Địa điểm"
+      },
+      {
+        "key": "required1",
+        "label": "Bắt buộc",
+        "type": "checkbox"
+      },
+      {
+        "key": "task2",
+        "label": "Hướng dẫn hệ thống",
+        "type": "checkbox",
+        "section": "Hoạt động hội nhập"
+      },
+      {
+        "key": "owner2",
+        "label": "Người phụ trách"
+      },
+      {
+        "key": "time2",
+        "label": "Thời gian"
+      },
+      {
+        "key": "place2",
+        "label": "Địa điểm"
+      },
+      {
+        "key": "required2",
+        "label": "Bắt buộc",
+        "type": "checkbox"
+      },
+      {
+        "key": "task3",
+        "label": "Ký hợp đồng",
+        "type": "checkbox",
+        "section": "Hoạt động hội nhập"
+      },
+      {
+        "key": "owner3",
+        "label": "Người phụ trách"
+      },
+      {
+        "key": "time3",
+        "label": "Thời gian"
+      },
+      {
+        "key": "place3",
+        "label": "Địa điểm"
+      },
+      {
+        "key": "required3",
+        "label": "Bắt buộc",
+        "type": "checkbox"
+      },
+      {
+        "key": "notes",
+        "label": "Đánh giá hội nhập",
+        "type": "textarea"
+      }
+    ]
+  },
+  {
+    "key": "documents",
+    "label": "Tài liệu hội nhập",
+    "singular": "tài liệu",
+    "prefix": "TL",
+    "description": "Lưu trữ quy trình, hướng dẫn và tài liệu hội nhập theo phiên bản.",
+    "columns": [
+      "name",
+      "type",
+      "version",
+      "status"
+    ],
+    "states": [
+      "Đang sử dụng",
+      "Ngừng sử dụng"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "label": "Tên tài liệu",
+        "required": true
+      },
+      {
+        "key": "type",
+        "label": "Loại tài liệu",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Quy trình",
+          "Hướng dẫn",
+          "Chính sách",
+          "Khác"
+        ]
+      },
+      {
+        "key": "version",
+        "label": "Phiên bản",
+        "required": true
+      },
+      {
+        "key": "fileId",
+        "label": "File tài liệu",
+        "type": "file"
+      },
+      {
+        "key": "description",
+        "label": "Mô tả",
+        "type": "textarea"
+      }
+    ]
+  },
+  {
+    "key": "users",
+    "label": "Tài khoản người dùng",
+    "singular": "tài khoản",
+    "prefix": "TK",
+    "description": "Quản lý tài khoản nội bộ và vai trò truy cập hệ thống.",
+    "columns": [
+      "name",
+      "email",
+      "department",
+      "role",
+      "status"
+    ],
+    "states": [
+      "Hoạt động",
+      "Khóa"
+    ],
+    "fields": [
+      {
+        "key": "username",
+        "label": "Tên đăng nhập",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "Họ và tên",
+        "required": true
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại"
+      },
+      {
+        "key": "department",
+        "label": "Phòng ban",
+        "type": "select",
+        "options": [
+          "Phòng Tổ chức hành chính",
+          "Phòng Tài chính, Kế toán và đầu tư",
+          "Phòng Công nghệ",
+          "Phòng Nghiên cứu - phát triển",
+          "Phòng Triển khai - chăm sóc khách hàng"
+        ],
+        "required": true
+      },
+      {
+        "key": "title",
+        "label": "Chức vụ",
+        "type": "select",
+        "options": [
+          "Học việc",
+          "Nhân viên",
+          "Phó phòng",
+          "Trưởng phòng",
+          "Phó Giám đốc",
+          "Giám đốc"
+        ]
+      },
+      {
+        "key": "role",
+        "label": "Vai trò",
+        "type": "select",
+        "required": true
+      },
+      {
+        "key": "password",
+        "label": "Mật khẩu (tối thiểu 10 ký tự)",
+        "type": "password"
+      },
+      {
+        "key": "confirmPassword",
+        "label": "Xác nhận mật khẩu",
+        "type": "password"
+      },
+      {
+        "key": "notes",
+        "label": "Ghi chú",
+        "type": "textarea"
+      }
+    ]
+  },
+  {
+    "key": "permissions",
+    "label": "Danh mục quyền",
+    "singular": "quyền",
+    "prefix": "PQ",
+    "description": "Quản lý mã quyền theo chức năng và hành động.",
+    "columns": [
+      "permissionCode",
+      "name",
+      "moduleKey",
+      "action",
+      "status"
+    ],
+    "states": [
+      "Hoạt động",
+      "Ngừng sử dụng"
+    ],
+    "fields": [
+      {
+        "key": "permissionCode",
+        "label": "Mã Permission",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "Tên Permission",
+        "required": true
+      },
+      {
+        "key": "moduleKey",
+        "label": "Chức năng",
+        "type": "select",
+        "required": true
+      },
+      {
+        "key": "action",
+        "label": "Hành động",
+        "type": "select",
+        "options": [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "approve"
+        ],
+        "required": true
+      },
+      {
+        "key": "description",
+        "label": "Mô tả",
+        "type": "textarea"
+      }
+    ]
+  }
+]

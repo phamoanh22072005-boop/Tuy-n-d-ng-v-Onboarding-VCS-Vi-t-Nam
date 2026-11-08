@@ -1,0 +1,1705 @@
+
+Màu xanh (#0267b2), trắng chủ đạo (#fff5f5) theo hệ màu Hex
+3.2.2. Sơ đồ hoạt động
+3.2.2.1. Sơ đồ hoạt động Đề xuất tuyển dụng
+ 
+3.2.2.2. Sơ đồ hoạt động Kế hoạch tuyển dụng
+ 
+3.2.2.3. Sơ đồ hoạt động Quản lý và sàng lọc hồ sơ ứng viên 
+ 
+3.2.2.4. Sơ đồ hoạt động Phỏng vấn và đánh giá ứng viên
+   
+3.2.2.5. Sơ đồ hoạt động Đề xuất tuyển dụng ứng viên mới (Offer)
+  
+3.2.2.6. Sơ đồ hoạt động Hội nhập ứng viên mới 
+  
+
+I. Màn hình của Trưởng phòng ban chức năng
+1. Đề xuất tuyển dụng
+1.1. Các chức năng
+- Tạo mới
+- Chỉnh sửa: Chỉnh sửa ở trạng thái Nháp và Yêu cầu chỉnh sửa
+- Xóa
+- Thu hồi đề xuất: Sử dụng khi đề xuất tuyển dụng ở trạng thái “Chờ phê duyệt”
+- Tìm kiếm
+1.2. Màn hình danh sách đề xuất
+- Mã đề xuất
+- Phòng ban
+- Vị trí cần tuyển
+- Trạng thái:
+Bản nháp: Khi trưởng phòng ban ấn nút “Lưu”
+Chờ HR phê duyệt: Khi trưởng phòng ban bấm nút “ Lưu và gửi đề xuất” 
+Yêu cầu chỉnh sửa: Khi HR yêu cầu trưởng phòng ban chỉnh sửa
+Được chấp nhận: Sau khi HR ấn “Chấp nhận”
+Từ chối: Sau khi HR ấn “Từ chối”
+- Thời gian phê duyệt
+- Người phê duyệt
+=> Nút “Xem chi tiết”
+1.3. Màn hình chi tiết đề xuất khi ấn “Tạo mới”
+- Mã đề xuất
+- Tên đề xuất
+
+STT
+Dữ liệu
+Hành động 
+1
+Lý do đề xuất
+Nhập
+2
+Thông tin vị trí cần tuyển
+
+2.1
+Phòng ban/ bộ phận cần tuyển
+Chọn từ Danh mục “Phòng ban”
+2.2
+Vị trí cần tuyển
+Chọn từ Danh mục “Vị trí tuyển dụng”
+
+2.3
+Vị trí tuyển dụng khác
+Nhập
+2.4
+Số lượng tuyển
+Nhập
+2.5
+Thời gian dự kiến cần nhân sự
+Nhập
+2.6
+Định biên đã được phê duyệt cho vị trí này
+Nhập
+2.7
+Định biên hiện có cho vị trí này
+Nhập
+3
+Tiêu chuẩn tuyển dụng
+Nhập
+3.1
+Độ tuổi
+Nhập
+3.2
+Giới tính
+Chọn “Nam/Nữ”
+3.3
+Trình độ
+Nhập
+3.4
+Chuyên môn
+Nhập
+3.5
+Kinh nghiệm
+Nhập
+3.6
+Anh ngữ
+Nhập
+3.7
+Tin học
+Nhập
+3.8
+Yêu cầu khác
+Nhập
+4
+Mô tả công việc
+Nhập
+5
+Giờ làm việc
+Chọn “Theo ca/ Giờ hành chính/ Thỏa thuận”
+6
+Làm việc tại
+Fix cứng “ Tòa B, số 101 Láng Hạ, Đống Đa, Hà Nội
+
+=> Các chức năng: 
+Lưu
+Lưu và gửi đề xuất: Chuyển đề xuất này vào màn hình HR, có thông báo và để trạng thái “Chờ phê duyệt” 
+Chỉnh sửa
+
+2. Đánh giá ứng viên
+PHIẾU ĐÁNH GIÁ KẾT QUẢ PHỎNG VẤN
+1. Thông tin ứng viên
+Thông tin
+Nội dung
+Họ và tên
+______________________________
+Mã ứng viên
+______________________________
+Vị trí ứng tuyển
+______________________________
+Phòng ban/Đơn vị
+______________________________
+Người phỏng vấn
+______________________________
+Chức vụ
+______________________________
+Thời gian phỏng vấn
+____ giờ ____ ngày //______
+Hình thức phỏng vấn
+☐ Trực tiếp    ☐ Trực tuyến
+Vòng phỏng vấn
+☐ Vòng 1    ☐ Vòng 2    ☐ Khác: ______
+Thang điểm: 1 = Không đáp ứng   2 = Đáp ứng thấp   3 = Đáp ứng yêu cầu   4 = Tốt   5 = Xuất sắc
+2. Đánh giá kết quả phỏng vấn
+STT
+Nhóm tiêu chí
+Tiêu chí đánh giá
+Điểm (1–5)
+Ghi chú
+I
+KIẾN THỨC & NĂNG LỰC CHUYÊN MÔN
+
+
+
+1
+
+Mức độ hiểu biết về lĩnh vực chuyên môn của vị trí
+
+
+2
+
+Mức độ đáp ứng kiến thức và nghiệp vụ theo yêu cầu công việc
+
+
+3
+
+Khả năng vận dụng kiến thức để giải quyết tình huống thực tế
+
+
+4
+
+Khả năng phân tích và tư duy giải quyết vấn đề
+
+
+5
+
+Mức độ phù hợp giữa năng lực chuyên môn và yêu cầu vị trí
+
+
+II
+KỸ NĂNG
+
+
+
+6
+
+Kỹ năng giao tiếp và trình bày
+
+
+7
+
+Kỹ năng phối hợp và làm việc nhóm
+
+
+8
+
+Kỹ năng lập kế hoạch và tổ chức công việc
+
+
+9
+
+Kỹ năng sử dụng công cụ/phần mềm phục vụ công việc
+
+
+10
+
+Khả năng xử lý tình huống và giải quyết vấn đề
+
+
+III
+THÁI ĐỘ & PHÙ HỢP
+
+
+
+11
+
+Tinh thần trách nhiệm và tính chủ động
+
+
+12
+
+Khả năng học hỏi và thích nghi với công việc
+
+
+13
+
+Tác phong và thái độ trong quá trình phỏng vấn
+
+
+14
+
+Mức độ phù hợp với môi trường và văn hóa VCS
+
+
+15
+
+Động lực và định hướng phát triển nghề nghiệp
+
+
+3. Tổng hợp kết quả
+Tổng điểm: ______ / 75
+Nhận xét của người phỏng vấn:
+
+Đánh giá chung:
+☐ Phù hợp – Đề xuất tuyển dụng ☐ Cân nhắc – Phỏng vấn/đánh giá thêm ☐ Chưa phù hợp – Không đề xuất tuyển dụng
+3. Đánh giá hội nhập 
+
+
+
+
+II. Màn hình của HR
+1. Danh mục
+1.1. Vị trí tuyển dụng
+1.1.1. Chức năng
+- Tạo mới
+- Chỉnh sửa
+- Xóa 
+- Tìm kiếm
+1.1.2. Các trường dữ liệu
++ Tên vị trí
++ Phòng ban: Chọn từ Danh mục “Phòng ban”
++ Cấp bậc: 
++ Trạng thái: Đang sử dụng/ Ngừng sử dụng
+2. Đề xuất tuyển dụng
+2.1. Màn hình Danh sách đề xuất
+Hiển thị các đề xuất tuyển dụng ở trạng thái “Chờ phê duyệt” gồm các thông tin: 
+- Mã đề xuất
+- Phòng ban
+- Vị trí cần tuyển
+- Trạng thái:
+Chờ phê duyệt
+Được chấp nhận: Sau khi HR ấn “Chấp nhận”
+Từ chối: Sau khi HR ấn “Từ chối”
+Yêu cầu chỉnh sửa: Sau khi HR ấn yêu cầu chỉnh sửa và nhập lý do => Gửi thông báo cho trưởng phòng chức năng
+- Thời gian phê duyệt
+- Người phê duyệt
+2.2. Màn hình Chi tiết đề xuất 
+Hiển thị các thông tin cụ thể của đề xuất
+- Chức năng: 
+Chấp nhận
+Từ chối
+Yêu cầu chỉnh sửa: Hiển thị Pop - up để nhập lý do chỉnh sửa
+Tạo kế hoạch tuyển dụng: Sử dụng khi đề xuất tuyển dụng ở trạng thái “Được chấp nhận”
+
+3. Kế hoạch tuyển dụng 
+3.1. Các chức năng
+- Tạo mới
+- Chỉnh sửa: Chỉnh sửa ở trạng thái Nháp và Yêu cầu chỉnh sửa
+- Xóa
+- Thu hồi đề xuất: Sử dụng khi đề xuất tuyển dụng ở trạng thái “Chờ phê duyệt”
+- Tìm kiếm 
+3.2. Màn hình danh sách Kế hoạch tuyển dụng
+- Mã kế hoạch 
+- Tên kế hoạch 
+- Vị trí cần tuyển
+- Trạng thái:
+Bản nháp: Khi HR ấn nút “Lưu”
+Chờ phê duyệt: Khi HR bấm nút “ Lưu và gửi đề xuất” 
+Yêu cầu chỉnh sửa: Khi giám đốc yêu cầu trưởng phòng ban chỉnh sửa
+Được chấp nhận: Sau khi giám đốc ấn “Chấp nhận”
+Từ chối: Sau khi giám đốc ấn “Từ chối”
+- Thời gian phê duyệt
+- Người phê duyệt
+=> Nút “Xem chi tiết”
+3.3. Màn hình chi tiết đề xuất khi ấn “Tạo mới”
+
+STT
+Dữ liệu
+Hành động 
+1
+Mã kế hoạch
+Nhập
+2
+Tên kế hoạch
+Nhập
+2.1
+Mã đề xuất
+Chọn từ “Danh sách đề xuất” 
+2.2
+Tên đề xuất 
+Hiển thị theo mã
+2.3
+Phòng ban
+Hiển thị theo mã
+2.4
+Người chịu trách nhiệm
+Chọn từ “Danh mục Nhân viên’
+2.5
+Thời gian thực hiện
+Nhập
+2.6
+Mức lương dự kiến
+Nhập
+2.7
+Thời gian tuyển dụng
+Từ ngày - Đến ngày
+Nhập
+2.8
+Thời gian nhận hồ sơ
+Từ ngày - Đến ngày
+Nhập
+2.9
+Phương thức tuyển dụng
+Nhập
+3
+Thông tin tuyển dụng
+Hiển thị theo mã đề xuất 
+3.1
+Lý do đề xuất
+Hiển thị theo mã đề xuất
+3.2
+Thông tin vị trí cần tuyển
+Hiển thị theo mã đề xuất
+3.3
+Phòng ban/ bộ phận cần tuyển
+Hiển thị theo mã đề xuất
+3.4
+Vị trí cần tuyển
+Hiển thị theo mã đề xuất
+
+3.5
+Vị trí tuyển dụng khác
+Hiển thị theo mã đề xuất
+3.6
+Số lượng tuyển
+Hiển thị theo mã đề xuất 
+3.7
+Thời gian dự kiến cần nhân sự
+Hiển thị theo mã đề xuất
+4
+Tiêu chuẩn tuyển dụng
+Hiển thị theo mã đề xuất
+4.1
+Độ tuổi
+Hiển thị theo mã đề xuất
+4.2
+Giới tính
+Hiển thị theo mã đề xuất
+
+4.3
+Trình độ
+Hiển thị theo mã đề xuất
+4.4
+Chuyên môn
+Hiển thị theo mã đề xuất 
+4.5
+Kinh nghiệm
+Hiển thị theo mã đề xuất
+4.6
+Anh ngữ
+Hiển thị theo mã đề xuất
+4.7
+Tin học
+Hiển thị theo mã đề xuất
+4.8
+Yêu cầu khác
+Hiển thị theo mã đề xuất
+
+5
+Mô tả công việc
+Hiển thị theo mã đề xuất
+6
+Giờ làm việc
+Hiển thị theo mã đề xuất
+7
+Làm việc tại
+Fix cứng “ VCS Việt Nam - Tòa B, số 101 Láng Hạ, Đống Đa, Hà Nội
+
+=> Các chức năng: 
+Lưu
+Lưu và gửi đề xuất: Chuyển kế hoạch này vào màn hình giám đốc, có thông báo và để trạng thái “Chờ phê duyệt” 
+Chỉnh sửa
+4.  Mô tả và yêu cầu công việc (JD/JS)
+4.1.Các chức năng
+- Chỉnh sửa
+- Xóa
+- Lưu
+- Tìm kiếm 
+4.2. Các trường dữ liệu
+ 
+STT
+Dữ liệu
+Hành động 
+1
+Vị trí tuyển dụng
+Chọn 
+2
+Mô tả công việc (JD)
+
+2.1
+Nhiệm vụ
+Nhập
+2.2
+Trách nhiệm
+Nhập
+2.3
+Phạm vi quyền hạn, báo cáo
+Nhập
+2.4
+Chế độ lương, thưởng, phúc lợi
+Nhập
+2.5
+Đãi ngộ
+Nhập
+2.6
+Thời gian làm việc
+Hiển thị theo mã đề 
+2.7
+Vị trí làm việc
+Fix cứng “VCS Việt Nam - Tòa B, số 101 Láng Hạ, Đống Đa, Hà Nội”
+3
+Tiêu chuẩn thực hiện công việc (JS)
+
+3.1
+Độ tuổi
+Nhập
+3.2
+Giới tính
+Nhập
+3.3
+Trình độ
+Nhập
+3.4
+Chuyên môn
+Nhập
+3.5
+Kinh nghiệm
+Nhập
+3.6
+Anh ngữ
+Nhập
+3.7
+Tin học
+Nhập
+3.8
+Yêu cầu khác
+
+
+5. Quản lý và sàng lọc hồ sơ ứng viên
+5.1. Tin tuyển dụng
+5.1.1. Chức năng
+Thêm mới
+Chỉnh sửa
+Xóa
+5.1.2. Trường dữ liệu
+- Mã tin
+- Vị trí tuyển dụng
+- Tiêu đề
+- Chi tiết công việc
+- Yêu cầu công việc
+- Quyền lợi 
+- Thời gian làm việc
+- Vị trí làm việc: Fix cứng VCS Việt Nam - Tòa B, số 101 Láng Hạ, Đống Đa, Hà Nội
+5.2. Danh sách ứng viên 
+5.2.1. Chức năng
+- Tạo mới
+- Chỉnh sửa
+- Xóa
+- Lưu
+- Tìm kiếm
+Bộ lọc: Trạng thái/ Vị trí tuyển dụng
+- Check trùng hồ sơ: Khi HR tự tạo hồ sơ mới hoặc hồ sơ nộp qua trang web, nếu hồ sơ có Họ và tên, Số điện thoại, Email, Vị trí ứng tuyển => Đánh dấu là trùng hồ sơ, hiển thị màu đỏ
+5.2.2. Danh sách trường
+- Mã ứng viên
+- Họ và tên
+- Số điện thoại
+- Email
+- Mức độ phù hợp với công việc: (Tỷ lệ %)
+- Trạng thái: Lên lịch phỏng vấn, Chờ lên lịch phỏng vấn, Không phù hợp
+5.2.3. Thông tin chi tiết ứng viên
+Trạng thái
+Họ và tên
+Số điện thoại 
+Email
+Ngày sinh
+Giới tính: Chọn Nam/Nữ
+Nơi ở hiện tại
+Trường
+Chuyên ngành
+Hồ sơ ứng tuyển (CV) - Upload file 
+Đánh giá của AI: Bao gồm cột tiêu chí - đánh giá  (Đạt/ Không đạt) - Nhận xét => So sánh với JS
++ Độ tuổi
++ Giới tính
++ Trình độ học vấn
++ Chuyên môn
++ Kinh nghiệm
++ Kỹ năng cứng
++ Kỹ năng mềm
++ Ngôn ngữ
++ Chứng chỉ
++ Yêu cầu khác
++ Nhận xét mức độ phù hợp với JD - Tương thích theo tỉ lệ %
+Mức độ phù hợp với công việc: (Tỷ lệ %)  -> HR nhập
+Trạng thái
+=> Chức năng: 
++ Tạo lịch phỏng vấn - Đối với ứng viên có trạng thái “Lên lịch phỏng vấn”
++ Gửi thư từ chối - Đối với ứng viên có trạng thái “Không phù hợp”
+5.2.4. Tab Lịch phỏng vấn
+5.2.5. Tab Đánh giá phỏng vấn
+5.2.6. Tab Đề xuất tuyển dụng ứng viên
+5.2.8. Tab Thư mời hội nhập
+5.2.9. Tab Hội nhập ứng 
+5.3. Gửi thư từ chối ứng viên
+Đối với ứng viên có trạng thái là “Không phù hợp”
+- Mẫu thư từ chối
+Thân gửi [tên ứng viên],
+Bộ phận nhân sự của VCS Việt Nam đã nhận được hồ sơ ứng tuyển của bạn. Trước hết chúng tôi rất cám ơn bạn đã dành sự quan tâm đối với vị trí [tên vị trí việc làm] của công ty. 
+
+Tuy nhiên, sau quá trình xem xét các hồ sơ, chúng tôi nhận thấy những gì bạn có chưa phù hợp để tham gia vòng phỏng vấn. Chúng tôi rất tiếc vì điều đó.
+
+Chúc bạn thành công trong quá trình tìm việc và hy vọng sẽ có cơ hội được hợp tác với bạn trong tương lai.
+
+Trân trọng!
+
+Ký tên
+
+VCS Việt Nam 
+6. Quản lý phỏng vấn và đánh giá ứng viên 
+6.1. Lịch phỏng vấn 
+- Xem lịch phỏng vấn: Hiển thị như gg calendar 
+- Danh sách phỏng vấn:
+Mã ứng viên
+Tên ứng viên
+Email 
+Vị trí ứng tuyển
+Thời gian phỏng vấn
+Người phỏng vấn 
+Trạng thái : “ Đã gửi thư mời, Đã hoàn thành, Không tham gia, Đã hủy”
+- Tạo lịch phỏng vấn:
+Mã ứng viên
+Tên ứng viên
+Email 
+Vị trí ứng tuyển
+Thời gian phỏng vấn
+Người phỏng vấn 
+Email người phỏng vấn 
+=> Nút: Lưu, Gửi tin nhắn
+Được tick chọn:
+Gửi cho ứng viên -  Thời gian phản hồi
+Gửi cho người phỏng vấn - CC đến người này
+- Mẫu thư mời phỏng vấn:
+Tiêu đề: Thư mời phỏng vấn – VCS Việt Nam
+Kính gửi [Tên ứng viên],
+Cảm ơn bạn đã quan tâm và ứng tuyển vào vị trí [Tên vị trí] tại [Tên công ty]. Sau khi xem xét hồ sơ, chúng tôi nhận thấy bạn phù hợp với yêu cầu tuyển dụng và mong muốn mời bạn tham gia buổi phỏng vấn để trao đổi chi tiết hơn về công việc.
+Thời gian: [Ngày, giờ]Địa điểm: VCS Việt Nam - Tòa B, số 101 Láng Hạ, Đống Đa, Hà NộiNgười liên hệ: Lê Thị Mỹ Hương - 088 269 2705
+Vui lòng xác nhận sự tham gia của bạn bằng cách phản hồi email này trước [Thời hạn phản hồi]. Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi qua thông tin trên.
+Rất mong được gặp bạn trong buổi phỏng vấn!
+Trân trọng,Phụ trách tuyển dụng
+VCS Việt Nam.
+6.2. Đánh giá ứng viên
+PHIẾU ĐÁNH GIÁ KẾT QUẢ PHỎNG VẤN
+1. Thông tin ứng viên
+
+
+Họ và tên
+______________________________
+Mã ứng viên
+______________________________
+Vị trí ứng tuyển
+______________________________
+Phòng ban/Đơn vị
+______________________________
+Người phỏng vấn
+______________________________
+Chức vụ
+______________________________
+Thời gian phỏng vấn
+____ giờ ____ ngày //______
+Hình thức phỏng vấn
+☐ Trực tiếp
+Vòng phỏng vấn
+☐ Vòng 1    ☐ Vòng 2    ☐ Khác: ______
+Thang điểm: 1 = Không đáp ứng   2 = Đáp ứng thấp   3 = Đáp ứng yêu cầu   4 = Tốt   5 = Xuất sắc
+2. Đánh giá kết quả phỏng vấn
+STT
+Nhóm tiêu chí
+Tiêu chí đánh giá
+Điểm (1–5)
+Ghi chú
+I
+KIẾN THỨC & NĂNG LỰC CHUYÊN MÔN
+
+
+
+1
+
+Mức độ hiểu biết về lĩnh vực chuyên môn của vị trí
+
+
+2
+
+Mức độ đáp ứng kiến thức và nghiệp vụ theo yêu cầu công việc
+
+
+3
+
+Khả năng vận dụng kiến thức để giải quyết tình huống thực tế
+
+
+4
+
+Khả năng phân tích và tư duy giải quyết vấn đề
+
+
+5
+
+Mức độ phù hợp giữa năng lực chuyên môn và yêu cầu vị trí
+
+
+II
+KỸ NĂNG
+
+
+
+6
+
+Kỹ năng giao tiếp và trình bày
+
+
+7
+
+Kỹ năng phối hợp và làm việc nhóm
+
+
+8
+
+Kỹ năng lập kế hoạch và tổ chức công việc
+
+
+9
+
+Kỹ năng sử dụng công cụ/phần mềm phục vụ công việc
+
+
+10
+
+Khả năng xử lý tình huống và giải quyết vấn đề
+
+
+III
+THÁI ĐỘ & PHÙ HỢP
+
+
+
+11
+
+Tinh thần trách nhiệm và tính chủ động
+
+
+12
+
+Khả năng học hỏi và thích nghi với công việc
+
+
+13
+
+Tác phong và thái độ trong quá trình phỏng vấn
+
+
+14
+
+Mức độ phù hợp với môi trường và văn hóa VCS
+
+
+15
+
+Động lực và định hướng phát triển nghề nghiệp
+
+
+3. Tổng hợp kết quả
+Tổng điểm: ______ / 75
+Nhận xét của người phỏng vấn:
+
+Đánh giá chung:
+☐ Phù hợp – Đề xuất tuyển dụng ☐ Cân nhắc – Phỏng vấn/đánh giá thêm ☐ Chưa phù hợp – Không đề xuất tuyển dụng
+6.3. Gửi thư từ chối ứng viên
+Gửi [tên ứng viên],
+Thay mặt công ty cảm ơn bạn đã dành thời gian tham gia phỏng vấn cho vị trí [tên vị trí việc làm]. Chúng tôi đánh giá cao sự cố gắng và nghiêm túc của bạn đối với VCS Việt . Chúng tôi tin rằng với những điều bạn thể hiện tại buổi phỏng vấn đã thể hiện được khả năng và kinh nghiệm của bạn.
+Tuy nhiên, chúng tôi rất tiếc khi bạn chưa hoàn toàn phù hợp với vị trí [tên vị trí việc làm] mà chúng tôi tìm kiếm. Chúng tôi đã cân nhắc kỹ lưỡng trước khi đưa ra quyết định. Chúng tôi vẫn sẽ lưu lại hồ sơ của bạn và xin phép được liên hệ lại với bạn khi có vị trí công việc phù hợp với bạn trong tương lai. Chúc bạn thành công trong quá trình tìm việc tới và hy vọng có thể hợp tác với bạn vào một dịp khác! 
+Trân trọng,
+Ký tên
+Phụ trách tuyển dụng
+VCS Việt Nam
+7. Quản lý đề xuất tuyển dụng nhân viên mới (Offer)
+- Chức năng:
+Thêm mới
+Sửa
+Xóa
+Chỉnh sửa đề xuất
+Gửi đề xuất => Thông báo cho giám đốc và cập nhật trạng thái “Đang phê duyệt” 
+Tìm kiếm 
+7.2. Trường dữ liệu
+- Thông tin ứng viên
+Mã ứng viên: Nhập mã
+Tên ứng viên: Lấy theo mã
+Vị trí ứng tuyển: Lấy theo mã
+Phòng ban: Lấy theo mã
+Đánh giá của HR: Nhập
+Đánh giá của người phỏng vấn: Nhập
+- Đề xuất chi tiết phúc lợi:
+Loại hợp đồng: [ ] Toàn thời gian cố định [ ] Hợp đồng dự án [ ] Khác: .............................
+Thời gian thử việc: ............. tháng (Từ ngày ...../...../20... đến ngày ...../...../20...)
+Mức lương thử việc (Gross): .................................................... VNĐ/tháng (Bằng ......% lương chính thức)
+Mức lương chính thức (Gross): .................................................... VNĐ/tháng
+Phụ cấp & Trợ cấp (nếu có):
+Phụ cấp ăn trưa/đi lại: .................................................... VNĐ/tháng.
+Phụ cấp điện thoại/thiết bị: ............................................ VNĐ/tháng.
+Chế độ thưởng/KPI (nếu có): ................................................................................................
+Chế độ BHXH: Theo quy định của công ty
+Thời gian làm việc: Từ thứ 2 –  sáng thứ 7, bắt đầu từ 8h-17h30. 
+Ngày dự kiến nhận việc (Onboarding): Ngày ..... tháng ..... năm 20…
+Người quản lý trực tiếp
+=> Chức năng: Gửi thư mời hội nhập với ứng viên có trạng thái offer là “Được chấp nhận”
+7.3. Gửi thư mời hội nhập (Offer letter) => Lấy nội dung từ đề xuất tuyển dụng sang
+Tiêu đề: [Tên Công ty] – Thư mời nhận việc vị trí [Tên vị trí] – Chào mừng bạn gia nhập đội ngũ!
+Kính gửi: [Họ và tên ứng viên]
+Đầu tiên, [Tên Công ty] xin cảm ơn bạn đã dành thời gian tham gia các vòng phỏng vấn và thể hiện năng lực của mình. Chúng tôi rất ấn tượng với hồ sơ và kinh nghiệm của bạn.
+Chúng tôi vui mừng thông báo rằng bạn đã trúng tuyển vào vị trí [Tên vị trí]. Chúng tôi tin rằng với năng lực và sự nhiệt huyết, bạn sẽ là một nhân tố quan trọng đóng góp vào sự phát triển của công ty.
+Dưới đây là các thông tin chi tiết về đề nghị công việc của chúng tôi:
+Vị trí công việc: [Tên vị trí] (Thuộc bộ phận/Phòng: [Tên phòng ban])
+Địa điểm làm việc: VCS Việt Nam, Tòa B, số 101 Láng Hạ, Đống Đa, Hà Nội
+Thời gian bắt đầu làm việc: [Ngày/Tháng/Năm] (Vào lúc [Giờ, ví dụ: 8h30])
+Thời gian thử việc: [Số tháng, ví dụ: 2 tháng]
+Loại hợp đồng: [ ] Toàn thời gian cố định [ ] Hợp đồng dự án [ ] Khác: .............................
+Thời gian thử việc: ............. tháng (Từ ngày ...../...../20... đến ngày ...../...../20...)
+Mức lương thử việc (Gross): .................................................... VNĐ/tháng (Bằng ......% lương chính thức)
+Mức lương chính thức (Gross): .................................................... VNĐ/tháng
+Phụ cấp & Trợ cấp (nếu có):
+Phụ cấp ăn trưa/đi lại: .................................................... VNĐ/tháng.
+Phụ cấp điện thoại/thiết bị: ............................................ VNĐ/tháng.
+Chế độ thưởng/KPI (nếu có): ................................................................................................
+Chế độ BHXH: Theo quy định của công ty
+Thời gian làm việc: Từ thứ 2 –  sáng thứ 7, bắt đầu từ 8h-17h30. 
+Người quản lý trực tiếp: 
+Các bước tiếp theo và chuẩn bị cho ngày đầu tiên:
+Vui lòng xem xét các điều kiện trên và phản hồi xác nhận đồng ý nhận việc qua email này trước [Thời hạn phản hồi, ví dụ: 17h00 ngày .../.../...]. => Cho HR nhập ngày phản hồi
+Vào ngày làm việc đầu tiên, bạn vui lòng chuẩn bị sẵn hồ sơ nhân sự gồm: [CMND/CCCD photo công chứng, Sơ yếu lý lịch, bằng cấp liên quan, ảnh 3x4,...].
+Bộ phận Nhân sự sẽ đón tiếp bạn tại sảnh công ty vào lúc [Giờ] ngày [Ngày] để hướng dẫn thủ tục check-in và quy trình hội nhập (Onboarding).
+Nếu bạn có bất kỳ câu hỏi nào liên quan đến thư mời này hay các chế độ làm việc, xin vui lòng liên hệ trực tiếp với chúng tôi qua:
+Người liên hệ: Lê Thị Mỹ Hương - Phụ trách tuyển dụng
+Số điện thoại: 088 269 2705
+Một lần nữa, chúc mừng bạn! VCS Việt Nam rất mong chờ được đón tiếp bạn gia nhập đại gia đình của chúng tôi.
+Trân trọng,
+Lê Thị Mỹ Hương - Phụ trách tuyển dụng
+VCS Việt Nam
+
+8. Quản lý hồ sơ nhân viên mới
+Thêm
+Sửa 
+Xóa
+- Mã ứng viên
+- Tên ứng viên
+- Email
+- Trạng thái nộp hồ sơ ( Số lượng tài liệu)
+=> Chi tiết
+Checklist tài liệu
+Bản sao CCCD
+Hồ sơ lao động
+Bằng cấp/ chứng chỉ
+Tài liệu bảo hiểm  
+9. Quản lý hội nhập nhân viên mới (Onboarding)
+9.1. Tài liệu hội nhập
+- Mã tài liệu
+- Tên tài liệu
+- Loại tài liệu
+- File tài liệu 
+- Phiên bản tài liệu
+- Trạng thái
+=> Chức năng: Thêm mới, sửa, xóa
+9.2. Kế hoạch hội nhập
+Khi tạo kế hoạch
+Thông tin chung
+Tên kế hoạch
+Vị trí
+Phòng ban
+Mô tả
+Trạng thái
+Danh sách hoạt động
+STT
+Hoạt động
+Thời gian
+Người phụ trách
+Địa điểm
+Bắt buộc
+Trạng thái
+1
+Gặp quản lý trực tiếp
+08:30–09:00
+Trưởng phòng
+Phòng họp
+Có
+Chưa thực hiện
+2
+Nhận thiết bị
+09:00–09:30
+IT
+Phòng IT
+Có
+Chưa thực hiện
+3
+Hướng dẫn hệ thống
+09:30–10:30
+Mentor
+Online
+Có
+Chưa thực hiện
+4
+Ký hợp đồng
+14:00–14:30
+HR
+Phòng HCNS
+Có
+Chưa thực hiện
+
+9.3. Theo dõi và đánh giá hội nhập
+Dựa trên kết quả của phòng ban chức năng => Chuyển đổi trạng thái 
+Mã ứng viên
+Tên ứng viên
+Trạng thái: Chưa đạt, Chấm dứt hội nhập, Đang hội nhập, Kết thúc hội 
+
+10. Báo cáo và thống kê
+
+II. Màn hình của giám đốc
+1. Kế hoạch tuyển dụng
+1.1. Màn hình Danh sách kế hoạch tuyển dụng
+Hiển thị các đề xuất tuyển dụng ở trạng thái “Chờ phê duyệt” gồm các thông tin: 
+- Mã kế hoạch 
+- Tên kế hoạch 
+- Vị trí cần tuyển
+- Trạng thái:
+Chờ phê duyệt
+Được chấp nhận: Sau khi giám đốc ấn “Chấp nhận”
+Từ chối: Sau khi giám đốc ấn “Từ chối”
+Yêu cầu chỉnh sửa: Sau khi giám đốc ấn yêu cầu chỉnh sửa và nhập lý do => Gửi thông báo cho HR
+- Thời gian phê duyệt
+- Người phê duyệt
+1.2. Màn hình Chi tiết kế hoạch tuyển dụng
+Hiển thị các thông tin cụ thể của kế hoạch tuyển dụng
+- Chức năng: 
+Chấp nhận
+Từ chối
+Yêu cầu chỉnh sửa: Hiển thị Popup để nhập lý do chỉnh sửa
+2. Quản lý đề xuất tuyển dụng nhân viên mới (Offer)
+2.1. Chức năng:
+Chấp nhận
+Từ chối
+Yêu cầu chỉnh sửa => Popup => Nhập yêu cầu chỉnh sửa 
+2.2. Danh sách offer
+Trường thông tin: 
+Mã ứng viên: Nhập mã
+ Tên ứng viên: Lấy theo mã
+Vị trí ứng tuyển: Lấy theo mã
+Phòng ban: Lấy theo mã
+Trạng thái
+=> Chức năng xem chi tiết
+2.3. Màn hình chi tiết
+- Thông tin ứng viên
+Mã ứng viên: Nhập mã
+ Tên ứng viên: Lấy theo mã
+Vị trí ứng tuyển: Lấy theo mã
+Phòng ban: Lấy theo mã
+Đánh giá của HR: Lấy theo mã
+Đánh giá của người phỏng vấn: Lấy theo mã
+- Đề xuất chi tiết phúc lợi:
+Loại hợp đồng: [ ] Toàn thời gian cố định [ ] Hợp đồng dự án [ ] Khác: .............................
+Thời gian thử việc: ............. tháng (Từ ngày ...../...../20... đến ngày ...../...../20...)
+Mức lương thử việc (Gross): .................................................... VNĐ/tháng (Bằng ......% lương chính thức)
+Mức lương chính thức (Gross): .................................................... VNĐ/tháng
+Phụ cấp & Trợ cấp (nếu có):
+Phụ cấp ăn trưa/đi lại: .................................................... VNĐ/tháng.
+Phụ cấp điện thoại/thiết bị: ............................................ VNĐ/tháng.
+Chế độ thưởng/KPI (nếu có): ................................................................................................
+Chế độ BHXH: Theo quy định của công ty
+Thời gian làm việc: Từ thứ 2 –  sáng thứ 7, bắt đầu từ 8h-17h30. 
+Ngày dự kiến nhận việc (Onboarding): Ngày ..... tháng ..... năm 20…
+Người quản lý trực 
+III. Màn hình của ứng viên
+1. Tra cứu tin tức tuyển dụng: Cho phép ứng viên tìm kiếm, xem thông tin các vị trí tuyển dụng hiện tại của công ty.
+=> Có nút “Ứng tuyển ngay’
+
+2. Nộp hồ sơ ứng tuyển: Cho phép ứng viên nộp hồ sơ ứng tuyển (CV) trực tiếp trên trang web tuyển dụng với vị trí mà ứng viên quan tâm. 
+Các thông tin cần điền: 
+Họ và tên
+Số điện thoại 
+Email
+Ngày sinh
+Giới tính
+Nơi ở hiện tại
+Trường
+Chuyên ngành
+Hồ sơ ứng tuyển (CV) - Upload file 
+IV. Màn hình của admin 
+1. Màn hình tạo User
+STT
+Trường dữ liệu
+Kiểu dữ liệu
+Bắt buộc
+Ghi chú
+1
+Tên đăng nhập
+Text
+✓
+Duy nhất
+2
+Họ và tên
+Text
+✓
+
+3
+Email
+Email
+✓
+Duy nhất
+4
+Số điện thoại
+Text
+
+
+5
+Mật khẩu
+Password
+✓
+Khi tạo mới
+6
+Xác nhận mật khẩu
+Password
+✓
+Phải trùng mật khẩu
+7
+Trạng thái
+Dropdown
+✓
+Hoạt động / Khóa
+8
+Ghi chú
+Textarea
+
+
+9
+Phòng ban
+Text
+
+Chọn 1 trong 4 phòng
+- Phòng Tổ chức hành chính
+- Phòng Tài chính, Kế toán và đầu tư, - Phòng Công nghệ,
+Phòng - Nghiên cứu - phát triển
+-  Phòng Triển khai - chăm sóc khách hàng
+
+10
+Chức vụ
+Text
+
+Chọn trong list
+- Học việc
+- Nhân viên 
+- Phó phòng -Trưởng phòng -Phó Giám đốc -Giám đốc 
+
+
+
+2. Màn hình tạo Role
+STT
+Trường dữ liệu
+Kiểu dữ liệu
+Bắt buộc
+Ghi chú
+1
+Tên Role
+Text
+✓
+Duy nhất
+2
+Mã Role
+Text
+✓
+Duy nhất
+3
+Mô tả
+Textarea
+
+Mục đích/quyền hạn của Role
+4
+Trạng thái
+Dropdown
+✓
+Hoạt động / Ngừng sử dụng
+Ví dụ:
+Mã Role
+Tên Role
+Mô tả
+Trạng thái
+HR
+Nhân sự
+Quản lý toàn bộ nghiệp vụ tuyển dụng
+Hoạt động
+DEPT_MANAGER
+Trưởng phòng
+Quản lý đề xuất tuyển dụng của phòng ban
+Hoạt động
+CANDIDATE
+Ứng viên
+Thực hiện và theo dõi hồ sơ ứng tuyển
+Hoạt động
+
+3. Màn hình tạo Permission
+Permission nên biểu diễn theo chức năng + hành động, ví dụ RECRUITMENT_PROPOSAL_CREATE.
+STT
+Trường dữ liệu
+Kiểu dữ liệu
+Bắt buộc
+Ghi chú
+1
+Mã Permission
+Text
+✓
+Duy nhất
+2
+Tên Permission
+Text
+✓
+Tên hiển thị
+3
+Module/Chức năng
+Dropdown
+✓
+Ví dụ: Tuyển dụng
+4
+Hành động
+Dropdown
+✓
+Xem / Thêm / Sửa / Xóa / Phê duyệt...
+5
+Mô tả
+Textarea
+
+Mô tả quyền
+6
+Trạng thái
+Dropdown
+✓
+Hoạt động / Ngừng sử dụng
+Ví dụ:
+Mã
+Tên Permission
+Module
+Hành động
+RECRUITMENT_PROPOSAL_VIEW
+Xem đề xuất tuyển dụng
+Tuyển dụng
+Xem
+RECRUITMENT_PROPOSAL_CREATE
+Tạo đề xuất tuyển dụng
+Tuyển dụng
+Thêm
+RECRUITMENT_PROPOSAL_EDIT
+Sửa đề xuất tuyển dụng
+Tuyển dụng
+Sửa
+RECRUITMENT_PROPOSAL_APPROVE
+Phê duyệt đề xuất
+Tuyển dụng
+Phê duyệt
+
+4. Màn hình gắn Permission vào Role
+Màn hình này không cần tạo Permission mới, mà chọn Role rồi phân quyền cho Role.
+Thông tin Role
+Trường
+Kiểu
+Role
+Dropdown
+Mã Role
+Read-only
+Mô tả Role
+Read-only
+Danh sách Permission
+Nên thiết kế dạng checkbox theo module:
+Module
+Permission
+Xem
+Thêm
+Sửa
+Xóa
+Phê duyệt
+Đề xuất tuyển dụng
+Đề xuất tuyển dụng
+☑
+☑
+☑
+☐
+☐
+Kế hoạch tuyển dụng
+Kế hoạch tuyển dụng
+☑
+☑
+☑
+☐
+☐
+JD/JS
+JD/JS
+☑
+☑
+☑
+☐
+☐
+Ứng viên
+Hồ sơ ứng viên
+☑
+☑
+☑
+☑
+☐
+Phỏng vấn
+Phỏng vấn
+☑
+☑
+☑
+☐
+☐
+
+
+
+
+
+STT
+Chức năng
+Trưởng phòng ban
+HR
+Giám đốc
+Người phỏng vấn
+Ứng viên
+Admin
+1
+Danh mục vị trí tuyển dụng
+👁
+✓
+👁
+—
+—
+✓
+2
+Tạo vị trí tuyển dụng
+—
+✓
+—
+—
+—
+✓
+3
+Chỉnh sửa vị trí tuyển dụng
+—
+✓
+—
+—
+—
+✓
+4
+Xóa vị trí tuyển dụng
+—
+✓
+—
+—
+—
+✓
+5
+Tìm kiếm vị trí tuyển dụng
+👁
+✓
+👁
+—
+👁
+✓
+6
+Đề xuất tuyển dụng
+✓
+✓
+👁
+—
+—
+✓
+7
+Tạo đề xuất tuyển dụng
+✓
+—
+—
+—
+—
+—
+8
+Chỉnh sửa đề xuất
+✓*
+—
+—
+—
+—
+✓
+9
+Xóa đề xuất
+✓*
+—
+—
+—
+—
+✓
+10
+Thu hồi đề xuất
+✓*
+—
+—
+—
+—
+✓
+11
+Xem đề xuất
+✓**
+✓
+👁
+—
+—
+✓
+12
+Chấp nhận đề xuất
+—
+✓
+—
+—
+—
+✓
+13
+Từ chối đề xuất
+—
+✓
+—
+—
+—
+✓
+14
+Yêu cầu chỉnh sửa
+—
+✓
+—
+—
+—
+✓
+15
+Kế hoạch tuyển dụng
+—
+✓
+✓
+—
+—
+✓
+16
+Tạo kế hoạch
+—
+✓
+—
+—
+—
+✓
+17
+Chỉnh sửa kế hoạch
+—
+✓*
+—
+—
+—
+✓
+18
+Xóa kế hoạch
+—
+✓*
+—
+—
+—
+✓
+19
+Xem kế hoạch
+—
+✓
+✓
+—
+—
+✓
+20
+Chấp nhận kế hoạch
+—
+—
+✓
+—
+—
+✓
+21
+Từ chối kế hoạch
+—
+—
+✓
+—
+—
+✓
+22
+Yêu cầu chỉnh sửa kế hoạch
+—
+—
+✓
+—
+—
+✓
+23
+JD/JS
+👁
+✓
+👁
+—
+👁**
+✓
+24
+Tạo/chỉnh sửa JD/JS
+—
+✓
+—
+—
+—
+✓
+25
+Xóa JD/JS
+—
+✓
+—
+—
+—
+✓
+26
+Tìm kiếm JD/JS
+—
+✓
+👁
+—
+—
+✓
+27
+Tin tuyển dụng
+—
+✓
+👁
+—
+✓
+✓
+28
+Tạo tin tuyển dụng
+—
+✓
+—
+—
+—
+✓
+29
+Chỉnh sửa tin tuyển dụng
+—
+✓
+—
+—
+—
+✓
+30
+Xóa tin tuyển dụng
+—
+✓
+—
+—
+—
+✓
+31
+Hồ sơ ứng viên
+👁
+✓
+👁
+👁
+✓*
+✓
+32
+Tạo hồ sơ ứng viên
+—
+✓
+—
+—
+✓
+✓
+33
+Chỉnh sửa hồ sơ ứng viên
+—
+✓
+—
+—
+—
+✓
+34
+Xóa hồ sơ ứng viên
+—
+✓
+—
+—
+—
+✓
+35
+Tìm kiếm/lọc hồ sơ
+—
+✓
+👁
+👁
+—
+✓
+36
+Xem đánh giá AI
+—
+✓
+👁
+—
+—
+✓
+37
+Phỏng vấn
+👁
+✓
+👁
+✓
+👁*
+✓
+38
+Tạo lịch phỏng vấn
+—
+✓
+—
+—
+—
+✓
+39
+Chỉnh sửa/hủy lịch
+—
+✓
+—
+—
+—
+✓
+40
+Xem lịch phỏng vấn
+👁
+✓
+👁
+✓
+–
+✓
+41
+Đánh giá ứng viên
+✓
+✓
+👁
+✓
+—
+✓
+42
+Gửi thư mời phỏng vấn
+—
+✓
+—
+—
+—
+✓
+43
+Gửi thư từ chối
+—
+✓
+—
+—
+—
+✓
+44
+Offer
+—
+✓
+✓
+—
+–
+✓
+45
+Tạo Offer
+—
+✓
+—
+—
+—
+✓
+46
+Chỉnh sửa Offer
+—
+✓
+—
+—
+—
+✓
+47
+Gửi Offer/phê duyệt
+—
+✓
+—
+—
+—
+✓
+48
+Chấp nhận Offer
+—
+—
+✓
+—
+—
+✓
+49
+Từ chối Offer
+—
+—
+✓
+—
+—
+✓
+50
+Yêu cầu chỉnh sửa Offer
+—
+—
+✓
+—
+—
+✓
+51
+Hồ sơ nhân viên mới
+—
+✓
+👁
+—
+—
+✓
+52
+Tạo hồ sơ nhân viên mới
+—
+✓
+—
+—
+—
+✓
+53
+Cập nhật hồ sơ
+—
+✓
+—
+—
+—
+✓
+54
+Quản lý checklist tài liệu
+—
+✓
+👁
+—
+—
+✓
+55
+Onboarding
+✓
+✓
+👁
+✓
+👁*
+✓
+56
+Quản lý tài liệu hội nhập
+—
+✓
+👁
+—
+👁
+✓
+57
+Tạo kế hoạch hội nhập
+—
+✓
+—
+—
+—
+✓
+58
+Chỉnh sửa kế hoạch hội nhập
+—
+✓
+—
+—
+—
+✓
+59
+Phân công hoạt động/người phụ trách
+✓
+✓
+👁
+✓*
+—
+✓
+60
+Thực hiện hoạt động hội nhập
+✓*
+✓
+👁
+✓*
+✓*
+✓
+61
+Theo dõi tiến độ hội nhập
+✓*
+✓
+👁
+👁
+👁*
+✓
+62
+Đánh giá kết quả hội nhập
+✓
+✓
+👁
+✓
+—
+✓
+63
+Báo cáo & thống kê
+👁**
+✓
+✓
+—
+—
+✓
+64
+Xem báo cáo tuyển dụng
+👁
+✓
+✓
+—
+—
+✓
+65
+Xem báo cáo onboarding
+👁
+✓
+✓
+—
+—
+✓
+66
+Quản lý tài khoản & phân quyền
+—
+—
+—
+—
+—
+✓
+
+Ký hiệu: ✓ Có quyền thực hiện · 👁 Chỉ xem · — Không có quyền 
+Ký hiệu
+Ý nghĩa
+*
+Chỉ thực hiện khi đúng trạng thái nghiệp vụ
+**
+Chỉ được xem dữ liệu thuộc phạm vi được phân quyền
+👁
+Chỉ được xem, không được tạo/sửa/xóa/phê duyệt
+—
+Không có quyền truy cập/chức năng

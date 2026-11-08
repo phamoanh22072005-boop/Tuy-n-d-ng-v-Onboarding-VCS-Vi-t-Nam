@@ -1,0 +1,587 @@
+@media (min-width: 1500px) {
+  .main-wrap main {
+    padding: 35px 40px;
+  }
+  .topbar {
+    padding: 0 40px;
+  }
+  .stat-card {
+    padding: 23px;
+  }
+  .page-head h1 {
+    font-size: 29px;
+  }
+  .page-head p {
+    font-size: 14px;
+  }
+  .panel-head h2 {
+    font-size: 16px;
+  }
+  .panel-head p {
+    font-size: 12px;
+  }
+  .trend-chart {
+    height: 245px;
+  }
+  .chart-legend {
+    font-size: 11px;
+  }
+  .funnel-row > div:first-child {
+    font-size: 13px;
+  }
+  .funnel-row {
+    margin: 14px 0 18px;
+  }
+  .person-cell b {
+    font-size: 13px;
+  }
+  .table-position {
+    font-size: 12px;
+  }
+  .badge {
+    font-size: 11px;
+  }
+  .interview-card > div > b {
+    font-size: 13px;
+  }
+  .interview-card p {
+    font-size: 12px;
+  }
+  .interview-card > div > small {
+    font-size: 11px;
+  }
+  .stat-top {
+    font-size: 13px;
+  }
+  .stat-note {
+    font-size: 12px;
+  }
+  .approval-banner h3 {
+    font-size: 14px;
+  }
+  .approval-banner p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 225px;
+  }
+  .main-wrap {
+    margin-left: 225px;
+  }
+  .brand-link {
+    padding: 27px 18px;
+  }
+  .brand-words {
+    font-size: 19px;
+  }
+  .nav-item {
+    font-size: 11px;
+    gap: 8px;
+  }
+  .main-wrap main {
+    padding: 24px 23px;
+  }
+  .topbar {
+    padding: 0 23px;
+  }
+  .stats-grid {
+    gap: 12px;
+  }
+  .stat-card {
+    padding: 15px;
+  }
+  .stat-top {
+    font-size: 10px;
+  }
+  .dashboard-top,
+  .dashboard-bottom {
+    gap: 16px;
+    grid-template-columns: 1.55fr 1fr;
+  }
+  .panel-head {
+    padding: 17px 17px 13px;
+  }
+  .panel-head h2 {
+    font-size: 13px;
+  }
+  .panel-head p {
+    font-size: 9px;
+  }
+  .chart-legend {
+    gap: 7px;
+    font-size: 8px;
+  }
+  .dashboard-bottom td,
+  .dashboard-bottom th {
+    padding: 13px 13px;
+  }
+  .badge {
+    font-size: 8px;
+    padding: 4px 5px;
+  }
+  .dashboard-bottom .person-cell .avatar {
+    width: 29px;
+    height: 29px;
+    font-size: 9px;
+  }
+  .dashboard-bottom .person-cell {
+    gap: 6px;
+  }
+  .page-head h1 {
+    font-size: 23px;
+  }
+  .page-head p {
+    font-size: 11px;
+  }
+  .page-head-actions {
+    gap: 7px;
+  }
+  .page-head-actions .btn {
+    font-size: 11px;
+  }
+  .period-select {
+    font-size: 11px;
+  }
+  .jobs-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .filter-actions select {
+    max-width: 155px;
+  }
+  .login-story {
+    padding: 40px;
+  }
+  .login-story h1 {
+    font-size: 52px;
+  }
+}
+@media (max-width: 1000px) {
+  .dashboard-top,
+  .dashboard-bottom {
+    grid-template-columns: 1fr;
+  }
+  .trend-chart {
+    height: 240px;
+  }
+  .funnel {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+  }
+  .funnel-row > div:first-child {
+    font-size: 10px;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .funnel-footer {
+    padding: 13px 22px;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .page-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .demo-strip {
+    flex-wrap: wrap;
+  }
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search-input {
+    width: 100%;
+  }
+  .filter-actions {
+    flex-wrap: wrap;
+  }
+  .sidebar nav {
+    padding: 0 10px;
+  }
+  .nav-item.active:before {
+    left: -10px;
+  }
+  .chart-legend {
+    font-size: 10px;
+  }
+  .top-actions .global-search {
+    display: none;
+  }
+  .breadcrumb > span {
+    display: none;
+  }
+  .module-table {
+    min-width: 760px;
+  }
+  .login-story h1 {
+    font-size: 44px;
+  }
+  .login-story {
+    padding: 35px;
+  }
+  .login-story p {
+    font-size: 14px;
+  }
+  .roles-toolbar {
+    flex-wrap: wrap;
+  }
+  .calendar-cell button {
+    font-size: 8px;
+  }
+  .calendar-cell {
+    min-height: 85px;
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    box-shadow: 10px 0 40px #273a5020;
+    width: 251px;
+  }
+  .main-wrap {
+    margin-left: 0;
+  }
+  .app:not(.collapsed) .main-wrap:before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #16283f44;
+    z-index: 24;
+    pointer-events: none;
+  }
+  .app:not(.collapsed) .topbar .breadcrumb > .icon-btn {
+    position: fixed;
+    left: 259px;
+    top: 18px;
+    z-index: 26;
+    background: white;
+    color: var(--primary);
+  }
+  .topbar {
+    height: 62px;
+    padding: 0 18px;
+  }
+  .main-wrap main {
+    padding: 22px 17px;
+  }
+  .page-head h1 {
+    font-size: 22px;
+  }
+  .page-head p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .page-head-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .page-head-actions .btn {
+    font-size: 12px;
+  }
+  .stats-grid {
+    gap: 12px;
+  }
+  .stat-top {
+    font-size: 11px;
+  }
+  .stat-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .stat-value {
+    font-size: 30px;
+  }
+  .stat-note {
+    font-size: 10px;
+  }
+  .demo-strip {
+    gap: 8px;
+    font-size: 10px;
+  }
+  .demo-strip > a {
+    display: none;
+  }
+  .dashboard-top,
+  .dashboard-bottom {
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .funnel {
+    display: block;
+  }
+  .funnel-row > div:first-child {
+    flex-direction: row;
+    font-size: 12px;
+  }
+  .panel-head h2 {
+    font-size: 14px;
+  }
+  .panel-head p {
+    font-size: 10px;
+  }
+  .trend-chart {
+    height: 220px;
+  }
+  .dashboard-bottom table {
+    min-width: 560px;
+  }
+  .interview-card > div > b {
+    font-size: 13px;
+  }
+  .interview-card p {
+    font-size: 12px;
+  }
+  .interview-card > div > small {
+    font-size: 11px;
+  }
+  .approval-banner {
+    padding: 15px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .approval-banner > div:nth-child(2) {
+    flex: 1;
+    min-width: 190px;
+  }
+  .approval-banner .btn {
+    margin-left: 54px;
+  }
+  .approval-banner h3 {
+    font-size: 12px;
+  }
+  .approval-banner p {
+    font-size: 11px;
+  }
+  .app-footer {
+    margin: 0 18px;
+    font-size: 8px;
+  }
+  .app-footer > span:last-child {
+    display: none;
+  }
+  .filter-actions select {
+    max-width: none;
+    flex: 1;
+    font-size: 11px;
+  }
+  .module-summary {
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    font-size: 11px;
+  }
+  .module-tabs {
+    gap: 17px;
+    padding: 0 18px;
+  }
+  .filter-bar {
+    padding: 15px;
+  }
+  .pagination {
+    padding: 14px;
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+  .module-table .badge {
+    font-size: 10px;
+  }
+  .modal {
+    max-height: 94vh;
+  }
+  .modal-head {
+    padding: 18px;
+  }
+  .modal-head h2 {
+    font-size: 18px;
+  }
+  .modal-body {
+    padding: 18px;
+  }
+  .modal-footer {
+    padding: 13px 18px;
+    flex-wrap: wrap;
+  }
+  .form-grid,
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .form-field {
+    font-size: 13px;
+  }
+  .form-field input,
+  .form-field select {
+    font-size: 14px;
+  }
+  .form-field.section-start {
+    grid-column: auto;
+  }
+  .detail-grid small {
+    font-size: 12px;
+  }
+  .detail-grid > div > div {
+    font-size: 14px;
+  }
+  .detail-status {
+    padding: 14px 18px;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .detail-tabs {
+    padding: 0 18px;
+    gap: 17px;
+  }
+  .detail-footer > div {
+    gap: 7px;
+  }
+  .detail-footer .btn {
+    font-size: 11px;
+  }
+  .calendar {
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .calendar-grid {
+    min-width: 650px;
+  }
+  .calendar-head h2 {
+    font-size: 14px;
+  }
+  .report-filters {
+    flex-wrap: wrap;
+  }
+  .report-filters > span {
+    width: 100%;
+    margin-left: 0;
+  }
+  .roles-toolbar {
+    padding: 17px;
+    gap: 16px;
+  }
+  .roles-toolbar label {
+    flex-basis: 100%;
+  }
+  .roles-panel table {
+    min-width: 600px;
+  }
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+  .login-story {
+    padding: 25px 30px 35px;
+    gap: 25px;
+  }
+  .login-story h1 {
+    font-size: 35px;
+    margin: 13px 0;
+  }
+  .login-story p {
+    font-size: 13px;
+  }
+  .login-story .eyebrow {
+    margin-top: 15px;
+  }
+  .login-process,
+  .login-story > small {
+    display: none;
+  }
+  .login-form {
+    padding: 35px 25px 65px;
+  }
+  .login-box h2 {
+    font-size: 23px;
+  }
+  .login-copyright {
+    bottom: 18px;
+  }
+  .careers-header {
+    padding: 20px;
+  }
+  .careers-header .brand-words {
+    font-size: 17px;
+  }
+  .careers-header .brand-symbol {
+    font-size: 24px;
+  }
+  .careers-header nav > a:first-child {
+    display: none;
+  }
+  .careers-header nav .btn {
+    font-size: 10px;
+    padding: 8px;
+  }
+  .careers-intro {
+    padding: 40px 23px 60px;
+  }
+  .careers-intro h1 {
+    font-size: 32px;
+  }
+  .careers-intro > p {
+    font-size: 14px;
+  }
+  .careers-main {
+    padding: 30px 18px;
+  }
+  .careers-search {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: -54px;
+    padding: 13px;
+  }
+  .careers-list-head h2 {
+    font-size: 18px;
+  }
+  .careers-list-head > span {
+    font-size: 10px;
+  }
+  .jobs-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .job-card {
+    padding: 23px;
+  }
+  .job-card h3 {
+    font-size: 20px;
+  }
+  .job-card p {
+    font-size: 14px;
+  }
+  .job-card-footer .text-link {
+    font-size: 12px;
+  }
+  .careers-footer {
+    padding: 22px;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .careers-address p {
+    font-size: 11px;
+  }
+  .detail-wide {
+    grid-column: 1;
+  }
+  .job-detail-meta {
+    font-size: 11px;
+  }
+  .toasts {
+    right: 18px;
+    bottom: 18px;
+  }
+  .roles-toolbar .checkbox-label {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

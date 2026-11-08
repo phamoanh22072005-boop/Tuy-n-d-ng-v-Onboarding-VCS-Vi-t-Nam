@@ -1,0 +1,253 @@
+﻿@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;450;500;550;600;650;700;750;800&display=swap");
+:root {
+  font-family:
+    "Be Vietnam Pro",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #26344a;
+  background: #f0f4f8;
+  font-synthesis: none;
+  --primary: #0267b2;
+  --primary-dark: #00568f;
+  --canvas: #f0f4f8;
+  --ink: #26344a;
+  --muted: #7d8799;
+  --line: #e9edf3;
+  --white: #fff;
+  --radius: 12px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+select,
+input[type="checkbox"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  background: none;
+  border: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: 27px;
+  font-weight: 650;
+}
+h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+h3 {
+  font-size: 16px;
+}
+p {
+  color: var(--muted);
+}
+input,
+textarea,
+select {
+  outline: none;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px #0267b217;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #0267b270;
+  outline-offset: 3px;
+}
+input:not([type="checkbox"]):not([type="file"]),
+textarea,
+select {
+  border: 1px solid #dfe5ec;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: #fff;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  width: 100%;
+}
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-weight: 500;
+}
+label em {
+  color: #d34b50;
+  font-style: normal;
+}
+small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dfe5ec;
+  border-radius: 7px;
+  padding: 10px 15px;
+  min-height: 41px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition: 0.18s;
+}
+.btn:hover {
+  background: #f7fafc;
+  border-color: #bcc9d8;
+}
+.btn.primary {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 3px 6px #0267b210;
+}
+.btn.primary:hover {
+  background: var(--primary-dark);
+}
+.btn.destructive {
+  background: #d64550;
+  color: white;
+  border-color: #d64550;
+}
+.danger-text,
+.danger:hover {
+  color: #d64550;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 7px;
+  color: #788496;
+  flex-shrink: 0;
+}
+.icon-btn:hover {
+  background: #f0f5f9;
+  color: var(--primary);
+}
+.full {
+  width: 100%;
+}
+.muted {
+  color: var(--muted);
+}
+.text-link,
+.small-link {
+  color: var(--primary);
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.small-link {
+  font-size: 12px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  color: var(--primary);
+  display: block;
+  margin-bottom: 7px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+.brand-symbol {
+  font-size: 29px;
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: -3px;
+  position: relative;
+  padding-right: 4px;
+  line-height: 1;
+}
+.brand-symbol > span:first-child {
+  color: #3295d7;
+}
+.brand-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f29b34;
+  right: 0;
+  top: 1px;
+}
+.brand-words {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #24394c;
+}
+.brand-words b {
+  color: var(--primary);
+  font-weight: 600;
+}
+.brand-words small {
+  display: block;
+  font-size: 6.5px;
+  letter-spacing: 1.2px;
+  margin-top: 4px;
+  color: #98a1ae;
+}
+
+

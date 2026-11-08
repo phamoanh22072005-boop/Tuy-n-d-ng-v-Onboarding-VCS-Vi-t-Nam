@@ -1,0 +1,35 @@
+{
+  "name": "vcs-talent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --workspace @vcs/api",
+    "dev:web": "npm run dev --workspace @vcs/frontend",
+    "build": "npm run build --workspace @vcs/api \u0026\u0026 npm run build --workspace @vcs/frontend",
+    "start": "npm run start --workspace @vcs/api",
+    "db:init": "npm run db:init --workspace @vcs/api",
+    "db:seed": "npm run db:seed --workspace @vcs/api",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write frontend/src api shared tests *.ts *.json README.md docs/*.md",
+    "format:check": "prettier --check frontend/src api shared tests *.ts *.json README.md docs/*.md"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.9",
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.7.2",
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.6"
+  },
+  "workspaces": [
+    "api",
+    "frontend"
+  ]
+}
