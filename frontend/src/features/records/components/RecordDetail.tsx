@@ -1,4 +1,5 @@
 import { FieldHelp } from "../../../components/ui/FieldHelp";
+import { displayRecordStatus } from "../lib/display-status";
 import { AiReviewPanel } from "../../ai/AiReviewPanel";
 import { ProbationPanel } from "../../probation/components/ProbationPanel";
 import { HandoverPanel } from "../../handover/components/HandoverPanel";
@@ -161,7 +162,7 @@ export function RecordDetail({
         wide
       >
         <div className="detail-status">
-          <Badge status={record.status} />
+          <Badge status={displayRecordStatus(record)} />
           <span>Tạo ngày {date(record.createdAt)}</span>
           {record.duplicate && (
             <span className="duplicate-label">

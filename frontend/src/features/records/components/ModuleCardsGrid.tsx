@@ -14,6 +14,7 @@ import {
   FileText,
 } from "lucide-react";
 import type { Module, RecordItem } from "../../../shared/domain";
+import { displayRecordStatus } from "../lib/display-status";
 import { Badge } from "../../../components/ui/Badge";
 import { date, money } from "../../../lib/format";
 import { Avatar } from "../../../components/ui/Avatar";
@@ -61,7 +62,7 @@ export function ModuleCardsGrid({
                 <span className="code-text">{r.code}</span>
                 {r.duplicate && <span className="duplicate-tag">Trùng</span>}
               </div>
-              <Badge status={r.status} />
+              <Badge status={displayRecordStatus(r)} />
             </div>
 
             <div className="card-main-info">

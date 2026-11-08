@@ -12,7 +12,8 @@ import {
 import { check } from "./record.policy.js";
 import { getRecord } from "./record.repository.js";
 import { markDuplicates } from "./record.service.js";
-import { isOfferEligible } from "../interviews/evaluation.service.js";
+import { isOfferEligible, interviewDecisionCurrent } from "../interviews/evaluation.service.js";
+import { summarizeEvaluations } from "../../shared/domain.js";
 
 export async function listRecords(req: Request, res: Response) {
   const r = req as AuthRequest;
@@ -51,6 +52,21 @@ export async function listRecords(req: Request, res: Response) {
     .map(projectRecord)
     .filter((x) => inScope(r, x));
   if (module === "candidates") records = markDuplicates(records);
+  if (module === "evaluations" && records.length) {
+    const candidates = (await query<any[]>("SELECT * FROM records WHERE module='candidates'")).map(toRecord);
+    const candidateMap = new Map(candidates.map(candidate => [candidate.id, candidate]));
+    const allEvaluations = rows.map(toRecord);
+    records = records.map(record => {
+      const candidate = candidateMap.get(record.data.candidateId);
+      const summary = summarizeEvaluations(allEvaluations.filter(item => item.data.candidateId === record.data.candidateId));
+      const decision = candidate?.data.interviewDecision;
+      const hrReviewStatus = record.status === "Đã hoàn thành" && candidate && decision && interviewDecisionCurrent(candidate, summary)
+        ? decision.result === "Phù hợp – Đề xuất tuyển dụng" ? "Phù hợp"
+          : decision.result === "Cân nhắc – Đánh giá thêm" ? "Cân nhắc" : "Chưa phù hợp"
+        : "";
+      return { ...record, data: { ...record.data, hrReviewStatus } };
+    });
+  }
   if (module === "employeeFiles" && records.length) {
     const candidates = await query<any[]>(
       "SELECT id,code FROM records WHERE module='candidates'",

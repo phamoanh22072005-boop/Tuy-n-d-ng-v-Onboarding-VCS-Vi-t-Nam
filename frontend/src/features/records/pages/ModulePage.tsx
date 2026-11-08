@@ -1,4 +1,5 @@
 import { matchesRecordSearch } from "../lib/search";
+import { displayRecordStatus } from "../lib/display-status";
 import { screeningRecommendation } from "../../../shared/policies/ai-screening";
 import { useEffect, useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -79,7 +80,7 @@ export function cellValue(r: RecordItem, key: string) {
   if (Array.isArray(r.data[key]))
     return r.data[`${key}Name`] || r.data[key].join(" · ") || "—";
   if (key === "approvedAt") return date(r.data.approvedAt);
-  if (key === "status") return <Badge status={r.status} />;
+  if (key === "status") return <Badge status={displayRecordStatus(r)} />;
   if (key === "name")
     return (
       <div className="person-cell">
@@ -255,7 +256,7 @@ export function ModulePage({ config }: { config: Module }) {
           (status === "Xác nhận tham gia"
             ? r.status === status ||
               (r.data.candidateResponse?.answer === "accepted" && r.status !== "Đã hủy")
-            : r.status === status)) &&
+            : displayRecordStatus(r) === status)) &&
         (department === "all" || r.data.department === department) &&
         (position === "all" ||
           r.data.position === position ||
@@ -492,6 +493,9 @@ export function ModulePage({ config }: { config: Module }) {
                         ),
                     )
                     .map((s) => ({ value: s, label: s })) || []),
+                  ...(config.key === "evaluations"
+                    ? ["Phù hợp", "Cân nhắc", "Chưa phù hợp"].map(value => ({ value, label: value }))
+                    : []),
                 ]}
               />
             </div>
