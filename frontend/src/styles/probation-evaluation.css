@@ -1,0 +1,278 @@
+.evaluation-sheet {
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  min-width: 0;
+}
+.evaluation-employee-selector {
+  margin-bottom: 20px;
+}
+.evaluation-sheet .evaluation-sheet-fields,
+.evaluation-sheet .evaluation-completion,
+.evaluation-sheet .evaluation-choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.evaluation-sheet section + section {
+  margin-top: 26px;
+}
+.evaluation-sheet .evaluation-department-heading {
+  margin: 28px 0 18px;
+}
+.evaluation-sheet .evaluation-completion label,
+.evaluation-sheet .evaluation-choices label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.evaluation-sheet .evaluation-completion input[type="radio"],
+.evaluation-sheet .evaluation-choices input[type="radio"] {
+  appearance: auto;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  flex: 0 0 15px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--primary);
+}
+.evaluation-sheet .evaluation-choices > div {
+  display: flex;
+  flex-wrap: wrap;
+}
+.evaluation-sheet textarea:focus-visible,
+.evaluation-sheet input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.evaluation-sheet :disabled {
+  opacity: 1;
+  cursor: default;
+}
+.evaluation-score-summary {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+}
+.evaluation-sheet .evaluation-score-summary p {
+  margin: 0;
+}
+.evaluation-sheet .evaluation-narrative textarea {
+  width: 100%;
+  resize: vertical;
+}
+.evaluation-signature {
+  margin-top: 26px;
+}
+.evaluation-signature p {
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+.evaluation-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.evaluation-employee-info {
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  padding: clamp(14px, 3vw, 28px);
+  margin-top: 18px;
+}
+.evaluation-employee-info dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px 18px;
+  margin: 0;
+}
+.evaluation-employee-info dt {
+  font-weight: bold;
+}
+.evaluation-employee-info dd {
+  margin: 0;
+  padding: 0 3px 2px;
+  border-bottom: 1px dotted #8c8c8c;
+  overflow-wrap: anywhere;
+}
+.evaluation-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.evaluation-sheet .form-section {
+  font: 600 14px/1.6 var(--font-sans, sans-serif);
+  margin: 0 0 16px;
+  padding-top: 16px;
+}
+.evaluation-sheet .evaluation-employee-fields > .form-section {
+  border-top: 0;
+  padding-top: 0;
+}
+.evaluation-sheet .evaluation-department-heading {
+  font: 600 15px/1.6 var(--font-sans, sans-serif);
+  text-transform: none;
+  color: #35485e;
+}
+.evaluation-sheet .evaluation-employee-fields .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.evaluation-employee-fields .form-field:last-child {
+  grid-column: 1 / -1;
+}
+.evaluation-sheet .evaluation-employee-fields input,
+.evaluation-sheet .evaluation-narrative textarea {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 10px 12px;
+  font: inherit;
+}
+.evaluation-criteria-list {
+  display: grid;
+  gap: 16px;
+}
+.evaluation-criterion {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+}
+.evaluation-criterion .score-field-label {
+  margin: 0;
+  line-height: 1.6;
+}
+.probation-panel .evaluation-criterion-target {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.evaluation-sheet .evaluation-completion legend,
+.evaluation-sheet .evaluation-choices legend {
+  margin-bottom: 8px;
+  color: #607087;
+  font-size: 13px;
+  font-weight: 500;
+}
+.evaluation-completion .score-rating-group {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+.evaluation-sheet .evaluation-completion .score-rating-btn {
+  min-height: 48px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 550;
+  justify-content: center;
+}
+.evaluation-sheet .evaluation-criterion-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 0.5fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.evaluation-score-summary strong {
+  font-size: 18px;
+}
+.evaluation-overall-rating {
+  margin-top: 18px;
+}
+.evaluation-sheet .evaluation-choices > div {
+  gap: 10px;
+}
+.evaluation-sheet .evaluation-choices label {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+.evaluation-choices label:has(input:checked) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-subtle);
+}
+.evaluation-completion .score-rating-btn:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.onboarding-evaluation-metric {
+  min-width: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.probation-form .evaluation-required-mark {
+  color: var(--danger, #dc2626);
+  font-style: normal;
+}
+.evaluation-sheet .evaluation-narrative {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0 0;
+}
+.evaluation-sheet .evaluation-narrative > span {
+  color: #607087;
+  font-weight: 500;
+}
+.evaluation-sheet .evaluation-narrative textarea {
+  min-height: 88px;
+}
+.evaluation-signature {
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.evaluation-signature strong,
+.evaluation-signature p {
+  color: var(--ink);
+}
+.evaluation-sheet .evaluation-form-actions {
+  margin-top: 24px;
+  padding: 18px 0 0;
+  border-color: var(--line);
+}
+.evaluation-sheet input:disabled,
+.evaluation-sheet textarea:disabled {
+  background: #f8fafc;
+  color: #475569;
+  -webkit-text-fill-color: #475569;
+}
+.evaluation-sheet .score-rating-btn:has(input:disabled):hover {
+  transform: none;
+  box-shadow: none;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  .evaluation-sheet .evaluation-employee-fields .form-grid,
+  .evaluation-sheet .evaluation-criterion-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .evaluation-criterion {
+    padding: 14px;
+  }
+  .evaluation-criterion .score-field-header {
+    flex-wrap: wrap;
+  }
+  .evaluation-sheet .evaluation-completion .score-rating-btn {
+    padding: 10px 4px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}

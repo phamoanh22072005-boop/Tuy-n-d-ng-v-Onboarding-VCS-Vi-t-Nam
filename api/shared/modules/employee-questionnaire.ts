@@ -146,6 +146,7 @@ export const employeeQuestionnaireFields: Field[] = [
   ...qualifications.map((field) => ({ ...field, section: "II. Bằng cấp & chứng chỉ" })),
   ...family.map((field) => ({ ...field, section: "III. Thông tin gia đình" })),
   ...experience.map((field) => ({ ...field, section: "IV. Kinh nghiệm làm việc" })),
+  f("agreed", "Cam đoan và xác nhận thông tin", { section: "IV. Kinh nghiệm làm việc" }),
 ].map((field) =>
   questionnaireOptions[field.key]
     ? {

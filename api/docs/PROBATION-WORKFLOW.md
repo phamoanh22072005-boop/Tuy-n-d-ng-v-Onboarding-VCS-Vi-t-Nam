@@ -2,6 +2,8 @@
 
 **Cập nhật biểu mẫu:** Giao diện hiện dùng biểu mẫu v2 với 5 tiêu chí, hệ số 1–3–2–2–2, nhận xét chi tiết, HR đồng ý/không đồng ý và gia hạn thử việc. Xem [PROBATION-TEMPLATE-2026-10.md](PROBATION-TEMPLATE-2026-10.md). Mô tả 4 điểm 1–5 và giới hạn “chưa gia hạn” bên dưới áp dụng cho phiên bản v1 trước cập nhật này; dữ liệu v1 được giữ nguyên.
 
+**Gửi phiếu v2:** Trưởng phòng được gửi phiếu đủ nội dung cho HR trước khi hoàn tất hồ sơ/bàn giao hoặc đến hạn thử việc; báo cáo tự nộp của nhân viên là tùy chọn. Gửi thành công khóa phiếu Trưởng phòng và báo cáo đợt này, kể cả khi mở lại hoặc gọi API lưu nháp/gửi lại. HR có thể kết luận phiếu v2 đã gửi. Các thao tác này không tự hoàn tất checklist và không ban hành quyết định; bước quyết định vẫn kiểm tra hồ sơ, bàn giao và ngày kết thúc thử việc.
+
 Nguồn nghiệp vụ: `docs/workflow-diagrams/image6.png` từ Google Docs tab t.0. Sơ đồ phân biệt nhân viên báo cáo, phòng ban đánh giá và quyết định chính thức/chấm dứt. Bản triển khai phân công **trưởng phòng đánh giá phòng ban, HR đánh giá độc lập và ghi nhận quyết định**; admin có thể hỗ trợ. Đánh giá HR và cấu trúc 4 tiêu chí tái sử dụng là yêu cầu triển khai, không phải khẳng định các trường cụ thể có trong hình. Không tự suy ra thẩm quyền pháp lý từ sơ đồ.
 
 ## Cách sử dụng

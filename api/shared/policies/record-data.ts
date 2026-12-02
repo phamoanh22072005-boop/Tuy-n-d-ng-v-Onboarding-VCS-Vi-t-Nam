@@ -1,6 +1,10 @@
 import type { Data, RecordItem } from "../types/index.js";
 import { moduleMap } from "../modules/index.js";
-import { deriveEmployeeDocuments } from "./employee-documents.js";
+import { workingHours, jobStatus } from "./recruitment.js";
+import {
+  deriveEmployeeDocuments,
+  employeeDocumentSummary,
+} from "./employee-documents.js";
 
 /** Generic edits may change questionnaire answers, never attachment/review metadata. */
 export function mergeEmployeeFileEdit(existing: Data, input: Data): Data {
@@ -56,8 +60,18 @@ export function inheritReference(module: string, input: Data, reference: Data): 
 
 /** Strip legacy copied CV/PII from linked records without mutating stored data. */
 export function projectRecord(record: RecordItem): RecordItem {
+  if (["jobs", "jobDescriptions"].includes(record.module))
+    record = {
+      ...record,
+      status: record.module === "jobs" ? jobStatus(record.status, record.data.endDate) : record.status,
+      data: { ...record.data, workingHours },
+    };
   if (record.module === "employeeFiles")
-    record = { ...record, data: deriveEmployeeDocuments(record.data) };
+    record = {
+      ...record,
+      data: deriveEmployeeDocuments(record.data),
+      status: employeeDocumentSummary(record.data).status,
+    };
   const module = moduleMap[record.module];
   if (!module) return record;
   if (record.module === "candidates")
@@ -99,6 +113,7 @@ export function projectRecord(record: RecordItem): RecordItem {
     "probationEvaluationDraft",
     "probationEvaluation",
     "probationHrAssessment",
+    "probationHrAssessmentDraft",
     "probationDecision",
     "probationReportSentAt",
     "probationReportExpiresAt",

@@ -5,6 +5,10 @@ api/uploads/
 *.log
 playwright-report/
 test-results/
+test-results*/
+/cloudflared.exe
+/graphify-out/
+/proxy-alias-fix/
 .sites-runtime/
 .mysql/
 .opencode-agentshop-key

@@ -57,3 +57,29 @@ test("public answers reject workflow, attachment and identity-link writes", () =
     false,
   );
 });
+
+test("public questionnaire accepts and preserves the declaration and legacy free-text certificate answers", () => {
+  const parsed = questionnaireAnswers.parse({
+    agreed: "Tôi cam đoan",
+    professionalCertificate: "AWS Solutions Architect",
+    professionalCertificateDetails: "Cấp năm 2024",
+    itCertificate: "MOS Word và Excel",
+    languageCertificate: "IELTS 7.5",
+  });
+  assert.deepEqual(parsed, {
+    agreed: "Tôi cam đoan",
+    professionalCertificate: "Có",
+    professionalCertificateDetails: "AWS Solutions Architect\nCấp năm 2024",
+    itCertificate: "Có",
+    itCertificateDetails: "MOS Word và Excel",
+    languageCertificate: "Có",
+    languageCertificateDetails: "IELTS 7.5",
+  });
+  assert.deepEqual(questionnaireAnswers.parse(parsed), parsed);
+  assert.equal(questionnaireProjection({ module: "employeeFiles", version: 1, data: parsed } as any).answers.agreed, "Tôi cam đoan");
+  assert.deepEqual(questionnaireAnswers.parse({ professionalCertificate: "không có", itCertificate: "có" }), {
+    professionalCertificate: "Không", itCertificate: "Có",
+  });
+  assert.equal(questionnaireAnswers.safeParse({ agreed: true }).success, false);
+  assert.equal(questionnaireAnswers.safeParse({ professionalCertificate: "AWS", professionalCertificateDetails: {} }).success, false);
+});

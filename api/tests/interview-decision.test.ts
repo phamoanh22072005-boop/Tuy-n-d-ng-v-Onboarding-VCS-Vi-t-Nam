@@ -7,6 +7,7 @@ import { pool, toRecord } from "../database/mysql.js";
 import { interviewDecisions, summarizeEvaluations, type RecordItem } from "../shared/domain.js";
 import { interviewDecisionPositionCurrent as frontendPositionCurrent } from "../../frontend/src/shared/policies/interview.js";
 import { assertOfferEligible, evaluationFingerprint, interviewDecisionCurrent } from "../modules/interviews/evaluation.service.js";
+import { listRecords } from "../modules/records/records.controller.js";
 
 test("conclusion binds the locked candidate position; summary and offer checks reject stale and legacy decisions", async (t) => {
   process.env.JWT_SECRET ||= "interview-decision-test-secret-at-least-32-characters";
@@ -21,6 +22,8 @@ test("conclusion binds the locked candidate position; summary and offer checks r
     status: "Đã hoàn thành", data: { candidateId: "candidate", result: interviewDecisions[0] },
   };
   const execute = async (sql: string, values: any[] = []) => {
+    if (sql.startsWith("SELECT * FROM records WHERE module=?")) return [[evaluation]];
+    if (sql === "SELECT * FROM records WHERE module='candidates'") return [[candidate]];
     if (sql.startsWith("SELECT * FROM candidates WHERE id=?") || sql === "SELECT * FROM records WHERE id=?") return [[candidate]];
     if (sql.startsWith("SELECT * FROM records WHERE module='evaluations'")) return [[evaluation]];
     if (sql.startsWith("SELECT id FROM records WHERE module='offers'")) return [[]];
@@ -50,17 +53,35 @@ test("conclusion binds the locked candidate position; summary and offer checks r
   const res = { json: (value: any) => { response = value; } } as Response;
   const record = () => toRecord(candidate) as RecordItem;
   const summary = () => summarizeEvaluations([toRecord(evaluation) as RecordItem]);
+  const list = async () => {
+    const req: any = request();
+    req.params = { module: "evaluations" };
+    req.query = {};
+    await listRecords(req, res);
+    return response[0].data;
+  };
   const assertCurrent = async (expected: boolean) => {
     assert.equal(interviewDecisionCurrent(record(), summary()), expected);
     assert.equal(frontendPositionCurrent(candidate.data), expected);
     await getSummary(request(), res);
     assert.equal(response.decisionCurrent, expected);
+    const listed = await list();
+    assert.equal(listed.hrReviewDecision.current, expected);
+    assert.equal(listed.hrReviewDecision.notes, candidate.data.interviewDecision.notes);
+    assert.equal(listed.hrReviewStatus, expected ? "Phù hợp" : "");
+    assert.equal(listed.hrReviewDecision.fingerprint, undefined);
+    assert.equal(listed.hrReviewDecision.positionId, undefined);
     if (expected) await assertOfferEligible(record(), connection);
     else await assert.rejects(assertOfferEligible(record(), connection), /còn hiệu lực/);
   };
 
   await assert.rejects(concludeInterview(request("INTERVIEWER"), res), /Chỉ HR/);
+  assert.equal((await list()).hrReviewDecision, null);
   await concludeInterview(request(), res);
+  assert.deepEqual(response.decision, {
+    result: interviewDecisions[0], notes: "Suitable for this position", by: "HR",
+    at: candidate.data.interviewDecision.at, current: true,
+  });
   assert.equal(candidate.data.interviewDecision.position, "Engineer");
   assert.equal(candidate.data.interviewDecision.positionId, "position-1");
   await assertCurrent(true);

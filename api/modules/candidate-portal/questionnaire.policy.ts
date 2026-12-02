@@ -12,10 +12,24 @@ export const questionnaireAnswers = z
     ),
   )
   .strict()
-  .transform((input): Record<string, unknown> => ({
-    ...input,
-    candidateId: "public-questionnaire",
-  }))
+  .transform((input): Record<string, unknown> => {
+    const answers: Record<string, unknown> = { ...input, candidateId: "public-questionnaire" };
+    for (const key of ["professionalCertificate", "itCertificate", "languageCertificate"]) {
+      const value = answers[key];
+      if (typeof value !== "string" || !value.trim()) continue;
+      const text = value.trim();
+      if (/^có$/iu.test(text)) answers[key] = "Có";
+      else if (/^không(?:\s+có)?[.!]?$/iu.test(text)) answers[key] = "Không";
+      else {
+        answers[key] = /^không(?:\s|$)/iu.test(text) ? "Không" : "Có";
+        const detailKey = `${key}Details`;
+        const detail = answers[detailKey];
+        if (detail != null && typeof detail !== "string") continue;
+        answers[detailKey] = [...new Set([text, typeof detail === "string" ? detail.trim() : ""].filter(Boolean))].join("\n");
+      }
+    }
+    return answers;
+  })
   .pipe(dataSchema("employeeFiles", true))
   .transform((validated) =>
     Object.fromEntries(

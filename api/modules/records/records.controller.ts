@@ -3,6 +3,7 @@ import { projectRecord } from "../../shared/policies/record-data.js";
 import { parseJson, query, toRecord } from "../../database/mysql.js";
 import { inScope, type AuthRequest } from "../../middleware/auth.js";
 import { fail } from "../../utils/http-error.js";
+import { closeExpiredJobs } from "../public/job-expiry.service.js";
 import {
   createRecordService,
   deleteRecordService,
@@ -13,12 +14,14 @@ import { check } from "./record.policy.js";
 import { getRecord } from "./record.repository.js";
 import { markDuplicates } from "./record.service.js";
 import { isOfferEligible, interviewDecisionCurrent } from "../interviews/evaluation.service.js";
-import { summarizeEvaluations } from "../../shared/domain.js";
+import { summarizeEvaluations, roleLabels } from "../../shared/domain.js";
+import { onboardingEvaluationOptions, onboardingWithAcceptedOffers, ownsOnboardingEvaluation } from "../probation/evaluation-options.js";
 
 export async function listRecords(req: Request, res: Response) {
   const r = req as AuthRequest;
   const module = String(req.params.module);
   check(r, module, "view");
+  if (module === "jobs") await closeExpiredJobs();
   if (module === "users") {
     const rows = await query<any[]>(
       "SELECT id,username,name,email,role,department,data,active,created_at FROM users",
@@ -47,11 +50,28 @@ export async function listRecords(req: Request, res: Response) {
     "SELECT * FROM records WHERE module=? ORDER BY created_at DESC,code DESC",
     [module],
   );
-  let records = rows
-    .map(toRecord)
-    .map(projectRecord)
-    .filter((x) => inScope(r, x));
+  const allRecords = rows.map(toRecord);
+  let scopedRecords = allRecords.filter(record => inScope(r, record));
+  if (module === "onboarding" && ["evaluations", "evaluation-options"].includes(String(req.query.view))) {
+    const offers = (await query<any[]>("SELECT * FROM records WHERE module='offers'")).map(toRecord);
+    scopedRecords = onboardingWithAcceptedOffers(scopedRecords, offers);
+  }
+  let records = scopedRecords.map(projectRecord);
   if (module === "candidates") records = markDuplicates(records);
+  if (module === "onboarding" && req.query.view === "evaluations") {
+    records = scopedRecords.filter(record => {
+      if (r.user.role === "HR")
+        return !!(record.data.probationEvaluation || record.data.probationDecision);
+      return ownsOnboardingEvaluation(record, r.user) ||
+        (r.user.role === "ADMIN" && !!(record.data.probationEvaluation || record.data.probationHrAssessmentDraft));
+    }).map(projectRecord);
+  }
+  if (module === "onboarding" && req.query.view === "evaluation-options") {
+    check(r, module, "edit");
+    if (!["DEPT_MANAGER", "ADMIN"].includes(r.user.role))
+      throw fail("Bạn không có quyền thêm phiếu đánh giá Trưởng phòng.", 403);
+    records = onboardingEvaluationOptions(allRecords, r.user, scopedRecords).map(projectRecord);
+  }
   if (module === "evaluations" && records.length) {
     const candidates = (await query<any[]>("SELECT * FROM records WHERE module='candidates'")).map(toRecord);
     const candidateMap = new Map(candidates.map(candidate => [candidate.id, candidate]));
@@ -64,7 +84,14 @@ export async function listRecords(req: Request, res: Response) {
         ? decision.result === "Phù hợp – Đề xuất tuyển dụng" ? "Phù hợp"
           : decision.result === "Cân nhắc – Đánh giá thêm" ? "Cân nhắc" : "Chưa phù hợp"
         : "";
-      return { ...record, data: { ...record.data, hrReviewStatus } };
+      const hrReviewDecision = decision ? {
+        result: decision.result,
+        notes: decision.notes,
+        by: decision.by,
+        at: decision.at,
+        current: !!candidate && interviewDecisionCurrent(candidate, summary),
+      } : null;
+      return { ...record, data: { ...record.data, hrReviewStatus, hrReviewDecision } };
     });
   }
   if (module === "employeeFiles" && records.length) {
@@ -121,16 +148,17 @@ export async function formOptions(req: Request, res: Response) {
   const module = String(req.params.module);
   if (!r.permissions[module]?.edit) check(r, module, "create");
   else check(r, module, "edit");
-  const users = ["plans", "interviews", "offers"].includes(module)
+  const users = ["plans", "interviews", "offers", "evaluations"].includes(module)
     ? await query<any[]>(
-        "SELECT id,name,email,role,department,data FROM users WHERE active=TRUE",
+        `SELECT id,name,email,role,department,data FROM users${module === "evaluations" ? "" : " WHERE active=TRUE"}`,
       )
     : [];
   const choices = users
+    .filter(() => module !== "evaluations")
     .filter((u) =>
       module === "plans"
         ? u.department === "Phòng Tổ chức hành chính"
-        : parseJson(u.data).title === "Trưởng phòng" || u.role === "DEPT_MANAGER",
+        : parseJson(u.data)?.title === "Trưởng phòng" || u.role === "DEPT_MANAGER",
     )
     .map((u) => ({
       id: String(u.id),
@@ -140,6 +168,19 @@ export async function formOptions(req: Request, res: Response) {
     }));
   const refs: Record<string, any[]> = {};
   if (module === "offers") {
+    const editingId = typeof req.query.recordId === "string" ? req.query.recordId : "";
+    if (editingId) {
+      const editing = await getRecord(editingId);
+      if (editing.module !== "offers") throw fail("Không tìm thấy offer.", 404);
+      check(r, "offers", "edit", editing);
+    }
+    const offers = await query<any[]>(
+      "SELECT id,data FROM records WHERE module='offers'",
+    );
+    const offeredCandidateIds = new Set(
+      offers.filter(offer => String(offer.id) !== editingId)
+        .map(offer => parseJson(offer.data).candidateId),
+    );
     const candidates = (
       await query<any[]>("SELECT * FROM records WHERE module='candidates'")
     )
@@ -156,6 +197,7 @@ export async function formOptions(req: Request, res: Response) {
       byCandidate.set(id, items);
     }
     refs.candidates = candidates
+      .filter(candidate => !offeredCandidateIds.has(candidate.id))
       .filter((candidate) =>
         isOfferEligible(candidate, byCandidate.get(candidate.id) || []),
       )
@@ -173,6 +215,14 @@ export async function formOptions(req: Request, res: Response) {
       const rows = await query<any[]>("SELECT * FROM records WHERE module=?", [ref]);
       refs[ref] = rows
         .map(toRecord)
+        .map(x => {
+          if (ref !== "interviews") return x;
+          const interviewer = users.find(u => String(u.id) === String(x.data.interviewer)) ||
+            users.find(u => u.email && u.email === x.data.interviewerEmail);
+          return { ...x, data: { ...x.data, interviewerTitle: interviewer
+            ? parseJson(interviewer.data)?.title || roleLabels[interviewer.role as keyof typeof roleLabels] || ""
+            : x.data.interviewerTitle || "" } };
+        })
         .filter((x) => ref === "positions" || inScope(r, x))
         .filter((x) => ref !== "interviews" || x.status === "Đã hoàn thành")
         .filter((x) => ref !== "positions" || x.status === "Đang sử dụng")
@@ -187,6 +237,7 @@ export async function formOptions(req: Request, res: Response) {
               "round",
               "interviewer",
               "interviewerName",
+              "interviewerTitle",
               "scheduledAt",
               "format",
             ]

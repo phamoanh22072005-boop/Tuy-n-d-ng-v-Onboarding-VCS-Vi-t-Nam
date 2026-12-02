@@ -197,25 +197,29 @@ export function Shell() {
               </button>
               {notificationOpen && (
                 <div className="notification-dropdown">
-                  <b>Thông báo</b>
+                  <b>Hồ sơ ứng tuyển mới</b>
                   {notes.length ? (
                     notes.map((n) => (
                       <button
                         key={n.id}
                         onClick={() => {
-                          navigate(`/${n.module}`);
+                          navigate(`/${n.module}?q=${encodeURIComponent(n.record_code || "")}`);
                           setNotificationOpen(false);
                         }}
                       >
                         <Bell size={15} />
                         <span>
-                          {n.title}
+                          <strong>{n.title}</strong>
+                          <small>{n.record_code} · {n.name}</small>
+                          {n.position && <small>Vị trí: {n.position}</small>}
+                          {n.department && <small>Phòng ban: {n.department}</small>}
+                          {n.source && <small>Nguồn: {n.source}</small>}
                           <small>{date(n.created_at, true)}</small>
                         </span>
                       </button>
                     ))
                   ) : (
-                    <p>Không có thông báo mới.</p>
+                    <p>Chưa có hồ sơ ứng tuyển mới.</p>
                   )}
                 </div>
               )}

@@ -1,8 +1,9 @@
 import { query, parseJson } from "../../database/mysql.js";
 import { allowed, inScope, type AuthRequest } from "../../middleware/auth.js";
-import { moduleMap, type Data, inheritReference } from "../../shared/domain.js";
+import { moduleMap, type Data, inheritReference, roleLabels } from "../../shared/domain.js";
 import { getRecord } from "./record.repository.js";
 import { fail } from "../../utils/http-error.js";
+import { workingHours } from "../../shared/policies/recruitment.js";
 
 export async function validateRefs(
   req: AuthRequest,
@@ -10,6 +11,7 @@ export async function validateRefs(
   data: Data,
   existing?: Data,
 ) {
+  let assignedEvaluationInterview = false;
   for (const field of moduleMap[module].fields.filter((f) => f.readOnly))
     delete data[field.key];
   const explicitFiles = { cvFile: data.cvFile, fileId: data.fileId };
@@ -64,15 +66,16 @@ export async function validateRefs(
         ref.data.interviewerEmail !== req.user.email
       )
         throw fail("Bạn không được phân công cho lịch này.", 403);
+      assignedEvaluationInterview = req.user.role === "DEPT_MANAGER";
       data.round = ref.data.round;
       data.scheduledAt = ref.data.scheduledAt;
       data.format = ref.data.format;
       const interviewers = await query<any[]>(
-        "SELECT name,data FROM users WHERE email=?",
-        [ref.data.interviewerEmail],
+        "SELECT name,data,role FROM users WHERE CAST(id AS CHAR)=? OR email=? ORDER BY (CAST(id AS CHAR)=?) DESC LIMIT 1",
+        [String(ref.data.interviewer || ""), ref.data.interviewerEmail || "", String(ref.data.interviewer || "")],
       );
       data.interviewerTitle = interviewers.length
-        ? parseJson(interviewers[0].data).title || ""
+        ? parseJson(interviewers[0].data)?.title || roleLabels[interviewers[0].role as keyof typeof roleLabels] || ""
         : "";
       if (["HR", "ADMIN"].includes(req.user.role))
         data.interviewer =
@@ -149,7 +152,7 @@ export async function validateRefs(
       })
       .join("\n");
   }
-  if (req.user.role === "DEPT_MANAGER" && data.department !== req.user.department)
+  if (req.user.role === "DEPT_MANAGER" && data.department !== req.user.department && !assignedEvaluationInterview)
     throw fail("Chỉ được tạo dữ liệu trong phòng ban của bạn.", 403);
   for (const key of ["cvFile", "fileId"])
     if (
@@ -169,6 +172,7 @@ export async function validateRefs(
 }
 
 export function derive(module: string, data: Data) {
+  if (["jobs", "jobDescriptions"].includes(module)) data.workingHours = workingHours;
   if (module === "evaluations")
     data.totalScore = Array.from({ length: 15 }, (_, i) =>
       Number(data[`score${i}`] || 0),

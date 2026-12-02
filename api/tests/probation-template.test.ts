@@ -46,6 +46,24 @@ const hr = () => ({
   recommendation: "extend",
 });
 
+test("submitted full onboarding sheets do not require a self-report, and still bind HR to the exact saved version", () => {
+  const data: any = { probationEvaluation: { formVersion: 2, at: "sent", version: 3, reportCount: 0 } };
+  assert.equal(probationEvaluationCurrent(data), true);
+  data.probationReports = [];
+  data.probationExtensions = [{ reportCount: 0 }];
+  assert.equal(probationEvaluationCurrent(data), true);
+  data.probationHrAssessment = { reportCount: 0, departmentEvaluatedAt: "sent", departmentEvaluationVersion: 3 };
+  assert.equal(probationHrAssessmentCurrent(data), true);
+  data.probationEvaluation.version = 4;
+  assert.equal(probationHrAssessmentCurrent(data), false);
+  data.probationEvaluation.version = 3;
+  data.probationReports.push({ results: "New report" });
+  assert.equal(probationEvaluationCurrent(data), false);
+  assert.equal(probationHrAssessmentCurrent(data), false);
+  assert.equal(probationEvaluationCurrent({ probationEvaluation: { formVersion: 2, reportCount: 0 } }), false);
+  assert.equal(probationEvaluationCurrent({ probationEvaluation: { at: "sent", reportCount: 0 }, probationReports: [] }), false);
+});
+
 test("template uses fixed weights, validates completion choices, scores and HR disagreement reasons", async () => {
   assert.deepEqual(
     probationTemplateCriteria.map((c) => c.weight),
@@ -53,6 +71,9 @@ test("template uses fixed weights, validates completion choices, scores and HR d
   );
   assert.equal(probationTemplateTotal(evaluation()), 8.5);
   assert.equal(probationTemplateEvaluationSchema.safeParse(evaluation()).success, true);
+  const withoutScores = { ...evaluation(), ratings: evaluation().ratings.map(({ completion }) => ({ completion })) };
+  assert.equal(probationTemplateEvaluationSchema.safeParse(withoutScores).success, true);
+  assert.equal(probationTemplateTotal(withoutScores), null);
   assert.equal(
     probationTemplateEvaluationSchema.safeParse({ ...evaluation(), total: 10 }).success,
     false,
@@ -63,6 +84,10 @@ test("template uses fixed weights, validates completion choices, scores and HR d
     { ratings: evaluation().ratings.map((r) => ({ ...r, completion: "yes" })) },
     { professionalKnowledge: " " },
     { recommendation: "other" },
+    { employeeInfo: { probationSalary: -1 } },
+    { employeeInfo: { birthDate: "không phải ngày" } },
+    { employeeInfo: { probationStart: "2026-10-10", probationEnd: "2026-10-01" } },
+    { employeeInfo: { identityNumber: "không được nhận trường ngoài biểu mẫu" } },
   ])
     assert.equal(
       probationTemplateEvaluationSchema.safeParse({ ...evaluation(), ...patch }).success,
@@ -158,7 +183,7 @@ test("versioned template lifecycle calculates on server, archives extensions and
     },
   };
   for (const slot of employeeDocumentSlots(dossier.data))
-    dossier.data.employeeDocuments[slot.index] = { status: "approved" };
+    dossier.data.employeeDocuments[slot.index] = { fileId: `file-${slot.index}`, status: "approved" };
   const audits: string[] = [];
   const conn = {
     beginTransaction: async () => {},
@@ -214,8 +239,8 @@ test("versioned template lifecycle calculates on server, archives extensions and
     },
     setHeader: () => {},
   };
-  const evaluate = async (recommendation = "extend") => {
-    req.body = { version: stored.version, data: { ...evaluation(), recommendation } };
+  const evaluate = async (recommendation = "extend", employeeEdits?: object) => {
+    req.body = { version: stored.version, data: { ...evaluation(), ...(employeeEdits ? { employeeInfo: employeeEdits } : {}), recommendation } };
     await evaluateProbation(req, res);
   };
   const assess = async (recommendation = "extend") => {
@@ -231,19 +256,27 @@ test("versioned template lifecycle calculates on server, archives extensions and
       data: {
         ...evaluation(),
         professionalKnowledge: "",
+        employeeInfo: { name: "Tên nhập trên phiếu", manager: "Quản lý nhập trên phiếu" },
         ratings: evaluation().ratings.map((r) => ({ ...r, score: "" })),
       },
     };
+    delete stored.data.probationWorkflowVersion;
+    req.user.role = "DEPT_MANAGER";
+    stored.data.manager = "1";
     await saveProbationDraft(req, res);
+    assert.equal(stored.data.probationWorkflowVersion, undefined);
+    stored.data.probationWorkflowVersion = 1;
     assert.equal(stored.data.probationEvaluation, undefined);
     assert.equal(stored.data.probationEvaluationDraft.professionalKnowledge, "");
+    assert.equal(stored.data.probationEvaluationDraft.employeeInfo.name, "Employee");
+    assert.equal(stored.data.probationEvaluationDraft.employeeInfo.manager, "1");
     assert.equal(probationEvaluationCurrent(stored.data), false);
     assert.equal(
       probationTemplateDraftSchema.safeParse({ ...req.body.data, total: 10 }).success,
       false,
     );
     await assert.rejects(evaluateProbation(req, res));
-    await evaluate();
+    await evaluate("extend", { name: "Tên nhập trên phiếu", manager: "Quản lý nhập trên phiếu" });
     assert.equal(stored.data.probationEvaluationDraft, undefined);
     const published = structuredClone(stored.data.probationEvaluation);
     await assert.rejects(evaluate(), { status: 409 });
@@ -254,6 +287,8 @@ test("versioned template lifecycle calculates on server, archives extensions and
     assert.equal(stored.data.probationEvaluation.employeeInfo.birthDate, "2000-01-01");
     assert.equal(stored.data.probationEvaluation.employeeInfo.probationSalary, 10000000);
     assert.equal(stored.data.probationEvaluation.employeeInfo.identityNumber, undefined);
+    assert.equal(stored.data.probationEvaluation.employeeInfo.name, "Employee");
+    assert.equal(stored.data.probationEvaluation.employeeInfo.manager, "1");
     await probationEmployeeInfo(req, res);
     assert.equal(response.birthDate, "2000-01-01");
     req.user.role = "DEPT_MANAGER";
@@ -292,12 +327,8 @@ test("versioned template lifecycle calculates on server, archives extensions and
     assert.deepEqual(stored.data.probationExtensions[0].evaluation, oldEvaluation);
     assert.deepEqual(stored.data.probationExtensions[0].hrAssessment, oldHr);
     assert.equal(stored.data.probationDueOn, "2099-02-01");
-    await assert.rejects(evaluate(), /Chưa đến ngày/);
-    // Simulate time passing by changing only the fixture's extension dates.
-    stored.data.probationExtensions[0].extensionEnd = "2020-02-01";
-    await assert.rejects(evaluate(), /báo cáo mới/);
-    stored.data.probationReports.push({ id: "second", results: "New report" });
     await evaluate("pass");
+    await assert.rejects(evaluate("pass"), { status: 409 });
     assert.equal(probationEvaluationCurrent(stored.data), true);
     assert.equal(probationHrAssessmentCurrent(stored.data), false);
     await assess("pass");
@@ -310,6 +341,9 @@ test("versioned template lifecycle calculates on server, archives extensions and
         confirmed: true,
       },
     };
+    await assert.rejects(decideProbation(req, res), /Chưa đến ngày/);
+    // An early review does not authorize a decision before the extension ends.
+    stored.data.probationExtensions[0].extensionEnd = "2020-02-01";
     await decideProbation(req, res);
     assert.equal(stored.status, "Kết thúc hội nhập");
     await assert.rejects(evaluate(), /đã có quyết định|kết thúc/);

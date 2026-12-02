@@ -124,7 +124,7 @@ export function fieldHelp(field: HelpField): string {
 }
 export function shouldShowFieldHelp(field: HelpField): boolean {
   const key = (field.key || "").split(".").at(-1) || "";
-  if (field.type === "select" || field.type === "checkbox" || field.ref || /^score\d+$/.test(key)) return false;
+  if (field.type === "select" || field.type === "checkbox" || field.ref) return false;
   if (/tìm|search|lọc/i.test(field.label || "")) return false;
   if (
     [

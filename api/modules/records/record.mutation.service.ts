@@ -30,6 +30,7 @@ import { getRecord } from "./record.repository.js";
 import { fail } from "../../utils/http-error.js";
 import { setCandidateStatus, candidateStatuses } from "./candidate-status.js";
 import { markDuplicates } from "../../shared/policies/record-data.js";
+import { jobStatus } from "../../shared/policies/recruitment.js";
 export async function createRecordService(req: AuthRequest) {
   const r = req;
   const module = String(req.params.module);
@@ -52,6 +53,7 @@ export async function createRecordService(req: AuthRequest) {
   if (module === "interviews" && status !== "Chưa gửi thư mời")
     throw fail("Lịch mới phải bắt đầu ở trạng thái Chưa gửi thư mời.");
   data = await validateRefs(r, module, data);
+  if (module === "jobs") status = jobStatus(status, data.endDate);
   const id = randomUUID();
   const code = `${moduleMap[module].prefix}-${new Date().getFullYear()}-${id.slice(0, 6).toUpperCase()}`;
   if (module === "employeeFiles") {
@@ -90,7 +92,15 @@ export async function createRecordService(req: AuthRequest) {
         data.candidateCode = candidates[0].code;
         data.name = toRecord(candidates[0]).data.name || "";
       }
-      if (module === "offers") await assertOfferEligible(toRecord(candidates[0]), conn);
+      if (module === "offers") {
+        await assertOfferEligible(toRecord(candidates[0]), conn);
+        const [existingOffers] = await conn.execute<any[]>(
+          "SELECT id FROM offers WHERE JSON_UNQUOTE(JSON_EXTRACT(data,'$.candidateId'))=? LIMIT 1",
+          [data.candidateId],
+        );
+        if (existingOffers.length)
+          throw fail("Ứng viên đã có offer. Vui lòng mở offer hiện có để chỉnh sửa.", 409);
+      }
       if (["onboarding", "employeeFiles"].includes(module)) {
         const accepted = await assertOnboardingEligible(data.candidateId, conn);
         data.acceptedOfferId = accepted.id;
@@ -168,6 +178,7 @@ export async function updateRecordService(req: AuthRequest) {
     throw fail((error as Error).message);
   }
   if (module === "evaluations" && req.body.send === true) status = "Đã hoàn thành";
+  if (module === "jobs") status = jobStatus(status, data.endDate);
   if (module === "employeeFiles") {
     data = mergeEmployeeFileEdit(record.data, data);
     status =
@@ -191,6 +202,7 @@ export async function updateRecordService(req: AuthRequest) {
           "probationEvaluationDraft",
           "probationEvaluation",
           "probationHrAssessment",
+          "probationHrAssessmentDraft",
           "probationDecision",
           "probationReportTokenHash",
           "probationReportSentAt",
@@ -253,7 +265,17 @@ export async function updateRecordService(req: AuthRequest) {
         data.candidateCode = candidates[0].code;
         data.name = toRecord(candidates[0]).data.name || "";
       }
-      if (module === "offers") await assertOfferEligible(toRecord(candidates[0]), conn);
+      if (module === "offers") {
+        await assertOfferEligible(toRecord(candidates[0]), conn);
+        if (data.candidateId !== record.data.candidateId) {
+          const [existingOffers] = await conn.execute<any[]>(
+            "SELECT id FROM offers WHERE id<>? AND JSON_UNQUOTE(JSON_EXTRACT(data,'$.candidateId'))=? LIMIT 1",
+            [record.id, data.candidateId],
+          );
+          if (existingOffers.length)
+            throw fail("Ứng viên đã có offer. Vui lòng chọn ứng viên chưa có offer.", 409);
+        }
+      }
       if (
         module === "employeeFiles" ||
         (module === "onboarding" && record.data.acceptedOfferId)
@@ -341,10 +363,13 @@ export async function deleteRecordService(req: AuthRequest) {
     (record.data.probationReports?.length ||
       record.data.probationEvaluation ||
       record.data.probationHrAssessment ||
+      record.data.probationHrAssessmentDraft ||
       record.data.probationDecision)
   )
     throw fail("Kế hoạch có lịch sử thử việc không thể xóa.");
-  editAllowed(record);
+  // Offer deletion has its own permission and reference checks, independent
+  // of whether the approved/submitted offer can still be edited.
+  if (module !== "offers") editAllowed(record);
   await transaction(async (conn) => {
     if (record.data.candidateId)
       await conn.execute("SELECT id FROM candidates WHERE id=? FOR UPDATE", [
@@ -362,6 +387,7 @@ export async function deleteRecordService(req: AuthRequest) {
       (locked.data.probationReports?.length ||
         locked.data.probationEvaluation ||
         locked.data.probationHrAssessment ||
+        locked.data.probationHrAssessmentDraft ||
         locked.data.probationDecision)
     )
       throw fail("Kế hoạch có lịch sử thử việc không thể xóa.");

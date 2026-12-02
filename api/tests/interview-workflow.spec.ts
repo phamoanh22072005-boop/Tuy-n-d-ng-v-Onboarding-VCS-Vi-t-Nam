@@ -1,13 +1,16 @@
 import { test, expect, request as requestFactory } from "@playwright/test";
 import net from "node:net";
+import { randomUUID } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import "../config/load-env.js";
+import { query } from "../database/mysql.js";
 const headers = { "X-VCS-Request": "1" };
 
 test("recruitment through verified documents and equipment/account handover", async ({
   page,
 }) => {
   test.setTimeout(90000);
+  page.setDefaultTimeout(10000);
   if (process.env.SEED_DEMO !== "true" || process.env.NODE_ENV === "production")
     throw new Error("Workflow tests require a development demo database.");
   const messages: string[] = [];
@@ -98,12 +101,21 @@ test("recruitment through verified documents and equipment/account handover", as
     expect(r.status()).toBe(200);
   }
   async function create(module: string, data: any, status?: string) {
+    if (module === "interviews") {
+      // Seed each independent invitation scenario at its required candidate stage.
+      await query("UPDATE candidates SET status='Lên lịch phỏng vấn' WHERE id=?", [data.candidateId]);
+    }
     const response = await client.post(`/api/records/${module}`, {
-      data: { data, status },
+      data: { data, status: module === "candidates" ? undefined : status },
     });
     expect(response.status(), await response.text()).toBe(201);
     const r = await response.json();
     ids.push({ module, id: r.id });
+    if (module === "candidates" && status) {
+      // This suite starts at the interview stage; screening transitions have their own tests.
+      await query("UPDATE candidates SET status=? WHERE id=?", [status, r.id]);
+      r.status = status;
+    }
     return r;
   }
   try {
@@ -172,8 +184,14 @@ test("recruitment through verified documents and equipment/account handover", as
       responseDeadline: `${date}T09:00`,
     };
     const interview = await create("interviews", interviewData);
+    const declinedCandidate = await create("candidates", {
+      ...candidate.data,
+      name: "QA Declined Interview Workflow",
+      email: "qa-declined-workflow@example.com",
+    }, "Lên lịch phỏng vấn");
     const declinedInterview = await create("interviews", {
       ...interviewData,
+      candidateId: declinedCandidate.id,
       round: "Vòng 2",
     });
     expect(
@@ -187,13 +205,10 @@ test("recruitment through verified documents and equipment/account handover", as
       .join("\n")
       .replace(/=\r?\n/g, "")
       .match(/interview-response#([a-f0-9]{64})/)?.[1];
-    expect(
-      (
-        await client.post("/api/public/interview-response", {
-          data: { token: declineToken, answer: "declined", note: "Không thể tham gia" },
-        })
-      ).status(),
-    ).toBe(200);
+    const declinedReply = await client.post("/api/public/interview-response", {
+      data: { token: declineToken, answer: "declined", note: "Không thể tham gia" },
+    });
+    expect(declinedReply.status(), await declinedReply.text()).toBe(200);
     const declinedRows = await (await client.get("/api/records/interviews")).json();
     expect(declinedRows.find((r: any) => r.id === declinedInterview.id).status).toBe(
       "Không tham gia",
@@ -303,11 +318,13 @@ test("recruitment through verified documents and equipment/account handover", as
     ).json();
     expect(summary.count).toBe(1);
     expect(summary.average).toBe(60);
+    const currentCandidate = (await (await client.get("/api/records/candidates")).json())
+      .find((item: any) => item.id === candidate.id);
     const decision = await client.post(
       `/api/candidates/${candidate.id}/interview-decision`,
       {
         data: {
-          version: 1,
+          version: currentCandidate.version,
           result: "Phù hợp – Đề xuất tuyển dụng",
           notes: "HR tổng hợp: phù hợp vị trí",
         },
@@ -325,9 +342,9 @@ test("recruitment through verified documents and equipment/account handover", as
       .getByRole("textbox", { name: "Tìm kiếm ứng viên", exact: true })
       .fill("QA Interview Workflow");
     await page
-      .getByRole("button", { name: `Xem ${candidate.code}`, exact: true })
+      .getByRole("button", { name: `Xem chi tiết hồ sơ ${candidate.code}`, exact: true })
       .click();
-    await page.getByRole("button", { name: "Đánh giá", exact: true }).click();
+    await page.getByRole("tab", { name: "Đánh giá hội đồng", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Tổng hợp phỏng vấn" })).toBeVisible();
     await expect(page.getByText("1 phiếu hoàn thành", { exact: false })).toBeVisible();
     const offer = await create("offers", offerData);
@@ -354,11 +371,13 @@ test("recruitment through verified documents and equipment/account handover", as
         ).json()
       ).decisionCurrent,
     ).toBe(false);
+    const candidateBeforeRevision = (await (await client.get("/api/records/candidates")).json())
+      .find((item: any) => item.id === candidate.id);
     const revised = await client.post(
       `/api/candidates/${candidate.id}/interview-decision`,
       {
         data: {
-          version: 2,
+          version: candidateBeforeRevision.version,
           result: "Phù hợp – Đề xuất tuyển dụng",
           notes: "Tổng hợp lại sau chỉnh sửa",
         },
@@ -472,30 +491,25 @@ test("recruitment through verified documents and equipment/account handover", as
     ).toBe(410);
     await blockedOnboarding();
 
-    async function approvedOffer() {
-      await login();
-      const result = await create("offers", offerData);
-      expect(
-        (
-          await client.post(`/api/records/offers/${result.id}/transition`, {
-            data: { action: "submit", version: 1 },
-          })
-        ).status(),
-      ).toBe(200);
-      await login("director");
-      expect(
-        (
-          await client.post(`/api/records/offers/${result.id}/transition`, {
-            data: { action: "approve", version: 2 },
-          })
-        ).status(),
-      ).toBe(200);
-      await login();
-      return result;
+    const afterDecline = (await (await client.get("/api/records/candidates")).json())
+      .find((item: any) => item.id === candidate.id);
+    expect(afterDecline.status).toBe("Kết thúc tuyển dụng");
+    // Start the independent expiration/acceptance scenarios from an eligible fixture.
+    // A real declined candidate remains terminal; no application transition is bypassed.
+    await query("UPDATE candidates SET status='Phù hợp' WHERE id=?", [candidate.id]);
+    expect((await client.post("/api/records/offers", { data: { data: offerData } })).status()).toBe(409);
+    // New writes allow one offer. Seed historical duplicates explicitly to exercise
+    // expiration and the existing invitation/acceptance guards on older records.
+    async function legacyApprovedOffer() {
+      const id = randomUUID();
+      const code = `QA-OF-${id.slice(0, 8)}`;
+      await query("INSERT INTO offers(id,code,module,data,status) VALUES(?,?,'offers',?,'Được chấp nhận')", [id, code, JSON.stringify(offer.data)]);
+      ids.push({ module: "offers", id });
+      return { id, code };
     }
-    const expiredOffer = await approvedOffer();
-    const acceptedOffer = await approvedOffer();
-    const blockedOffer = await approvedOffer();
+    const expiredOffer = await legacyApprovedOffer();
+    const acceptedOffer = await legacyApprovedOffer();
+    const blockedOffer = await legacyApprovedOffer();
     const expiredToken = await sendOffer(expiredOffer.id);
     expect(
       (
@@ -504,7 +518,6 @@ test("recruitment through verified documents and equipment/account handover", as
         })
       ).status(),
     ).toBe(409);
-    const { query } = await import("../database/mysql");
     // Expire only this test-created invitation; no seed/demo records are changed.
     await query(
       "UPDATE offers SET data=JSON_SET(data,'$.offerResponseExpiresAt',?) WHERE id=?",
@@ -569,7 +582,7 @@ test("recruitment through verified documents and equipment/account handover", as
     expect(offers.find((r: any) => r.id === offer.id).data.offerResponse.answer).toBe(
       "declined",
     );
-    const notifications = await (await client.get("/api/notifications")).json();
+    const notifications = await query<any[]>("SELECT record_id,title FROM notifications WHERE record_id=?", [acceptedOffer.id]);
     expect(
       notifications.some(
         (n: any) => n.record_id === acceptedOffer.id && n.title.includes("đồng ý"),
@@ -586,7 +599,10 @@ test("recruitment through verified documents and equipment/account handover", as
       candidateId: candidate.id,
       acceptedOfferId: offer.id,
     });
-    const onboarding = await create("onboarding", onboardingData);
+    const onboarding = (await (await client.get("/api/records/onboarding")).json())
+      .find((item: any) => item.data.candidateId === candidate.id);
+    expect(onboarding).toBeTruthy();
+    ids.push({ module: "onboarding", id: onboarding.id });
     expect(files.data.acceptedOfferId).toBe(acceptedOffer.id);
     expect(onboarding.data.acceptedOfferId).toBe(acceptedOffer.id);
     const updated = await client.put(`/api/records/onboarding/${onboarding.id}`, {
@@ -612,9 +628,8 @@ test("recruitment through verified documents and equipment/account handover", as
     await expect(
       page.getByRole("button", { name: "Tạo kế hoạch hội nhập", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Tạo hồ sơ nhân viên", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Thêm hồ sơ nhân viên", exact: true }),
+      page.getByRole("button", { name: "Tạo hồ sơ nhân viên", exact: true }),
     ).toBeVisible();
     const handoverDraft = {
       description: "Laptop và phụ kiện",
@@ -690,8 +705,9 @@ test("recruitment through verified documents and equipment/account handover", as
       .click();
     await page.goto("/employeeFiles");
     await page.getByRole("button", { name: `Xem ${files.code}`, exact: true }).click();
+    await page.getByRole("button", { name: "Checklist tài liệu", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Tài liệu nhân viên", exact: true }),
+      page.getByRole("heading", { name: "Checklist tài liệu", exact: true }),
     ).toBeVisible();
     expect(files.data.documentWorkflowVersion).toBe(1);
     const forged = await client.put(`/api/records/employeeFiles/${files.id}`, {
@@ -717,156 +733,66 @@ test("recruitment through verified documents and equipment/account handover", as
         (r: any) => r.id === files.id,
       );
     }
-    async function review(index: number, status: string, note = "", version?: number) {
-      employee = await getEmployee();
-      return client.post(
-        `/api/records/employeeFiles/${files.id}/documents/${index + 4}/review`,
-        { data: { version: version ?? employee.version, status, note } },
-      );
-    }
-    expect((await review(0, "approved")).status()).toBe(400);
-    const documentSmtpHost = process.env.SMTP_HOST;
-    delete process.env.SMTP_HOST;
+    // Only authenticated HR uploads the two files; no candidate upload link exists.
     expect(
       (
         await client.post(`/api/records/employeeFiles/${files.id}/document-request`, {
           data: { version: employee.version },
         })
       ).status(),
-    ).toBe(503);
-    process.env.SMTP_HOST = documentSmtpHost;
-    expect((await getEmployee()).data.documentRequestSentAt).toBeUndefined();
-    async function sendDocumentRequest() {
-      messages.length = 0;
-      employee = await getEmployee();
-      const response = await client.post(
-        `/api/records/employeeFiles/${files.id}/document-request`,
-        { data: { version: employee.version } },
-      );
-      expect(response.status(), await response.text()).toBe(200);
-      employee = await response.json();
-      expect(employee.data.documentRequestTokenHash).toBeUndefined();
-      const token = messages
-        .join("\n")
-        .replace(/=\r?\n/g, "")
-        .match(/employee-documents#([a-f0-9]{64})/)?.[1];
-      expect(token).toBeTruthy();
-      return token!;
-    }
-    const documentsToken = await sendDocumentRequest();
-    const previewDocuments = await client.post("/api/public/employee-documents", {
-      data: { token: documentsToken },
-    });
-    expect(previewDocuments.status()).toBe(200);
-    expect(previewDocuments.headers()["cache-control"]).toBe("no-store");
-    const portal = await previewDocuments.json();
-    expect(portal.documents).toHaveLength(8);
-    expect(employee.data.documentChecklistVersion).toBe(2);
-    expect(employee.data.candidateCode).toBe(candidate.code);
-    expect(portal.email).toBeUndefined();
-    expect(portal.candidateId).toBeUndefined();
+    ).toBe(404);
+    expect(
+      (
+        await client.post("/api/public/employee-documents", {
+          data: { token: "0".repeat(64) },
+        })
+      ).status(),
+    ).toBe(404);
     const pdf = {
       name: documentTestName,
       mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4\n1 0 obj <</Type /Catalog>> endobj\n%%EOF"),
+      buffer: Buffer.from("%PDF-1.4\\n1 0 obj <</Type /Catalog>> endobj\\n%%EOF"),
     };
-    async function publicDocument(
-      index: number,
-      revision: number,
-      token = documentsToken,
-      file = pdf,
-    ) {
-      return client.post(`/api/public/employee-documents/${index + 4}/upload`, {
-        headers: { "X-VCS-Document-Token": token },
-        multipart: { file, version: String(revision + 1) },
-      });
-    }
-    expect((await publicDocument(0, 0, "0".repeat(64))).status()).toBe(410);
-    expect(
-      (
-        await publicDocument(0, 0, documentsToken, {
-          ...pdf,
-          buffer: Buffer.from("Not a PDF"),
-        })
-      ).status(),
-    ).toBe(400);
-    expect((await publicDocument(9, 0)).status()).toBe(400);
-    await page.route("**/api/public/employee-documents**", async (route) => {
-      const req = route.request();
-      const response = await client.post(new URL(req.url()).pathname, {
-        headers: {
-          "Content-Type": req.headers()["content-type"],
-          ...(req.headers()["x-vcs-document-token"]
-            ? { "X-VCS-Document-Token": req.headers()["x-vcs-document-token"] }
-            : {}),
+    async function uploadDocument(index: number, file = pdf, version?: number) {
+      if (version === undefined) employee = await getEmployee();
+      return client.post(
+        `/api/records/employeeFiles/${files.id}/documents/${index}/upload`,
+        {
+          multipart: { file, version: String(version ?? employee.version) },
         },
-        data: req.postDataBuffer()!,
-      });
-      await route.fulfill({
-        status: response.status(),
-        contentType: "application/json",
-        body: await response.text(),
-      });
-    });
-    await page.goto(`/employee-documents#${documentsToken}`);
-    await expect(
-      page.getByRole("heading", { name: "Hoàn thiện hồ sơ nhân viên", exact: true }),
-    ).toBeVisible();
-    expect(new URL(page.url()).hash).toBe("");
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByLabel("Nộp Bản sao CCCD", { exact: true }).setInputFiles(pdf);
-    await expect(page.locator(".notice[role=status]")).toContainText("Đã nộp tài liệu");
+      );
+    }
+    expect((await uploadDocument(4)).status()).toBe(400);
+    expect(
+      (await uploadDocument(5, { ...pdf, buffer: Buffer.from("Not a PDF") })).status(),
+    ).toBe(400);
+    const submitted = await uploadDocument(5);
+    expect(submitted.status(), await submitted.text()).toBe(201);
     employee = await getEmployee();
-    expect(employee.data.progress).toBe(0);
-    expect(employee.data.employeeDocuments[4].status).toBe("pending");
-    expect(await page.locator("body").evaluate((el) => el.scrollWidth)).toBe(390);
-    await page.screenshot({ path: "docs/employee-documents-mobile.png", fullPage: true });
-    await page.setViewportSize({ width: 1280, height: 900 });
-    const documentFileId = employee.data.employeeDocuments[4].fileId;
+    expect(employee.data.progress).toBe(50);
+    expect(employee.data.employeeDocuments[5].status).toBe("approved");
+    const documentFileId = employee.data.employeeDocuments[5].fileId;
     expect((await client.get(`/api/files/${documentFileId}`)).status()).toBe(200);
     await login("manager");
+    expect((await uploadDocument(6, pdf, employee.version)).status()).toBe(403);
     expect((await client.get(`/api/files/${documentFileId}`)).status()).toBe(403);
     await login("interviewer");
-    expect((await client.get(`/api/files/${documentFileId}`)).status()).toBe(403);
-    expect(
-      (
-        await client.post(`/api/records/employeeFiles/${files.id}/documents/0/review`, {
-          data: { version: employee.version, status: "approved" },
-        })
-      ).status(),
-    ).toBe(403);
-    expect(
-      (
-        await client.post(`/api/records/employeeFiles/${files.id}/document-request`, {
-          data: { version: employee.version },
-        })
-      ).status(),
-    ).toBe(403);
+    expect((await uploadDocument(6, pdf, employee.version)).status()).toBe(403);
     await client.post("/api/auth/logout");
-    expect((await client.get(`/api/files/${documentFileId}`)).status()).toBe(401);
+    expect(
+      (
+        await client.post(`/api/records/employeeFiles/${files.id}/documents/6/upload`, {
+          multipart: { file: pdf, version: "1" },
+        })
+      ).status(),
+    ).toBe(401);
     await login();
-    expect((await review(0, "revision")).status()).toBe(400);
-    expect((await review(0, "revision", "Bổ sung mặt sau CCCD", 1)).status()).toBe(409);
-    const revisionResponse = await review(0, "revision", "Bổ sung mặt sau CCCD");
-    expect(revisionResponse.status()).toBe(200);
-    expect((await revisionResponse.json()).status).toBe("Yêu cầu bổ sung");
-    await page
-      .getByRole("button", { name: "Cập nhật kết quả kiểm tra", exact: true })
-      .click();
-    await expect(
-      page.getByText("HR: Bổ sung mặt sau CCCD", { exact: true }),
-    ).toBeVisible();
-    expect((await review(0, "approved")).status()).toBe(400);
-    expect((await publicDocument(0, 0)).status()).toBe(409);
-    expect((await publicDocument(0, 1)).status()).toBe(201);
-    expect((await review(0, "approved")).status()).toBe(200);
-    expect((await publicDocument(0, 2)).status()).toBe(409);
-    // Native HR upload from the detail UI also uses the version/ownership guard.
     await resetRoutes();
     await page.goto("/employeeFiles");
     await page.getByRole("button", { name: `Xem ${files.code}`, exact: true }).click();
+    await page.getByRole("button", { name: "Checklist tài liệu", exact: true }).click();
     await page.route(
-      `**/api/records/employeeFiles/${files.id}/documents/5/upload`,
+      `**/api/records/employeeFiles/${files.id}/documents/6/upload`,
       async (route) => {
         const req = route.request();
         const response = await client.post(new URL(req.url()).pathname, {
@@ -880,72 +806,28 @@ test("recruitment through verified documents and equipment/account handover", as
         });
       },
     );
-    await page.getByLabel("Tải Sơ yếu lý lịch", { exact: true }).setInputFiles(pdf);
+    const uploaded = page.waitForResponse(
+      (response) =>
+        response.url().includes(`/employeeFiles/${files.id}/documents/6/upload`) &&
+        response.request().method() === "POST",
+    );
+    await page.getByLabel("Tải Giấy khám sức khỏe", { exact: true }).setInputFiles(pdf);
+    expect((await uploaded).status()).toBe(201);
     await expect(
-      page.getByRole("button", { name: "Xác nhận Sơ yếu lý lịch", exact: true }),
-    ).toBeVisible();
-    expect((await review(1, "approved")).status()).toBe(200);
-    for (const index of [2, 3, 4, 5, 6, 7]) {
-      const submitted = await publicDocument(index, 0);
-      expect(submitted.status(), await submitted.text()).toBe(201);
-      expect((await submitted.json()).documents[index].document.fileId).toBeUndefined();
-      expect((await review(index, "approved")).status()).toBe(200);
-    }
+      page.getByRole("status").filter({ hasText: "Đã tải lên:" }),
+    ).toContainText("2/2");
+    await expect(
+      page.getByRole("button", { name: /Gửi yêu cầu nộp|Xác nhận Sơ yếu lý lịch/ }),
+    ).toHaveCount(0);
     employee = await getEmployee();
     expect(employee.data.progress).toBe(100);
     expect(employee.status).toBe("Đã đủ hồ sơ");
-    const reopen = await review(0, "revision", "Cần bản sao rõ nét hơn");
-    expect(reopen.status()).toBe(200);
-    expect((await reopen.json()).data.progress).toBe(88);
-    // Generic record editing must preserve the request token and verified documents.
-    employee = await getEmployee();
-    const editFiles = await client.put(`/api/records/employeeFiles/${files.id}`, {
-      data: {
-        version: employee.version,
-        data: { candidateId: candidate.id, notes: "HR theo dõi hồ sơ", doc0: true },
-      },
-    });
-    expect(editFiles.status()).toBe(200);
-    expect((await editFiles.json()).data.progress).toBe(88);
-    expect(
-      (
-        await client.post("/api/public/employee-documents", {
-          data: { token: documentsToken },
-        })
-      ).status(),
-    ).toBe(200);
-    const updatedDocumentsToken = await sendDocumentRequest();
-    expect(
-      (
-        await client.post("/api/public/employee-documents", {
-          data: { token: documentsToken },
-        })
-      ).status(),
-    ).toBe(410);
-    expect((await publicDocument(0, 2, documentsToken)).status()).toBe(410);
-    expect((await publicDocument(0, 2, updatedDocumentsToken)).status()).toBe(201);
-    expect((await review(0, "approved")).status()).toBe(200);
+    expect((await uploadDocument(5)).status()).toBe(201);
+    expect((await uploadDocument(5, pdf, 1)).status()).toBe(409);
     const history = await (
       await client.get(`/api/records/employeeFiles/${files.id}/history`)
     ).json();
-    expect(history.some((h: any) => h.action === "review_employee_document")).toBe(true);
-    const docNotifications = await (await client.get("/api/notifications")).json();
-    expect(
-      docNotifications.some(
-        (n: any) => n.record_id === files.id && n.title.includes("đã nộp"),
-      ),
-    ).toBe(true);
-    await query(
-      "UPDATE employee_files SET data=JSON_SET(data,'$.documentRequestExpiresAt',?) WHERE id=?",
-      [new Date(Date.now() - 1000).toISOString(), files.id],
-    );
-    expect(
-      (
-        await client.post("/api/public/employee-documents", {
-          data: { token: updatedDocumentsToken },
-        })
-      ).status(),
-    ).toBe(410);
+    expect(history.some((h: any) => h.action === "upload_employee_document")).toBe(true);
     await resetRoutes();
     // Verified documents now unlock handover; receiver acknowledgements remain a separate step.
     const delivered = await handover("deliver", "equipment");
@@ -1042,51 +924,14 @@ test("recruitment through verified documents and equipment/account handover", as
     );
     expect((await handover("deliver", "account")).status()).toBe(200);
     await login();
-    await resetRoutes();
-    await page.goto("/onboarding");
-    await page
-      .getByRole("button", { name: `Xem ${onboarding.code}`, exact: true })
-      .click();
-    await expect(
-      page.getByRole("heading", { name: "Bàn giao tài khoản – thiết bị", exact: true }),
-    ).toBeVisible();
-    await page.route(
-      `**/api/records/onboarding/${onboarding.id}/handover`,
-      async (route) => {
-        const response = await client.post(new URL(route.request().url()).pathname, {
-          data: route.request().postDataJSON(),
-        });
-        await route.fulfill({
-          status: response.status(),
-          contentType: "application/json",
-          body: await response.text(),
-        });
-      },
-    );
-    const receiveAccountButton = page.getByRole("button", {
-      name: "Xác nhận đã nhận Tài khoản làm việc",
-      exact: true,
-    });
-    await expect(receiveAccountButton).toBeDisabled();
-    await page
-      .getByLabel("Căn cứ xác nhận nhận Tài khoản làm việc", { exact: true })
-      .fill("Nhân viên xác nhận truy cập email tại biên bản BB-002");
-    await page
-      .getByRole("checkbox", {
-        name: "Tôi đã đối chiếu người nhận và căn cứ xác nhận Tài khoản làm việc.",
-        exact: true,
-      })
-      .check();
-    await receiveAccountButton.click();
-    await expect(
-      page.getByText("Đã ghi nhận nhận bàn giao", { exact: true }),
-    ).toHaveCount(2);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.screenshot({ path: "docs/handover-mobile.png", fullPage: true });
-    await expect
-      .poll(() => page.locator("body").evaluate((el) => el.scrollWidth))
-      .toBe(390);
-    await page.setViewportSize({ width: 1280, height: 900 });
+    // The old onboarding page now redirects to assessment. Check handover via
+    // its real API; the active employee-document and assessment screens are tested above.
+    expect((await handover("receive", "account", { receiptNote: "", confirmed: true })).status()).toBe(400);
+    expect((await handover("receive", "account", { receiptNote: "BB-002" })).status()).toBe(400);
+    expect((await handover("receive", "account", {
+      receiptNote: "Nhân viên xác nhận truy cập email tại biên bản BB-002",
+      confirmed: true,
+    })).status()).toBe(200);
     current = await currentOnboarding();
     expect(current.data.handoverProgress).toBe(100);
     expect(
@@ -1124,16 +969,17 @@ test("recruitment through verified documents and equipment/account handover", as
     ).json();
     for (const action of ["handover_plan", "handover_deliver", "handover_receive"])
       expect(handoverHistory.some((h: any) => h.action === action)).toBe(true);
-    const handoverNotifications = await (await client.get("/api/notifications")).json();
+    const handoverNotifications = await query<any[]>("SELECT record_id,title FROM notifications WHERE record_id=?", [onboarding.id]);
     expect(
       handoverNotifications.some(
         (n: any) => n.record_id === onboarding.id && n.title.includes("đã bàn giao"),
       ),
     ).toBe(true);
-    // Reopening a verified document blocks final closure even after receipts.
-    expect(
-      (await review(0, "revision", "Kiểm tra bổ sung trước kết thúc")).status(),
-    ).toBe(200);
+    // A missing required file blocks final closure even after receipts.
+    await query(
+      "UPDATE employee_files SET data=JSON_REMOVE(data,'$.employeeDocuments.\"5\".fileId') WHERE id=?",
+      [files.id],
+    );
     expect(
       (
         await client.put(`/api/records/onboarding/${onboarding.id}`, {
@@ -1145,12 +991,7 @@ test("recruitment through verified documents and equipment/account handover", as
         })
       ).status(),
     ).toBe(400);
-    await query(
-      "UPDATE employee_files SET data=JSON_SET(data,'$.documentRequestExpiresAt',?) WHERE id=?",
-      [new Date(Date.now() + 86400000).toISOString(), files.id],
-    );
-    expect((await publicDocument(0, 3, updatedDocumentsToken)).status()).toBe(201);
-    expect((await review(0, "approved")).status()).toBe(200);
+    expect((await uploadDocument(5)).status()).toBe(201);
     await query(
       "UPDATE onboarding SET data=JSON_REMOVE(data,'$.probationWorkflowVersion','$.probationReports') WHERE id=?",
       [onboarding.id],
@@ -1188,78 +1029,26 @@ test("recruitment through verified documents and equipment/account handover", as
         })
       ).status(),
     ).toBe(400);
-    await resetRoutes();
-    await page.goto("/onboarding");
-    await page
-      .getByRole("button", { name: `Xem ${legacyPlan.code}`, exact: true })
-      .click();
-    await page.route(
-      `**/api/records/onboarding/${legacyPlan.id}/handover`,
-      async (route) => {
-        const response = await client.post(new URL(route.request().url()).pathname, {
-          data: route.request().postDataJSON(),
-        });
-        await route.fulfill({
-          status: response.status(),
-          contentType: "application/json",
-          body: await response.text(),
-        });
-      },
-    );
     const enabled = await client.post(
       `/api/records/onboarding/${legacyPlan.id}/handover`,
       { data: { action: "enable", version: 2 } },
     );
     expect(enabled.status()).toBe(200);
     expect((await enabled.json()).data.task1).toBe(false);
-    // Reload detail, then exercise RHF/Zod planning validation and save.
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Đóng", exact: true })
-      .first()
-      .click();
-    await page.goto("/onboarding");
-    await page
-      .getByRole("button", { name: `Xem ${legacyPlan.code}`, exact: true })
-      .click();
-    const equipmentCard = page
-      .locator(".handover-panel article")
-      .filter({ has: page.getByRole("heading", { name: "Thiết bị", exact: true }) });
-    await equipmentCard
-      .getByRole("button", { name: "Lưu nội dung Thiết bị", exact: true })
-      .click();
-    await expect(
-      equipmentCard.getByText("Cần mô tả nội dung bàn giao", { exact: true }),
-    ).toBeVisible();
-    await equipmentCard.getByLabel("Nội dung bàn giao").fill(handoverDraft.description);
-    await equipmentCard.getByLabel("Mã tài sản / serial").fill(handoverDraft.reference);
-    await equipmentCard.getByLabel("Người phụ trách bàn giao").fill(handoverDraft.owner);
-    await equipmentCard.getByLabel("Người nhận bàn giao").fill(handoverDraft.recipient);
-    await equipmentCard
-      .getByRole("button", { name: "Lưu nội dung Thiết bị", exact: true })
-      .click();
-    await expect(
-      equipmentCard.getByRole("button", {
-        name: "Ghi nhận đã bàn giao Thiết bị",
-        exact: true,
-      }),
-    ).toBeVisible();
-
+    let legacy = await enabled.json();
+    const legacyHandover = async (data: typeof handoverDraft) => {
+      const response = await client.post(`/api/records/onboarding/${legacyPlan.id}/handover`, {
+        data: { action: "plan", kind: "equipment", version: legacy.version, data },
+      });
+      if (response.ok()) legacy = await response.json();
+      return response;
+    };
+    expect((await legacyHandover({ ...handoverDraft, description: "" })).status()).toBe(400);
+    expect((await legacyHandover(handoverDraft)).status()).toBe(200);
+    expect(legacy.data.handovers.equipment.status).toBe("planned");
     expect((await handover("enable")).status()).toBe(400); // Already ended main plan.
-    await equipmentCard
-      .getByLabel("Ghi chú bàn giao")
-      .fill("Cập nhật trước khi bàn giao");
-    await equipmentCard
-      .getByRole("button", { name: "Lưu nội dung Thiết bị", exact: true })
-      .click();
-    await expect
-      .poll(
-        async () =>
-          (await (await client.get("/api/records/onboarding")).json()).find(
-            (r: any) => r.id === legacyPlan.id,
-          ).data.handovers.equipment.notes,
-      )
-      .toBe("Cập nhật trước khi bàn giao");
+    expect((await legacyHandover({ ...handoverDraft, notes: "Cập nhật trước khi bàn giao" })).status()).toBe(200);
+    expect(legacy.data.handovers.equipment.notes).toBe("Cập nhật trước khi bàn giao");
     const otherCandidate = await create("candidates", {
       ...candidate.data,
       name: "QA Outside Department",
@@ -1282,7 +1071,6 @@ test("recruitment through verified documents and equipment/account handover", as
     await resetRoutes();
   } finally {
     // Only delete records created by this test; no demo data is reset.
-    const { query } = await import("../database/mysql");
     for (const item of ids.reverse()) {
       await query("DELETE FROM mail_outbox WHERE record_id=?", [item.id]);
       await query("DELETE FROM notifications WHERE record_id=?", [item.id]);

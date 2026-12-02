@@ -7,12 +7,14 @@ import { EmployeeDocumentsPanel } from "../../employee-documents/components/Empl
 import { OfferResponseDetails } from "../../offers/components/OfferResponseDetails";
 import { InterviewSummary } from "../../interviews/components/InterviewSummary";
 import { EvaluationHrReviewModal } from "../../interviews/components/EvaluationHrReviewModal";
+import { EvaluationHrConclusion } from "../../interviews/components/EvaluationHrConclusion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   CalendarDays,
   CheckCircle2,
   Download,
+  Printer,
   Mail,
   MapPin,
   ExternalLink,
@@ -76,6 +78,11 @@ export function RecordDetail({
   const [mailKind, setMailKind] = useState("");
   const [print, setPrint] = useState<PrintDocument | null>(null);
   const [hrReviewOpen, setHrReviewOpen] = useState(false);
+  const [employeeFormLink, setEmployeeFormLink] = useState<{
+    url: string;
+    expiresAt: string;
+  } | null>(null);
+  const [employeeLinkVersion, setEmployeeLinkVersion] = useState(record.version);
   const evaluationTable = config.key === "evaluations";
   const DetailLayout = evaluationTable ? "table" : "div";
   const DetailBody = evaluationTable ? "tbody" : "div";
@@ -221,7 +228,7 @@ export function RecordDetail({
             </div>
           )}
           {config.key === "offers" && tab === "info" && (
-            <OfferResponseDetails record={record} />
+            <OfferResponseDetails record={record} onChanged={onChanged} />
           )}
           {config.key === "employeeFiles" && tab === "documents" && (
             <EmployeeDocumentsPanel
@@ -330,69 +337,84 @@ export function RecordDetail({
           )}
           {tab === "info" ? (
             <>
-              <DetailLayout className={evaluationTable ? "evaluation-detail-table" : undefined}>
-                {evaluationTable && <thead><tr><th scope="col">Thông tin</th><th scope="col">Nội dung</th><th scope="col">Ghi chú</th></tr></thead>}
+              <DetailLayout
+                className={evaluationTable ? "evaluation-detail-table" : undefined}
+              >
+                {evaluationTable && (
+                  <thead>
+                    <tr>
+                      <th scope="col">Thông tin</th>
+                      <th scope="col">Nội dung</th>
+                      <th scope="col">Ghi chú</th>
+                    </tr>
+                  </thead>
+                )}
                 <DetailBody className={evaluationTable ? undefined : "detail-grid"}>
-                {config.fields
-                  .filter(
-                    (f) =>
-                      f.type !== "password" &&
-                      !(evaluationTable && /^criterionNote\d+$/.test(f.key)) &&
-                      !(config.key === "candidates" && f.key === "department") &&
-                      record.data[f.key] !== undefined &&
-                      record.data[f.key] !== "",
-                  )
-                  .map((field) => (
-                    <DetailRow
-                      className={field.type === "textarea" ? "detail-wide" : ""}
-                      key={field.key}
-                    >
-                      <DetailLabel scope={evaluationTable ? "row" : undefined}>{field.label}</DetailLabel>
-                      <DetailValue>
-                        {field.type === "file" ? (
-                          <a
-                            className="text-link"
-                            href={`/api/files/${record.data[field.key]}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            <Download size={14} />
-                            Tải file đính kèm
-                          </a>
-                        ) : field.type === "checkbox" ? (
-                          record.data[field.key] ? (
-                            "Đã hoàn thành"
+                  {config.fields
+                    .filter(
+                      (f) =>
+                        f.type !== "password" &&
+                        !(evaluationTable && /^criterionNote\d+$/.test(f.key)) &&
+                        !(config.key === "candidates" && f.key === "department") &&
+                        record.data[f.key] !== undefined &&
+                        record.data[f.key] !== "",
+                    )
+                    .map((field) => (
+                      <DetailRow
+                        className={field.type === "textarea" ? "detail-wide" : ""}
+                        key={field.key}
+                      >
+                        <DetailLabel scope={evaluationTable ? "row" : undefined}>
+                          {field.label}
+                        </DetailLabel>
+                        <DetailValue>
+                          {field.type === "file" ? (
+                            <a
+                              className="text-link"
+                              href={`/api/files/${record.data[field.key]}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <Download size={14} />
+                              Tải file đính kèm
+                            </a>
+                          ) : field.type === "checkbox" ? (
+                            record.data[field.key] ? (
+                              "Đã hoàn thành"
+                            ) : (
+                              "Chưa thực hiện"
+                            )
+                          ) : field.type === "multiselect" ? (
+                            record.data[`${field.key}Name`] ||
+                            record.data[field.key].join(" · ")
+                          ) : field.ref ? (
+                            (field.key === "positionId"
+                              ? record.data.position
+                              : field.key === "proposalId"
+                                ? record.data.proposalName
+                                : record.data.name) || record.data[field.key]
+                          ) : ["date", "datetime-local"].includes(field.type || "") ? (
+                            date(record.data[field.key], field.type === "datetime-local")
                           ) : (
-                            "Chưa thực hiện"
-                          )
-                        ) : field.type === "multiselect" ? (
-                          record.data[`${field.key}Name`] ||
-                          record.data[field.key].join(" · ")
-                        ) : field.ref ? (
-                          (field.key === "positionId"
-                            ? record.data.position
-                            : field.key === "proposalId"
-                              ? record.data.proposalName
-                              : record.data.name) || record.data[field.key]
-                        ) : ["date", "datetime-local"].includes(field.type || "") ? (
-                          date(record.data[field.key], field.type === "datetime-local")
-                        ) : (
-                          String(
-                            record.data[`${field.key}Name`] || record.data[field.key],
-                          )
+                            String(
+                              record.data[`${field.key}Name`] || record.data[field.key],
+                            )
+                          )}
+                        </DetailValue>
+                        {evaluationTable && (
+                          <td>
+                            {/^score\d+$/.test(field.key)
+                              ? record.data[`criterionNote${field.key.slice(5)}`] || "—"
+                              : "—"}
+                          </td>
                         )}
-                      </DetailValue>
-                      {evaluationTable && (
-                        <td>
-                          {/^score\d+$/.test(field.key)
-                            ? record.data[`criterionNote${field.key.slice(5)}`] || "—"
-                            : "—"}
-                        </td>
-                      )}
-                    </DetailRow>
-                  ))}
+                      </DetailRow>
+                    ))}
                 </DetailBody>
               </DetailLayout>
+              {config.key === "evaluations" && (
+                <EvaluationHrConclusion decision={record.data.hrReviewDecision} />
+              )}
               {config.key === "evaluations" && (
                 <div className="score-summary">
                   Tổng điểm: <b>{record.data.totalScore} / 75</b>
@@ -455,7 +477,7 @@ export function RecordDetail({
                             handover_receive: "Ghi nhận đã nhận bàn giao",
                             request_documents: "Gửi yêu cầu hồ sơ",
                             upgrade_document_checklist:
-                              "Chuyển checklist hồ sơ sang 8 nhóm tài liệu",
+                              "Cập nhật checklist tài liệu",
                             upload_employee_document: "Nộp tài liệu nhân viên",
                             review_employee_document: "Kiểm tra tài liệu nhân viên",
                             send_mail: "Gửi email",
@@ -650,7 +672,32 @@ export function RecordDetail({
               )}
             {isAcceptedOffer(record) &&
               (permissions.employeeFiles?.create || user!.role === "ADMIN") && (
-                <button className="btn" onClick={() => setCreateRelated("employeeFiles")}>
+                <button
+                  className="btn"
+                  disabled={busy}
+                  onClick={async () => {
+                    try {
+                      setBusy(true);
+                      const result = await api(
+                        `/offers/${record.id}/employee-questionnaire-link`,
+                        {
+                          method: "POST",
+                          body: JSON.stringify({ version: employeeLinkVersion }),
+                        },
+                      );
+                      const source = new URL(result.url);
+                      setEmployeeFormLink({
+                        url: `${window.location.origin}${source.pathname}${source.hash}`,
+                        expiresAt: result.expiresAt,
+                      });
+                      setEmployeeLinkVersion(result.record.version);
+                    } catch (e) {
+                      show((e as Error).message, "error");
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
                   Tạo hồ sơ nhân viên
                 </button>
               )}
@@ -669,6 +716,62 @@ export function RecordDetail({
                 Thư mời phỏng vấn
               </button>
             )}
+            {config.key === "documents" &&
+              (record.data.fileId ? (
+                <a
+                  className="btn"
+                  href={`/api/files/${record.data.fileId}`}
+                  download
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Download size={14} /> Tải xuống tài liệu
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled
+                  title="Chưa có file đính kèm"
+                >
+                  <Download size={14} /> Tải xuống tài liệu
+                </button>
+              ))}
+            {config.key === "tests" && record.data.fileId && (
+              <>
+                <a
+                  className="btn"
+                  href={`/api/files/${record.data.fileId}`}
+                  download
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Download size={14} />
+                  Tải xuống bài test
+                </a>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => {
+                    const win = window.open(
+                      `/api/files/${record.data.fileId}?inline=1`,
+                      "_blank",
+                    );
+                    if (win) {
+                      win.focus();
+                      win.addEventListener?.("load", () => {
+                        try {
+                          win.print();
+                        } catch {}
+                      });
+                    }
+                  }}
+                >
+                  <Printer size={14} />
+                  In bài test
+                </button>
+              </>
+            )}
             {["plans", "offers"].includes(config.key) && has("view") && (
               <button
                 className="btn"
@@ -680,12 +783,19 @@ export function RecordDetail({
                   )
                 }
               >
-                {config.key === "plans" ? "In kế hoạch tuyển dụng" : "In đề xuất offer"}
+                <Printer size={15} />
+                {config.key === "plans"
+                  ? "Xem trước & in kế hoạch"
+                  : "Xem trước & in offer"}
               </button>
             )}
-            {config.key === "evaluations" && user?.role === "HR" && (
-              <button type="button" className="btn btn-sm primary hr-review-button" onClick={() => setHrReviewOpen(true)}>
-                Nhận xét và kết luận của HR
+            {config.key === "evaluations" && user?.role === "HR" && !record.data.hrReviewDecision && (
+              <button
+                type="button"
+                className="btn btn-sm primary hr-review-button"
+                onClick={() => setHrReviewOpen(true)}
+              >
+                Kết luận
               </button>
             )}
             <button className="btn" onClick={onClose}>
@@ -695,11 +805,67 @@ export function RecordDetail({
         </div>
       </Modal>
       {print && <PrintPreview document={print} onClose={() => setPrint(null)} />}
+      <Modal
+        open={!!employeeFormLink}
+        onClose={() => setEmployeeFormLink(null)}
+        title="Link nhập thông tin nhân viên"
+      >
+        <div className="modal-body">
+          <p>
+            Gửi link này cho nhân viên. Khi nhân viên hoàn tất và gửi form, hệ thống tự
+            tạo hồ sơ và lưu vào database.
+          </p>
+          <label className="form-field">
+            <span>Link form thông tin nhân viên</span>
+            <input
+              aria-label="Link form thông tin nhân viên"
+              readOnly
+              value={employeeFormLink?.url || ""}
+              onFocus={(e) => e.target.select()}
+            />
+          </label>
+          <p>Hạn sử dụng: {date(employeeFormLink?.expiresAt, true)}</p>
+        </div>
+        <div className="modal-footer">
+          <button
+            className="btn"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(employeeFormLink?.url || "");
+                show("Đã sao chép link.");
+              } catch {
+                show("Vui lòng chọn và sao chép link trong ô.", "error");
+              }
+            }}
+          >
+            Sao chép link
+          </button>
+          <a
+            className="btn primary"
+            href={employeeFormLink?.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Mở form
+          </a>
+        </div>
+      </Modal>
       {hrReviewOpen && user?.role === "HR" && (
-        <EvaluationHrReviewModal record={record} onClose={() => setHrReviewOpen(false)} onSaved={() => {
-          setHrReviewOpen(false);
-          onChanged();
-        }} />
+        <EvaluationHrReviewModal
+          record={record}
+          onClose={() => setHrReviewOpen(false)}
+          onSaved={(decision) => {
+            setHrReviewOpen(false);
+            if (onRecordUpdated) onRecordUpdated({
+              ...record, data: {
+                ...record.data,
+                hrReviewDecision: decision,
+                hrReviewStatus: decision.result.split(" – ")[0],
+              },
+            });
+            else onChanged();
+          }}
+        />
       )}
       {createRelated && (
         <RecordForm

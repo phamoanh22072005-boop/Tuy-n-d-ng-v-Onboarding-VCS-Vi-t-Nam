@@ -38,7 +38,7 @@ export function isAcceptedOffer(record: RecordItem): boolean {
   return (
     record.module === "offers" &&
     record.status === "Được chấp nhận" &&
-    !!record.data.offerSentAt &&
+    (!!record.data.offerSentAt || record.data.offerResponse?.source === "hr") &&
     record.data.offerResponse?.answer === "accepted"
   );
 }

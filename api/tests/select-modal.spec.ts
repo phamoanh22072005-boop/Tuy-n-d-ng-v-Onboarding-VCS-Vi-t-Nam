@@ -27,6 +27,8 @@ for (const viewport of [{width:1280,height:800},{width:390,height:844}]) {
     await expect(menu).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
+    await expect(dialog).toHaveCount(1);
+    await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
   });
 }

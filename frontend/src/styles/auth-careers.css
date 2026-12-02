@@ -1,8 +1,98 @@
 ﻿.login-page {
+  /* Keep the original login theme independent of the dashboard tokens. */
+  --canvas: #f0f4f8;
+  --ink: #26344a;
+  --muted: #7d8799;
+  --line: #e9edf3;
+  font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--canvas);
+}
+.login-page h1,
+.login-page h2 {
+  color: inherit;
+  letter-spacing: -0.035em;
+}
+.login-page h2 {
+  line-height: 1.4;
+}
+.login-page label {
+  gap: 7px;
+  font-weight: 500;
+  color: inherit;
+}
+.login-page input:not([type="checkbox"]):not([type="file"]) {
+  height: auto;
+  min-height: 0;
+  border: 1px solid #dfe5ec;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: #fff;
+  color: inherit;
+  font-size: inherit;
+  transition: none;
+}
+.login-page input:focus {
+  box-shadow: 0 0 0 3px #0267b217 !important;
+}
+.login-page button:focus-visible,
+.login-page a:focus-visible {
+  outline: 3px solid #0267b270;
+  outline-offset: 3px;
+}
+.login-page .btn.primary {
+  height: auto;
+  border-radius: 7px;
+  padding: 10px 15px;
+  font-size: 14px;
+  box-shadow: 0 3px 6px #0267b210;
+  transition: 0.18s;
+}
+.login-page .btn.primary:hover,
+.login-page .btn.primary:active {
+  color: #ffffff !important;
+  background: #00568f;
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(2, 103, 178, 0.35);
+  transform: none;
+}
+.login-page button:disabled {
+  opacity: 0.5;
+}
+.login-page .text-link:hover {
+  color: var(--primary);
+  text-decoration: none;
+}
+.login-page .eyebrow {
+  letter-spacing: 0.13em;
+  text-transform: none;
+  margin-bottom: 7px;
+}
+.login-page .brand-symbol {
+  font-size: 29px;
+  letter-spacing: -3px;
+  padding-right: 4px;
+}
+.login-page .brand-dot {
+  width: 4px;
+  height: 4px;
+  box-shadow: none;
+}
+.login-page .brand-words {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+.login-page .brand-words b {
+  font-weight: 600;
+}
+.login-page .brand-words small {
+  font-size: 6.5px;
+  margin-top: 4px;
+  font-weight: 400;
+  text-transform: none;
 }
 .login-story {
   background: var(--primary);

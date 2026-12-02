@@ -15,6 +15,7 @@ import {
 import { moduleMap, type RecordItem } from "../../../shared/domain";
 import { date } from "../../../lib/format";
 import { PrintPreview } from "./PrintPreview";
+import { CustomSelect } from "../../../components/ui/CustomSelect";
 import { recruitmentPrintDocument, type PrintDocument } from "../lib/print-document";
 import {
   recruitmentReport,
@@ -174,38 +175,34 @@ export function RecruitmentReports({
           {mode === "plan" ? (
             <label>
               Kế hoạch tuyển dụng
-              <select
-                aria-label="Kế hoạch báo cáo"
+              <CustomSelect
+                ariaLabel="Kế hoạch báo cáo"
                 value={planId || plans[0]?.id || ""}
-                onChange={(event) => setPlanId(event.target.value)}
-              >
-                {!plans.length && <option value="">Chưa có kế hoạch</option>}
-                {plans.map((plan) => (
-                  <option key={plan.id} value={plan.id}>
-                    {plan.code} · {plan.data.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setPlanId}
+                placeholder="Chưa có kế hoạch"
+                disabled={!plans.length}
+                options={plans.map((plan) => ({
+                  value: plan.id,
+                  label: `${plan.code} · ${plan.data.name}`,
+                }))}
+              />
             </label>
           ) : (
             <>
               <label>
                 Vị trí tuyển dụng
-                <select
-                  aria-label="Vị trí báo cáo"
+                <CustomSelect
+                  ariaLabel="Vị trí báo cáo"
                   value={position}
-                  onChange={(event) => {
-                    setPosition(event.target.value);
+                  onChange={(value) => {
+                    setPosition(value);
                     setPlanIds(null);
                   }}
-                >
-                  <option value="">Tất cả vị trí</option>
-                  {positions.map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "Tất cả vị trí" },
+                    ...positions.map(([value, label]) => ({ value, label })),
+                  ]}
+                />
                 <small>Chọn vị trí để xem các kế hoạch tương ứng.</small>
               </label>
               <fieldset

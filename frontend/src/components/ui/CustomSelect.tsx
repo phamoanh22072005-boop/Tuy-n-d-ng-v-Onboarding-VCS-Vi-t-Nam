@@ -2,6 +2,7 @@ import type { UseFormRegisterReturn } from "react-hook-form";
 import { useEffect, useLayoutEffect, useState, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Check, Search, type LucideIcon } from "lucide-react";
+import { normalizeSearch } from "../../lib/search";
 
 export interface CustomSelectOption {
   value: string;
@@ -158,6 +159,7 @@ export function CustomSelect({
   const [internalVal, setInternalVal] = useState(value ?? "");
   const [query, setQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const ref = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -179,12 +181,17 @@ export function CustomSelect({
   useEffect(() => {
     if (!open) {
       setQuery("");
-    } else if (options.length > 7) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 50);
+    } else {
+      const timer = setTimeout(() => {
+        if (options.length > 7) searchInputRef.current?.focus({ preventScroll: true });
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [open, options.length]);
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
@@ -199,11 +206,16 @@ export function CustomSelect({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
+    const handleFocus = (e: FocusEvent) => {
+      if (!ref.current?.contains(e.target as Node) && !dropdownRef.current?.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("mousedown", handleOutsideClick);
     document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("focusin", handleFocus);
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
       document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("focusin", handleFocus);
     };
   }, []);
 
@@ -213,12 +225,21 @@ export function CustomSelect({
     const container = modal || document.body;
     const reposition = () => {
       if (!ref.current) return;
-      const trigger = ref.current.getBoundingClientRect();
+      const trigger = (triggerRef.current || ref.current).getBoundingClientRect();
       const bounds = modal?.getBoundingClientRect();
-      const minTop = (bounds?.top ?? 0) + 8;
-      const maxBottom = (bounds?.bottom ?? window.innerHeight) - 8;
-      const minLeft = (bounds?.left ?? 0) + 8;
-      const maxRight = (bounds?.right ?? window.innerWidth) - 8;
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop || 0;
+      const viewportLeft = viewport?.offsetLeft || 0;
+      const viewportBottom = viewportTop + (viewport?.height || window.innerHeight);
+      const viewportRight = viewportLeft + (viewport?.width || window.innerWidth);
+      const minTop = Math.max(bounds?.top ?? viewportTop, viewportTop) + 8;
+      const maxBottom = Math.min(bounds?.bottom ?? viewportBottom, viewportBottom) - 8;
+      const minLeft = Math.max(bounds?.left ?? viewportLeft, viewportLeft) + 8;
+      const maxRight = Math.min(bounds?.right ?? viewportRight, viewportRight) - 8;
+      if (trigger.bottom < minTop || trigger.top > maxBottom) {
+        setOpen(false);
+        return;
+      }
       const width = Math.min(Math.max(trigger.width, 240), 400, maxRight - minLeft);
       const below = Math.max(0, maxBottom - trigger.bottom - 5);
       const above = Math.max(0, trigger.top - minTop - 5);
@@ -226,7 +247,7 @@ export function CustomSelect({
       const maxHeight = Math.min(320, upward ? above : below);
       const height = Math.min(dropdownRef.current?.offsetHeight ?? 300, maxHeight);
       const top = upward ? trigger.top - height - 5 : trigger.bottom + 5;
-      setPopup({
+      const next = {
         container,
         top: top - (bounds?.top ?? 0),
         left:
@@ -234,14 +255,25 @@ export function CustomSelect({
           (bounds?.left ?? 0),
         width,
         maxHeight,
-      });
+      };
+      setPopup(current => current && current.container === next.container &&
+        current.top === next.top && current.left === next.left && current.width === next.width && current.maxHeight === next.maxHeight
+        ? current : next);
     };
     reposition();
     window.addEventListener("resize", reposition);
     window.addEventListener("scroll", reposition, true);
+    window.visualViewport?.addEventListener("resize", reposition);
+    window.visualViewport?.addEventListener("scroll", reposition);
+    const observer = new ResizeObserver(reposition);
+    observer.observe(ref.current);
+    if (dropdownRef.current) observer.observe(dropdownRef.current);
     return () => {
       window.removeEventListener("resize", reposition);
       window.removeEventListener("scroll", reposition, true);
+      window.visualViewport?.removeEventListener("resize", reposition);
+      window.visualViewport?.removeEventListener("scroll", reposition);
+      observer.disconnect();
     };
   }, [open, popup?.container]);
 
@@ -287,11 +319,12 @@ export function CustomSelect({
     });
     onChange?.(optVal);
     setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
   };
 
   const filteredOptions = query.trim()
     ? normalizedOptions.filter((opt) =>
-        opt.label.toLowerCase().includes(query.toLowerCase().trim()),
+        normalizeSearch(query).split(" ").every(token => normalizeSearch([opt.label, opt.desc].join(" ")).includes(token)),
       )
     : normalizedOptions;
 
@@ -330,6 +363,7 @@ export function CustomSelect({
       </select>
 
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         className={`custom-select-trigger ${open ? "active" : ""}`}
@@ -341,6 +375,19 @@ export function CustomSelect({
         aria-label={ariaLabel}
         aria-controls={open ? listboxId : undefined}
         onKeyDown={(event) => {
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+            return;
+          }
+          if (open && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+            event.preventDefault();
+            const options = dropdownRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]');
+            const index = event.key === "End" || event.key === "ArrowUp" ? (options?.length || 1) - 1 : 0;
+            options?.[index]?.focus();
+            return;
+          }
           if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
             event.preventDefault();
             const current = normalizedOptions.findIndex(
@@ -401,6 +448,24 @@ export function CustomSelect({
             role="listbox"
             id={listboxId}
             aria-label={ariaLabel || placeholder}
+            onKeyDown={event => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                setOpen(false);
+                triggerRef.current?.focus({ preventScroll: true });
+                return;
+              }
+              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+              if (event.target === searchInputRef.current && event.key !== "ArrowDown") return;
+              event.preventDefault();
+              event.stopPropagation();
+              const options = Array.from(dropdownRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') || []);
+              const current = options.indexOf(document.activeElement as HTMLButtonElement);
+              const index = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1
+                : Math.max(0, Math.min(options.length - 1, current + (event.key === "ArrowDown" ? 1 : -1)));
+              options[index]?.focus();
+            }}
           >
             {ariaLabel && (
               <div className="custom-dropdown-head">
@@ -417,10 +482,13 @@ export function CustomSelect({
                   ref={searchInputRef}
                   type="text"
                   placeholder="Tìm kiếm lựa chọn..."
+                  aria-label={`Tìm trong ${ariaLabel || placeholder || "lựa chọn"}`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
+                  onKeyDown={e => {
+                    if (!["Escape", "ArrowDown"].includes(e.key)) e.stopPropagation();
+                  }}
                   className="dropdown-search-input"
                 />
               </div>

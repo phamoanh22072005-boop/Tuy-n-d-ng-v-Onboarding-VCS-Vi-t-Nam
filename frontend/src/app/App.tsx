@@ -1,7 +1,6 @@
 import { CandidatePortalPage } from "../features/candidate-portal/CandidatePortalPage";
 import { EmployeeQuestionnairePage } from "../features/employee-documents/pages/EmployeeQuestionnairePage";
 import { ProbationReportPage } from "../features/probation/pages/ProbationReportPage";
-import { EmployeeDocumentsPage } from "../features/employee-documents/pages/EmployeeDocumentsPage";
 import { OfferResponsePage } from "../features/offers/pages/OfferResponsePage";
 import { InterviewResponsePage } from "../features/interviews/pages/InterviewResponsePage";
 import { useEffect, lazy, Suspense } from "react";
@@ -30,7 +29,7 @@ export default function App() {
           <Route path="/employee-questionnaire" element={<EmployeeQuestionnairePage />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/interview-response" element={<InterviewResponsePage />} />
-          <Route path="/employee-documents" element={<EmployeeDocumentsPage />} />
+          <Route path="/employee-documents" element={<Navigate to="/employeeFiles" replace />} />
           <Route path="/probation-report" element={<ProbationReportPage />} />
           <Route path="/offer-response" element={<OfferResponsePage />} />
           <Route path="/login" element={<Login />} />

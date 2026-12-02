@@ -4,7 +4,8 @@ import {
   TemplateAssessmentDetails,
 } from "./TemplateEvaluationForm";
 import { FieldHelp } from "../../../components/ui/FieldHelp";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { CalendarDays } from "lucide-react";
 import { api } from "../../../lib/api";
 import { Badge } from "../../../components/ui/Badge";
 import { date, money } from "../../../lib/format";
@@ -26,11 +27,25 @@ export function ProbationPanel({
   canHR,
   canEvaluate,
   onUpdated,
+  documentLayout = false,
+  showHrAssessment = true,
+  employeeSelector,
+  formElementId,
+  hideActions,
+  onBusyChange,
+  onCancel,
 }: {
   record: RecordItem;
   canHR: boolean;
   canEvaluate: boolean;
   onUpdated: (record: RecordItem) => void;
+  documentLayout?: boolean;
+  showHrAssessment?: boolean;
+  employeeSelector?: (disabled: boolean) => ReactNode;
+  formElementId?: string;
+  hideActions?: boolean;
+  onBusyChange?: (busy: boolean) => void;
+  onCancel?: () => void;
 }) {
   const tabId = useId();
   const [activeTab, setActiveTab] = useState("department");
@@ -64,6 +79,7 @@ export function ProbationPanel({
   async function act(action: string, body: object = {}) {
     try {
       setBusy(true);
+      onBusyChange?.(true);
       setError("");
       const updated = await api<RecordItem>(
         `/records/onboarding/${record.id}/probation/${action}`,
@@ -77,6 +93,7 @@ export function ProbationPanel({
       return false;
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
   const evaluation = record.data.probationEvaluation;
@@ -84,44 +101,37 @@ export function ProbationPanel({
   const hrAssessment = record.data.probationHrAssessment;
   return (
     <section className="probation-panel">
+      {!documentLayout && <>
       <h3>Báo cáo và đánh giá cuối thử việc</h3>
       {!record.data.probationEvaluation && (
         <p>
-          Đánh giá Trưởng phòng: <Badge status="Nháp" /> · Lưu nháp để tiếp tục chỉnh sửa.
+          Đánh giá Trưởng phòng: <Badge status={record.data.probationEvaluationDraft ? "Nháp" : "Chưa lập phiếu"} /> · Lưu nháp để tiếp tục chỉnh sửa.
           Gửi HR sẽ khóa đánh giá.
         </p>
       )}
       <Badge status={probationState(record.data)} />
-      <div className="notice">
-        <h4>Thông tin nhân viên</h4>
-        <p>
-          Họ và tên: {record.data.name} · Vị trí: {record.data.position}
-        </p>
-        <p>
-          Đơn vị công tác: {record.data.department} · Người hướng dẫn / Quản lý trực tiếp:{" "}
-          {record.data.managerName || record.data.manager}
-        </p>
-        <p>
-          Ngày bắt đầu: {date(record.data.startDate)} · Ngày kết thúc:{" "}
-          {date(record.data.probationDueOn)}
-        </p>
-        <p>Ngày sinh: {date(employeeInfo.birthDate)}</p>
-        <p>
-          Thời gian thử việc: {employeeInfo.probationMonths ?? "—"} tháng · Từ{" "}
-          {date(employeeInfo.probationStart)} đến {date(employeeInfo.probationEnd)}
-        </p>
-        <p>
-          Mức lương thử việc:{" "}
-          {employeeInfo.probationSalary == null
-            ? "—"
-            : money(employeeInfo.probationSalary)}
-        </p>
+      </>}
+      {(activeTab === "hr" || (evaluation && evaluation.formVersion !== 2)) && <section className="evaluation-employee-info" aria-label="Thông tin nhân viên">
+        <h4>I. Thông tin nhân viên</h4>
+        <dl>
+          <dt>Họ và tên:</dt><dd>{employeeInfo.name || record.data.name || "—"}</dd>
+          <dt>Ngày tháng năm sinh:</dt><dd>{date(employeeInfo.birthDate)}</dd>
+          <dt>Vị trí công việc:</dt><dd>{employeeInfo.position || record.data.position || "—"}</dd>
+          <dt>Đơn vị công tác:</dt><dd>{employeeInfo.department || record.data.department || "—"}</dd>
+          <dt>Thời gian thử việc:</dt>
+          <dd>{employeeInfo.probationMonths ?? "—"} tháng (từ {date(employeeInfo.probationStart || record.data.startDate)} đến {date(employeeInfo.probationEnd || record.data.probationDueOn)})</dd>
+          <dt>Mức lương thử việc:</dt>
+          <dd>{employeeInfo.probationSalary == null ? "—" : money(employeeInfo.probationSalary)}</dd>
+          <dt>Người hướng dẫn / Quản lý trực tiếp:</dt>
+          <dd>{employeeInfo.manager || record.data.managerName || record.data.manager || "—"}</dd>
+        </dl>
         {infoError && <p role="alert">Không tải được thông tin nhân viên: {infoError}</p>}
-      </div>
+      </section>}
+      {activeTab === "department" && infoError && <p role="alert">Không tải được thông tin nhân viên: {infoError}. Vui lòng tải lại phiếu để lấy thông tin từ hồ sơ.</p>}
       {(record.data.probationExtensions || []).map((extension: any, i: number) => (
         <details key={i}>
           <summary>
-            Gia hạn thử việc #{i + 1} · Đến {date(extension.extensionEnd)}
+            Gia hạn thời gian hội nhập #{i + 1} · Đến {date(extension.extensionEnd)}
           </summary>
           <p>
             Hiệu lực: {date(extension.effectiveDate)} · {extension.by}
@@ -135,7 +145,7 @@ export function ProbationPanel({
           )}
         </details>
       ))}
-      <div
+      {showHrAssessment ? <div
         className="probation-assessment-tabs"
         role="tablist"
         aria-label="Đánh giá hội nhập"
@@ -171,13 +181,16 @@ export function ProbationPanel({
             {label}
           </button>
         ))}
-      </div>
+      </div> : null}
       <div
-        role="tabpanel"
+        role={showHrAssessment ? "tabpanel" : "region"}
         id={`${tabId}-department-panel`}
-        aria-labelledby={`${tabId}-department-tab`}
+        aria-labelledby={showHrAssessment ? `${tabId}-department-tab` : undefined}
+        aria-label={showHrAssessment ? undefined : "Đánh giá hội nhập"}
         hidden={activeTab !== "department"}
       >
+        {!documentLayout && <details open>
+        <summary>Báo cáo và thông tin quy trình</summary>
         <p>
           Phòng ban đánh giá, HR đánh giá độc lập rồi ghi nhận quyết định cuối. Kết thúc
           hoạt động hội nhập không tự coi là nhân viên chính thức.
@@ -258,8 +271,9 @@ export function ProbationPanel({
             />
           </details>
         )}
+        </details>}
         {evaluation && (
-          <div className="notice">
+          <div className="evaluation-results">
             <h4>Kết quả phòng ban</h4>
             <button
               className="btn"
@@ -274,7 +288,7 @@ export function ProbationPanel({
               Xuất phiếu CSV (Excel)
             </button>
             {evaluation.formVersion === 2 ? (
-              <TemplateAssessmentDetails assessment={evaluation} />
+              <EvaluationForm record={record} employeeInfo={employeeInfo} assessment={evaluation} busy={false} readOnly onSave={async () => false} />
             ) : (
               <>
                 {(evaluation.kpis || []).map((item: any, i: number) => (
@@ -301,7 +315,7 @@ export function ProbationPanel({
                 </p>
                 <p>
                   {evaluation.recommendation === "extend"
-                    ? "Gia hạn thử việc"
+                    ? "Gia hạn thời gian hội nhập"
                     : evaluation.recommendation === "pass"
                       ? "Đạt – Đề xuất chính thức"
                       : "Không đạt – Đề xuất chấm dứt"}
@@ -320,9 +334,10 @@ export function ProbationPanel({
             Đã gửi HR. Đánh giá Trưởng phòng và báo cáo đợt này đã khóa sửa.
           </p>
         )}
-        {!canEvaluate && !evaluation && record.data.probationEvaluationDraft && (
+        {!evaluation && !(canEvaluate && open) && (
           <EvaluationForm
             record={record}
+            employeeInfo={employeeInfo}
             busy={busy}
             readOnly
             onSave={async () => false}
@@ -330,17 +345,24 @@ export function ProbationPanel({
         )}
         {canEvaluate &&
           open &&
-          !evaluation &&
-          record.data.probationWorkflowVersion === 1 && (
+          !evaluation && (
             <EvaluationForm
               record={record}
+              employeeInfo={employeeInfo}
+              employeeSelector={employeeSelector}
+              onCancel={onCancel}
+              formElementId={formElementId}
+              hideActions={hideActions}
               busy={busy}
+              submitBlockedReason={record.data.probationWorkflowVersion !== 1
+                ? "Bạn có thể nhập và lưu nháp. HR cần kích hoạt quy trình thử việc trước khi gửi đánh giá."
+                : undefined}
               onSaveDraft={(data) => act("draft", { data })}
               onSave={(data) => act("evaluate", { data })}
             />
           )}
       </div>
-      <div
+      {showHrAssessment && <div
         role="tabpanel"
         id={`${tabId}-hr-panel`}
         aria-labelledby={`${tabId}-hr-tab`}
@@ -398,7 +420,7 @@ export function ProbationPanel({
             <HrAssessmentForm
               record={record}
               busy={busy}
-              onSave={(data) => act("hr-assess", { data })}
+              onSave={(data) => act("hr-save", { data })}
             />
           </>
         )}
@@ -427,7 +449,7 @@ export function ProbationPanel({
             <h4>Quyết định của HR</h4>
             <p>
               {evaluation.recommendation === "extend"
-                ? "Gia hạn thử việc"
+                ? "Gia hạn thời gian hội nhập"
                 : evaluation.recommendation === "pass"
                   ? "Chuyển nhân viên chính thức"
                   : "Chấm dứt sau thử việc"}{" "}
@@ -436,15 +458,23 @@ export function ProbationPanel({
             {evaluation.recommendation === "extend" && (
               <label>
                 Ngày kết thúc gia hạn
-                <input
-                  type="date"
-                  required
-                  aria-label="Ngày kết thúc gia hạn"
-                  min={effectiveDate}
-                  value={extensionEnd}
-                  onChange={(e) => setExtensionEnd(e.target.value)}
-                  disabled={busy}
-                />
+                <div className="date-input-wrap">
+                  <CalendarDays size={15} className="date-icon" />
+                  <input
+                    type="date"
+                    required
+                    aria-label="Ngày kết thúc gia hạn"
+                    min={effectiveDate}
+                    value={extensionEnd}
+                    onChange={(e) => setExtensionEnd(e.target.value)}
+                    onClick={(e) => {
+                      try {
+                        e.currentTarget.showPicker?.();
+                      } catch {}
+                    }}
+                    disabled={busy}
+                  />
+                </div>
               </label>
             )}
             <label>
@@ -465,15 +495,23 @@ export function ProbationPanel({
             <label>
               Ngày hiệu lực quyết định
               <>
-                <input
-                  aria-label="Ngày hiệu lực quyết định"
-                  type="date"
-                  required
-                  min={vietnamToday()}
-                  disabled={busy}
-                  value={effectiveDate}
-                  onChange={(e) => setEffectiveDate(e.target.value)}
-                />
+                <div className="date-input-wrap">
+                  <CalendarDays size={15} className="date-icon" />
+                  <input
+                    aria-label="Ngày hiệu lực quyết định"
+                    type="date"
+                    required
+                    min={vietnamToday()}
+                    disabled={busy}
+                    value={effectiveDate}
+                    onChange={(e) => setEffectiveDate(e.target.value)}
+                    onClick={(e) => {
+                      try {
+                        e.currentTarget.showPicker?.();
+                      } catch {}
+                    }}
+                  />
+                </div>
                 <FieldHelp
                   field={{
                     type: "date",
@@ -525,7 +563,7 @@ export function ProbationPanel({
             </p>
           </div>
         )}
-      </div>
+      </div>}
       {error && (
         <div className="error-box" role="alert">
           {error}

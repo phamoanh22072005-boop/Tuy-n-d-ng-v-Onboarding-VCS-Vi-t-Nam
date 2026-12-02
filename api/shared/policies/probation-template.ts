@@ -1,6 +1,11 @@
 import { z } from "zod";
 import type { Data } from "../types/index.js";
 
+export function hasDepartmentEvaluation(data: Data): boolean {
+  return !!(data.probationEvaluationDraft || data.probationEvaluation ||
+    data.probationExtensions?.some((extension: any) => extension.evaluation));
+}
+
 export const probationTemplateCriteria = [
   {
     label: "Nắm bắt kiến thức công ty, văn hóa, quy trình",
@@ -45,16 +50,31 @@ export const probationNarrativeFields = [
 const text = z.string().trim().max(3000);
 const requiredText = text.min(1, "Vui lòng nhập nội dung");
 const recommendation = z.enum(["pass", "extend", "fail"]);
+const employeeInfoSchema = z
+  .object({
+    name: z.string().trim().max(300),
+    birthDate: z.union([z.literal(""), z.string().date()]),
+    position: z.string().trim().max(300),
+    department: z.string().trim().max(300),
+    manager: z.string().trim().max(300),
+    probationMonths: z.union([z.literal(""), z.number().finite().min(0).max(120)]),
+    probationStart: z.union([z.literal(""), z.string().date()]),
+    probationEnd: z.union([z.literal(""), z.string().date()]),
+    probationSalary: z.union([z.literal(""), z.number().finite().min(0).max(1e12)]),
+  })
+  .partial()
+  .strict();
 export const probationTemplateEvaluationSchema = z
   .object({
     formVersion: z.literal(2),
+    employeeInfo: employeeInfoSchema.optional(),
     ratings: z
       .array(
         z
           .object({
             completion: z.enum(["excellent", "good", "average", "yes", "no"]),
             classification: z.string().trim().max(100).optional().default(""),
-            score: z.number().finite().min(0).max(10),
+            score: z.number().finite().min(0).max(10).optional(),
           })
           .strict(),
       )
@@ -76,6 +96,17 @@ export const probationTemplateEvaluationSchema = z
   })
   .strict()
   .superRefine((data, ctx) => {
+    const info = data.employeeInfo;
+    if (
+      info?.probationStart &&
+      info.probationEnd &&
+      info.probationEnd < info.probationStart
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["employeeInfo", "probationEnd"],
+        message: "Ngày kết thúc phải từ ngày bắt đầu trở đi",
+      });
     data.ratings.forEach((rating, i) => {
       if (
         !(i === 4 ? ["yes", "no"] : ["excellent", "good", "average"]).includes(
@@ -99,7 +130,7 @@ export const probationTemplateDraftSchema = z
           .object({
             completion: z.enum(["", "excellent", "good", "average", "yes", "no"]),
             classification: z.string().trim().max(100).optional().default(""),
-            score: z.union([z.literal(""), z.number().finite().min(0).max(10)]),
+            score: z.union([z.literal(""), z.number().finite().min(0).max(10)]).optional(),
           })
           .strict(),
       )
@@ -109,6 +140,16 @@ export const probationTemplateDraftSchema = z
     ...Object.fromEntries(probationNarrativeFields.map(([key]) => [key, text])),
   })
   .strict();
+export const probationTemplateHrDraftSchema = z.object({
+  formVersion: z.literal(2),
+  workAgreement: z.enum(["", "agree", "disagree"]),
+  workReason: text,
+  competencyAgreement: z.enum(["", "agree", "disagree"]),
+  competencyReason: text,
+  comments: text,
+  recommendation: z.enum(["", "pass", "extend", "fail"]),
+}).strict();
+
 export const probationTemplateHrSchema = z
   .object({
     formVersion: z.literal(2),
@@ -132,7 +173,8 @@ export const probationTemplateHrSchema = z
           message: "Cần nêu lý do / nội dung khác biệt",
         });
   });
-export function probationTemplateTotal(data: Data): number {
+export function probationTemplateTotal(data: Data): number | null {
+  if (!data.ratings?.length || data.ratings.some((rating: { score?: number }) => typeof rating.score !== "number" || !Number.isFinite(rating.score))) return null;
   return (
     Math.round(
       (data.ratings.reduce(
@@ -147,7 +189,7 @@ export function probationTemplateTotal(data: Data): number {
 }
 export const probationRecommendationLabels: Record<string, string> = {
   pass: "Tiếp nhận chính thức",
-  extend: "Gia hạn thử việc",
+  extend: "Gia hạn thời gian hội nhập",
   fail: "Chấm dứt hợp đồng thử việc",
 };
 export const probationExtensionDecisionSchema = z

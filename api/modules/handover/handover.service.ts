@@ -46,7 +46,7 @@ export async function assertVerifiedEmployeeFile(
     );
   if (!file)
     throw fail(
-      "Cần hồ sơ nhân viên cùng offer đã được HR xác nhận đủ 8 nhóm tài liệu trước khi bàn giao.",
+      "Cần hồ sơ nhân viên cùng offer đã tải đủ Sơ yếu lý lịch và Giấy khám sức khỏe, Bản sao CCCD, Bằng cấp / chứng chỉ và Ảnh chân dung trước khi bàn giao.",
     );
   return file;
 }

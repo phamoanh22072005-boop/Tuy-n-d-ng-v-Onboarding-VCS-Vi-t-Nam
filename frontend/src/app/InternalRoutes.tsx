@@ -1,5 +1,5 @@
 import { hasAccess } from "../lib/access";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { modules } from "../shared/domain";
 import { Dashboard } from "../features/dashboard/pages/DashboardPage";
 import { Reports } from "../features/reports/pages/ReportsPage";
@@ -14,6 +14,7 @@ export function InternalRoutes() {
   return (
     <Routes>
       <Route index element={<Dashboard />} />
+      <Route path="onboarding" element={<Navigate to="/onboardingEvaluations" replace />} />
       <Route
         path="onboardingEvaluations"
         element={
@@ -45,7 +46,7 @@ export function InternalRoutes() {
         }
       />
       {modules
-        .filter((m) => m.key !== "candidates")
+        .filter((m) => m.key !== "candidates" && m.key !== "onboarding")
         .map((m) => (
           <Route
             key={m.key}

@@ -14,9 +14,9 @@ import {
 import { hasAccess } from "../../../lib/access";
 import { useAuth } from "../../auth/stores/auth.store";
 import { useData } from "../../dashboard/stores/dashboard.store";
-import { moduleMap, departments, vietnamToday } from "../../../shared/domain";
+import { moduleMap, vietnamToday } from "../../../shared/domain";
 import { RecruitmentReports } from "../components/RecruitmentReports";
-import { reportDate } from "../lib/recruitment-report";
+import { reportOverview } from "../lib/report-overview";
 import { PageHead } from "../../../components/PageHead";
 import { exportCsv } from "../../../lib/export-csv";
 import { Loading } from "../../../components/ui/Loading";
@@ -34,48 +34,13 @@ export function Reports() {
   const [view, setView] = useState<"reports" | "overview">("reports");
   const [preset, setPreset] = useState<ReportPreset | null>("month");
   const invalidDates = !from || !to || from > to;
-  const filtered = invalidDates
-    ? []
-    : records.filter(
-        (record) =>
-          reportDate(record.createdAt) >= from && reportDate(record.createdAt) <= to,
-      );
-  const candidates = filtered.filter((record) => record.module === "candidates");
-  const onboarding = filtered.filter((record) => record.module === "onboarding");
-  const sources = [
-    ...new Set(candidates.map((record) => record.data.source || "Chưa xác định")),
-  ]
-    .map((source) => ({
-      name: source,
-      count: candidates.filter(
-        (record) => (record.data.source || "Chưa xác định") === source,
-      ).length,
-    }))
-    .sort(
-      (a, b) => b.count - a.count || String(a.name).localeCompare(String(b.name), "vi"),
-    );
-  const byDept = [
-    ...new Set([
-      ...departments,
-      ...filtered.map((record) => record.data.department).filter(Boolean),
-    ]),
-  ].map((department) => ({
-    department,
-    candidates: candidates.filter((record) => record.data.department === department)
-      .length,
-    offers: filtered.filter(
-      (record) =>
-        record.module === "offers" &&
-        record.data.department === department &&
-        record.status === "Được chấp nhận",
-    ).length,
-    onboarding: onboarding.filter((record) => record.data.department === department)
-      .length,
-  }));
+  const { candidates, interviews, offers, onboarding, sources, byDept } =
+    reportOverview(records, from, to);
   const presets: Array<[ReportPreset, string]> = [
     ["month", "Tháng này"],
     ["previous-month", "Tháng trước"],
     ["quarter", "Quý này"],
+    ["year", "Năm nay"],
   ];
   return (
     <div className="reports-page">
@@ -104,7 +69,7 @@ export function Reports() {
           </span>
           <div>
             <h2>Kỳ báo cáo</h2>
-            <p>Theo ngày tiếp nhận hồ sơ</p>
+            <p>Theo ngày tiếp nhận ứng viên; kết quả theo dữ liệu hiện tại</p>
           </div>
         </div>
         <div className="reports-presets" aria-label="Chọn nhanh kỳ báo cáo">
@@ -136,6 +101,11 @@ export function Reports() {
               type="date"
               value={from}
               max={to || undefined}
+              onClick={(event) => {
+                try {
+                  event.currentTarget.showPicker?.();
+                } catch {}
+              }}
               onChange={(event) => {
                 setFrom(event.target.value);
                 setPreset(null);
@@ -152,6 +122,11 @@ export function Reports() {
               type="date"
               value={to}
               min={from || undefined}
+              onClick={(event) => {
+                try {
+                  event.currentTarget.showPicker?.();
+                } catch {}
+              }}
               onChange={(event) => {
                 setTo(event.target.value);
                 setPreset(null);
@@ -185,28 +160,18 @@ export function Reports() {
             {access("interviews") && (
               <Stat
                 label="Phỏng vấn hoàn thành"
-                value={
-                  filtered.filter(
-                    (record) =>
-                      record.module === "interviews" && record.status === "Đã hoàn thành",
-                  ).length
-                }
+                value={interviews.length}
                 icon={CalendarDays}
-                note="Lịch phỏng vấn đã hoàn tất"
+                note="Lịch đã hoàn tất của ứng viên tiếp nhận trong kỳ"
                 color="purple"
               />
             )}
             {access("offers") && (
               <Stat
                 label="Offer được duyệt"
-                value={
-                  filtered.filter(
-                    (record) =>
-                      record.module === "offers" && record.status === "Được chấp nhận",
-                  ).length
-                }
+                value={offers.length}
                 icon={BriefcaseBusiness}
-                note="Được giám đốc phê duyệt"
+                note="Giám đốc duyệt; thuộc ứng viên tiếp nhận trong kỳ"
                 color="teal"
               />
             )}

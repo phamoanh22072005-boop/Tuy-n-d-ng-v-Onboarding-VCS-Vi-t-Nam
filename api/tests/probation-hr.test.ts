@@ -125,7 +125,7 @@ test("mocked probation writers enforce HR roles, prerequisites, concurrency, fre
     module: "onboarding",
     status: "Đang hội nhập",
     version: 3,
-    data: readyData(),
+    data: { ...readyData(), managerId: 1 },
   };
   const offer: any = {
     id: "offer",
@@ -150,7 +150,10 @@ test("mocked probation writers enforce HR roles, prerequisites, concurrency, fre
     },
   };
   for (const slot of employeeDocumentSlots(file.data))
-    file.data.employeeDocuments[slot.index] = { status: "approved" };
+    file.data.employeeDocuments[slot.index] = {
+      fileId: `file-${slot.index}`,
+      status: "approved",
+    };
   let writes = 0;
   const connection = {
     beginTransaction: async () => {},
@@ -230,12 +233,6 @@ test("mocked probation writers enforce HR roles, prerequisites, concurrency, fre
     req.body = { version: 1, data: draft };
     await assert.rejects(assessProbationHr(req, res), { status: 409 });
     await assert.rejects(decide(), /đánh giá HR/);
-    stored.data.task0 = false;
-    await assert.rejects(assess(), /4 hoạt động/);
-    stored.data.task0 = true;
-    file.data.employeeDocuments[4].status = "pending";
-    await assert.rejects(assess(), /8 nhóm/);
-    file.data.employeeDocuments[4].status = "approved";
     offer.data.startDate = "2099-01-01";
     await assert.rejects(assess(), /Chưa đến ngày/);
     offer.data.startDate = "2020-01-01";
@@ -245,7 +242,16 @@ test("mocked probation writers enforce HR roles, prerequisites, concurrency, fre
       "rejected requests must not persist assessments or decisions",
     );
     const original = structuredClone(stored.data.probationEvaluation);
+    stored.data.task0 = false;
+    const missingDocument = file.data.employeeDocuments[5];
+    delete file.data.employeeDocuments[5];
     await assess();
+    assert.equal(stored.data.task0, false);
+    assert.equal(file.data.employeeDocuments[5], undefined);
+    await assert.rejects(decide(), /4 hoạt động/);
+    stored.data.task0 = true;
+    await assert.rejects(decide(), /Sơ yếu lý lịch và Giấy khám sức khỏe/);
+    file.data.employeeDocuments[5] = missingDocument;
     assert.deepEqual(stored.data.probationEvaluation, original);
     assert.equal(stored.data.probationHrAssessment.by, "HR actor");
     assert.equal(stored.data.probationHrAssessment.total, 16);

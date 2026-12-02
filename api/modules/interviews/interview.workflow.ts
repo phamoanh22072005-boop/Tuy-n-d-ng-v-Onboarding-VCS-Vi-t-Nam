@@ -62,7 +62,7 @@ export async function concludeInterview(req: Request, res: Response) {
       notes: z.string().trim().min(1).max(3000),
     })
     .parse(req.body);
-  await transaction(async (conn) => {
+  const decision = await transaction(async (conn) => {
     const [rows] = await conn.execute<any[]>(
       "SELECT * FROM candidates WHERE id=? AND module='candidates' FOR UPDATE",
       [String(req.params.id)],
@@ -124,8 +124,9 @@ export async function concludeInterview(req: Request, res: Response) {
       "INSERT INTO audit_logs (record_id,actor_id,action,details) VALUES (?,?,?,?)",
       [candidate.id, r.user.id, "interview_decision", JSON.stringify(decision)],
     );
+    return { result: decision.result, notes: decision.notes, by: decision.by, at: decision.at, current: true };
   });
-  res.json({ message: "Đã lưu kết luận phỏng vấn." });
+  res.json({ message: "Đã lưu kết luận phỏng vấn.", decision });
 }
 const replySchema = z.object({
   token: z.string().regex(/^[a-f0-9]{64}$/),

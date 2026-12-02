@@ -8,8 +8,11 @@ import { uploadDir } from "../../config/env.js";
 
 export function authorizeUpload(req: Request, _res: Response, next: NextFunction) {
   const r = req as AuthRequest;
-  if (!["candidates", "documents", "tests"].some((module) =>
-    allowed(r, module, "edit") || allowed(r, module, "create")))
+  if (
+    !["candidates", "documents", "tests"].some(
+      (module) => allowed(r, module, "edit") || allowed(r, module, "create"),
+    )
+  )
     return next(fail("Không có quyền tải file.", 403));
   next();
 }
@@ -48,5 +51,15 @@ export async function downloadFile(req: Request, res: Response) {
     throw fail("Không có quyền truy cập file.", 403);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "private, no-store");
+  if (req.query?.inline === "1") {
+    if (rows[0].mime) {
+      res.setHeader("Content-Type", rows[0].mime);
+    }
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${encodeURIComponent(rows[0].original_name)}"`,
+    );
+    return res.sendFile(path.join(uploadDir, rows[0].stored_name));
+  }
   res.download(path.join(uploadDir, rows[0].stored_name), rows[0].original_name);
 }

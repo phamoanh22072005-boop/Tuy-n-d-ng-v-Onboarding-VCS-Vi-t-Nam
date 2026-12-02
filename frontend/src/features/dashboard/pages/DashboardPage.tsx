@@ -198,6 +198,7 @@ export function Dashboard() {
               value: "quarter",
               label: `Quý ${Math.floor(now.getMonth() / 3) + 1}, ${now.getFullYear()}`,
             },
+            { value: "year", label: `Năm ${now.getFullYear()}` },
           ]}
           ariaLabel="Khoảng thời gian"
         />

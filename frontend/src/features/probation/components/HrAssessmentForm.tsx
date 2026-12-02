@@ -1,5 +1,9 @@
-import { useEffect, useId, useState } from "react";
-import { probationTemplateHrSchema, type RecordItem } from "../../../shared/domain";
+import { useEffect, useState } from "react";
+import {
+  probationTemplateHrSchema,
+  type RecordItem,
+} from "../../../shared/domain";
+import { CustomSelect } from "../../../components/ui/CustomSelect";
 
 const emptyAssessment = {
   formVersion: 2,
@@ -17,21 +21,27 @@ export function HrAssessmentForm({
   busy = false,
   readOnly = false,
   onSave,
+  formElementId,
+  hideActions = false,
 }: {
   record?: RecordItem;
   assessment?: any;
   busy?: boolean;
   readOnly?: boolean;
   onSave?: (data: any) => Promise<boolean>;
+  formElementId?: string;
+  hideActions?: boolean;
 }) {
-  const prefix = useId();
-  const saved = assessment || record?.data.probationHrAssessment;
+  const saved =
+    assessment ||
+    (!readOnly && record?.data.probationHrAssessmentDraft) ||
+    record?.data.probationHrAssessment;
   const initial = () =>
     Object.fromEntries(
       Object.keys(emptyAssessment).map((key) => [
         key,
         saved?.formVersion === 2
-          ? saved[key]
+          ? saved[key] ?? emptyAssessment[key as keyof typeof emptyAssessment]
           : emptyAssessment[key as keyof typeof emptyAssessment],
       ]),
     );
@@ -44,27 +54,30 @@ export function HrAssessmentForm({
   const update = (key: string, value: string) =>
     setDraft((current) => ({ ...current, [key]: value }));
   const choices = (key: string, label: string, options: Array<[string, string]>) => (
-    <div className="hr-assessment-choices" role="radiogroup" aria-label={label}>
-      {options.map(([value, title]) => (
-        <label key={value}>
-          <input
-            type="radio"
-            name={`${prefix}-${key}`}
-            value={value}
-            checked={draft[key] === value}
-            required={!readOnly}
-            onChange={() => update(key, value)}
-          />
-          <span>{title}</span>
-        </label>
-      ))}
+    <div>
+      <CustomSelect
+        ariaLabel={label}
+        placeholder={`Chọn ${label.toLowerCase()}`}
+        value={draft[key] || ""}
+        onChange={(value) => update(key, value)}
+        disabled={busy || readOnly}
+        options={options.map(([value, title]) => ({ value, label: title }))}
+      />
+      {errors[key] && <small className="field-error">{errors[key]}</small>}
     </div>
   );
   const narrative = (key: string, label: string, required = false) => (
     <label className="hr-assessment-narrative">
       <span>
         {label}
-        {required && !readOnly ? " *" : ""}
+        {required && !readOnly && (
+          <>
+            {" "}
+            <em className="evaluation-required-mark" aria-hidden="true">
+              *
+            </em>
+          </>
+        )}
       </span>
       <textarea
         aria-label={label}
@@ -79,6 +92,7 @@ export function HrAssessmentForm({
   );
   return (
     <form
+      id={formElementId}
       className="probation-form hr-assessment-sheet"
       aria-label="Đánh giá của phòng Nhân sự"
       onSubmit={async (event) => {
@@ -98,41 +112,65 @@ export function HrAssessmentForm({
       }}
     >
       <h4>PHẦN II – ĐÁNH GIÁ CỦA PHÒNG NHÂN SỰ</h4>
+      {!readOnly && record?.data.probationHrAssessmentDraft && <p className="notice">Nhận xét đã lưu trước đây được giữ lại để bạn hoàn tất kết luận.</p>}
       <fieldset disabled={busy || readOnly}>
         <legend hidden>Đánh giá của phòng Nhân sự</legend>
         <section>
-          <h5>1. Kết quả công việc</h5>
+          <h5>
+            1. Kết quả công việc{" "}
+            {!readOnly && (
+              <em className="evaluation-required-mark" aria-hidden="true">
+                *
+              </em>
+            )}
+          </h5>
           {choices("workAgreement", "Kết quả công việc", [
             ["agree", "Đồng ý với đánh giá của đơn vị"],
             ["disagree", "Không đồng ý (nêu lý do)"],
           ])}
-          {narrative(
-            "workReason",
-            "Lý do không đồng ý về kết quả công việc",
-            draft.workAgreement === "disagree",
-          )}
+          {draft.workAgreement === "disagree" &&
+            narrative(
+              "workReason",
+              "Lý do không đồng ý về kết quả công việc",
+              draft.workAgreement === "disagree",
+            )}
         </section>
         <section>
-          <h5>2. Đánh giá năng lực</h5>
+          <h5>
+            2. Đánh giá năng lực{" "}
+            {!readOnly && (
+              <em className="evaluation-required-mark" aria-hidden="true">
+                *
+              </em>
+            )}
+          </h5>
           {choices("competencyAgreement", "Đánh giá năng lực", [
             ["agree", "Đồng ý"],
             ["disagree", "Không đồng ý (nêu nội dung khác biệt)"],
           ])}
-          {narrative(
-            "competencyReason",
-            "Nội dung khác biệt về năng lực",
-            draft.competencyAgreement === "disagree",
-          )}
+          {draft.competencyAgreement === "disagree" &&
+            narrative(
+              "competencyReason",
+              "Nội dung khác biệt về năng lực",
+              draft.competencyAgreement === "disagree",
+            )}
         </section>
         <section>
           <h5>3. Nhận xét của bộ phận Nhân sự</h5>
           {narrative("comments", "Nhận xét của bộ phận Nhân sự", true)}
         </section>
         <section>
-          <h5>4. Đề xuất của bộ phận Nhân sự</h5>
+          <h5>
+            4. Đề xuất của bộ phận Nhân sự{" "}
+            {!readOnly && (
+              <em className="evaluation-required-mark" aria-hidden="true">
+                *
+              </em>
+            )}
+          </h5>
           {choices("recommendation", "Đề xuất của bộ phận Nhân sự", [
             ["pass", "Ký hợp đồng chính thức"],
-            ["extend", "Gia hạn thử việc"],
+            ["extend", "Gia hạn thời gian hội nhập"],
             ["fail", "Chấm dứt hợp đồng"],
           ])}
         </section>
@@ -147,10 +185,16 @@ export function HrAssessmentForm({
         {!!Object.keys(errors).length && (
           <p role="alert">Vui lòng kiểm tra các trường trong biểu mẫu.</p>
         )}
-        {!readOnly && (
-          <button className="btn primary" disabled={busy}>
-            Lưu đánh giá HR
-          </button>
+        {!readOnly && !hideActions && (
+          <div className="row-actions">
+            <button
+              type="submit"
+              className="btn primary"
+              disabled={busy}
+            >
+              {busy ? "Đang lưu…" : "Lưu đánh giá HR"}
+            </button>
+          </div>
         )}
       </fieldset>
     </form>

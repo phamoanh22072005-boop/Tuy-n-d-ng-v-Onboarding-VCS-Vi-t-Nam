@@ -11,8 +11,41 @@ export function PrintPreview({
   onClose: () => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+
+  const handlePrint = () => {
+    setError("");
+    try {
+      if (frame.current?.contentWindow) {
+        frame.current.contentWindow.focus();
+        frame.current.contentWindow.print();
+        return;
+      }
+    } catch {
+      // If sandboxed iframe print is blocked by browser, fallback to popup window
+    }
+
+    try {
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(document.html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => {
+          try {
+            win.print();
+          } catch {
+            setError("Không mở được hộp thoại in. Vui lòng thử lại.");
+          }
+        }, 300);
+        return;
+      }
+    } catch {
+      setError("Không mở được hộp thoại in. Vui lòng kiểm tra chặn popup trình duyệt.");
+    }
+  };
+
   return (
     <Modal
       open
@@ -26,8 +59,7 @@ export function PrintPreview({
           ref={frame}
           title={document.title}
           srcDoc={document.html}
-          sandbox="allow-same-origin allow-modals"
-          onLoad={() => setReady(true)}
+          sandbox="allow-same-origin allow-scripts allow-modals"
           className="print-preview-frame"
         />
         {error && (
@@ -37,20 +69,13 @@ export function PrintPreview({
         )}
       </div>
       <div className="modal-footer">
-        <button className="btn" onClick={onClose}>
+        <button type="button" className="btn" onClick={onClose}>
           Đóng bản in
         </button>
         <button
+          type="button"
           className="btn primary"
-          disabled={!ready}
-          onClick={() => {
-            try {
-              frame.current?.contentWindow?.focus();
-              frame.current?.contentWindow?.print();
-            } catch {
-              setError("Không mở được hộp thoại in. Vui lòng thử lại.");
-            }
-          }}
+          onClick={handlePrint}
         >
           <Printer size={16} /> In / Lưu PDF
         </button>

@@ -31,7 +31,8 @@ export function mailTemplate(r: RecordItem, kind: string, responseUrl?: string) 
   if (kind === "interview")
     return {
       subject: "Thư mời phỏng vấn – VCS Việt Nam",
-      body: `Kính gửi ${d.name},\n\nCảm ơn bạn đã ứng tuyển vị trí ${d.position} tại VCS Việt Nam. Chúng tôi trân trọng mời bạn tham gia buổi phỏng vấn.\nThời gian: ${mailDate(d.scheduledAt, true)}\nĐịa điểm: ${d.format === "Trực tuyến" ? d.meetingUrl : location}\nVòng phỏng vấn: ${d.round}\nVui lòng phản hồi trước ${d.responseDeadline ? mailDate(d.responseDeadline, true) : "thời gian phỏng vấn"}.\nNgười liên hệ: Lê Thị Mỹ Hương – 088 269 2705\n\nTrân trọng,\nPhụ trách tuyển dụng\nVCS Việt Nam`,
+      body: `Kính gửi ${d.name},\n\nCảm ơn bạn đã ứng tuyển vị trí ${d.position} tại VCS Việt Nam. Chúng tôi trân trọng mời bạn tham gia buổi phỏng vấn.\nThời gian: ${mailDate(d.scheduledAt, true)}\nĐịa điểm: ${d.format === "Trực tuyến" ? d.meetingUrl : location}\nVòng phỏng vấn: ${d.round}\nVui lòng phản hồi trước ${d.responseDeadline ? mailDate(d.responseDeadline, true) : "thời gian phỏng vấn"}.\nNgười liên hệ: Lê Thị Mỹ Hương – 088 269 2705\n\nTrân trọng,\nPhụ trách tuyển dụng\nVCS Việt Nam` +
+        (responseUrl ? `\n\nPhản hồi lời mời phỏng vấn: ${responseUrl}` : ""),
     };
   if (kind === "offer")
     return {

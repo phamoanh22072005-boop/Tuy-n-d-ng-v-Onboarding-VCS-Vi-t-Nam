@@ -131,11 +131,15 @@ export function probationDueDate(offer: Data): string {
   return calendarDate.safeParse(value).success ? value : "";
 }
 export function probationEvaluationCurrent(data: Data): boolean {
+  const evaluation = data.probationEvaluation;
+  const reports = data.probationReports?.length ?? 0;
+  if (!evaluation || evaluation.reportCount !== reports) return false;
+  // The full manager sheet is a standalone assessment. An employee self-report
+  // is optional, but any later report still invalidates its saved snapshot.
+  if (evaluation.formVersion === 2) return !!evaluation.at;
   return (
-    !!data.probationEvaluation &&
-    (data.probationReports?.length || 0) > 0 &&
-    data.probationReports.length > (data.probationExtensions?.at(-1)?.reportCount ?? 0) &&
-    data.probationEvaluation.reportCount === data.probationReports.length
+    reports > 0 &&
+    reports > (data.probationExtensions?.at(-1)?.reportCount ?? 0)
   );
 }
 export function probationHrAssessmentCurrent(data: Data): boolean {
@@ -145,7 +149,7 @@ export function probationHrAssessmentCurrent(data: Data): boolean {
     !!assessment &&
     probationEvaluationCurrent(data) &&
     !!evaluation.at &&
-    assessment.reportCount === data.probationReports.length &&
+    assessment.reportCount === (data.probationReports?.length ?? 0) &&
     assessment.departmentEvaluatedAt === evaluation.at &&
     assessment.departmentEvaluationVersion === (evaluation.version ?? 0)
   );
@@ -156,7 +160,7 @@ export function probationState(data: Data, now = Date.now()): string {
   if (data.probationDecision?.outcome === "official") return "Nhân viên chính thức";
   if (data.probationDecision?.outcome === "terminated") return "Chấm dứt sau thử việc";
   if (data.probationExtensions?.length && !data.probationEvaluation)
-    return "Đang gia hạn thử việc";
+    return "Đang gia hạn thời gian hội nhập";
   if (probationEvaluationCurrent(data)) return "Chờ HR quyết định";
   if (data.probationReports?.length) return "Chờ đánh giá thử việc";
   return "Chưa có báo cáo";

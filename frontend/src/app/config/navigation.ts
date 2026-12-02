@@ -56,7 +56,7 @@ export const navGroups = [
   },
   {
     title: "HỘI NHẬP NHÂN SỰ",
-    items: ["employeeFiles", "onboarding", "onboardingEvaluations", "documents"],
+    items: ["employeeFiles", "onboardingEvaluations", "documents"],
   },
   {
     title: "QUẢN LÝ",

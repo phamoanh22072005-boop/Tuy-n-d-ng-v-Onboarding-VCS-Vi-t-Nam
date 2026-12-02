@@ -13,7 +13,7 @@ export function exportCsv(rows: RecordItem[], config: Module) {
       r.code,
        ...config.columns.filter((k) => k !== "code").map((k) =>
         k === "status" ? r.status : k === "submittedCount" && r.module === "employeeFiles"
-          ? employeeDocumentSlots(r.data).filter((slot) => slot.document).length
+          ? employeeDocumentSlots(r.data).filter((slot) => slot.document?.fileId).length
           : (r.data[`${k}Name`] ?? r.data[k] ?? ""),
       ),
     ]),

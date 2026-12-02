@@ -8,7 +8,7 @@ export const evaluations: Module = {
   singular: "phiếu đánh giá",
   prefix: "DG",
   description: "Đánh giá 15 tiêu chí theo thang điểm 1–5. Tổng điểm tối đa 75.",
-  columns: ["name", "position", "interviewer", "totalScore", "status"],
+  columns: ["name", "position", "interviewer", "interviewerTitle", "totalScore"],
   states: ["Bản nháp", "Đã hoàn thành"],
   fields: [
     f("candidateId", "Ứng viên", {

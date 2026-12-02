@@ -51,3 +51,8 @@ M?t kh?u: `Vcs@2026Demo!`. Ch? d?ng trong m?i tr??ng th? nghi?m.
 
 Business modules use 14 physical MySQL tables with a read-only cross-module
 `records` view. See [physical table mapping and migration instructions](docs/physical-business-tables.md).
+
+## Demo đánh giá hội nhập
+
+Xem [dữ liệu mẫu, tài khoản và hướng dẫn Trưởng phòng → HR kết luận](docs/huong-dan-demo-danh-gia-hoi-nhap.md).
+Trong `api/`, bật `SEED_DEMO=true` rồi chạy `npm run db:seed:evaluations` để bổ sung bốn hồ sơ mẫu.

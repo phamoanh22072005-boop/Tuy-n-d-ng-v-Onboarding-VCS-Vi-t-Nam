@@ -58,7 +58,7 @@ export const legacyDocumentChecklist = [
   "Tài liệu bảo hiểm",
 ];
 
-export const documentChecklist = [
+export const archivedDocumentChecklist = [
   "Bản sao CCCD",
   "Sơ yếu lý lịch",
   "Giấy khám sức khỏe",
@@ -67,4 +67,10 @@ export const documentChecklist = [
   "Hợp đồng thử việc",
   "Hợp đồng bảo mật thông tin",
   "Hợp đồng lao động",
+];
+
+// Storage indexes are kept in employeeDocumentSlots to preserve existing uploads.
+export const documentChecklist = [
+  "Sơ yếu lý lịch", "Giấy khám sức khỏe", "Bản sao CCCD",
+  "Bằng cấp / chứng chỉ", "Ảnh chân dung", "Hồ sơ BHXH (nếu có)",
 ];

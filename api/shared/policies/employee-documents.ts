@@ -1,5 +1,9 @@
 import type { Data } from "../types/index.js";
-import { documentChecklist, legacyDocumentChecklist } from "../constants/index.js";
+import {
+  documentChecklist,
+  legacyDocumentChecklist,
+  archivedDocumentChecklist,
+} from "../constants/index.js";
 export type EmployeeDocumentStatus = "pending" | "approved" | "revision";
 export interface EmployeeDocument {
   fileId: string;
@@ -14,6 +18,7 @@ export interface EmployeeDocument {
 export interface EmployeeDocumentSlot {
   index: number;
   label: string;
+  required: boolean;
   document: EmployeeDocument | null;
 }
 export interface PublicEmployeeDocuments {
@@ -39,21 +44,29 @@ export const employeeDocumentLabels: Record<EmployeeDocumentStatus, string> = {
   revision: "Yêu cầu bổ sung",
 };
 export function employeeDocumentSlots(data: Data): EmployeeDocumentSlot[] {
-  const current = data.documentChecklistVersion === 2;
-  const labels = current ? documentChecklist : legacyDocumentChecklist;
-  return labels.map((label, position) => ({
-    index: current ? position + legacyDocumentChecklist.length : position,
+  // Reuse the old indexes; portrait is new. Legacy uploads remain available.
+  const indexes = [5, 6, 4, 7, 12, 8];
+  const legacyIndexes: Record<number, number> = { 4: 0, 7: 2, 8: 3 };
+  return documentChecklist.map((label, position) => ({
+    index: indexes[position],
     label,
-    document: data.employeeDocuments?.[current ? position + legacyDocumentChecklist.length : position] || null,
+    required: position !== 5,
+    document: data.employeeDocuments?.[indexes[position]] ||
+      data.employeeDocuments?.[legacyIndexes[indexes[position]]] || null,
   }));
 }
-/** Reserved legacy indexes never acquire a new label or count toward v2 completion. */
+/** Preserve other uploaded files with their original labels, outside the checklist. */
 export function legacyEmployeeDocumentSlots(data: Data): EmployeeDocumentSlot[] {
-  return legacyDocumentChecklist.map((label, index) => ({
-    index,
-    label,
-    document: data.employeeDocuments?.[index] || null,
-  }));
+  const active = employeeDocumentSlots(data);
+  return [...legacyDocumentChecklist, ...archivedDocumentChecklist]
+    .map((label, index) => ({
+      index,
+      label,
+      required: false,
+      document: data.employeeDocuments?.[index] || null,
+    }))
+    .filter((slot) => !active.some(item => item.index === slot.index ||
+      (slot.document?.fileId && item.document?.fileId === slot.document.fileId)));
 }
 export function upgradeEmployeeDocumentChecklist(data: Data): Data {
   return deriveEmployeeDocuments({
@@ -64,29 +77,25 @@ export function upgradeEmployeeDocumentChecklist(data: Data): Data {
   });
 }
 export function employeeDocumentSummary(data: Data) {
-  const slots = employeeDocumentSlots(data);
-  const approved = slots.filter((slot) => slot.document?.status === "approved").length;
-  const status =
-    approved === slots.length
-      ? "Đã đủ hồ sơ"
-      : slots.some((slot) => slot.document?.status === "revision")
-        ? "Yêu cầu bổ sung"
-        : slots.some((slot) => slot.document?.status === "pending")
-          ? "Chờ kiểm tra hồ sơ"
-          : "Chưa đủ hồ sơ";
-  return { progress: Math.round((approved / slots.length) * 100), status };
+  const slots = employeeDocumentSlots(data).filter(slot => slot.required);
+  const submitted = slots.filter((slot) => slot.document?.fileId).length;
+  return {
+    progress: Math.round((submitted / slots.length) * 100),
+    status: submitted === slots.length ? "Đã đủ hồ sơ" : "Chưa đủ hồ sơ",
+  };
 }
-/** The server is the only source of document approval/checklist state. */
+/** Completion uses the required uploads; social insurance documents are optional. */
 export function deriveEmployeeDocuments(data: Data): Data {
   const summary = employeeDocumentSummary(data);
   return {
     ...data,
     progress: summary.progress,
-    submittedCount: employeeDocumentSlots(data).filter((slot) => slot.document).length,
+    submittedCount: employeeDocumentSlots(data).filter((slot) => slot.document?.fileId)
+      .length,
     ...Object.fromEntries(
       employeeDocumentSlots(data).map((slot) => [
         `doc${slot.index}`,
-        slot.document?.status === "approved",
+        !!slot.document?.fileId,
       ]),
     ),
   };
@@ -102,7 +111,8 @@ export function publicEmployeeDocuments(
     position: data.position,
     expiresAt: data.documentRequestExpiresAt,
     progress: employeeDocumentSummary(data).progress,
-    submittedCount: employeeDocumentSlots(data).filter((slot) => slot.document).length,
+    submittedCount: employeeDocumentSlots(data).filter((slot) => slot.document?.fileId)
+      .length,
     status,
     documents: employeeDocumentSlots(data).map((slot) => ({
       ...slot,

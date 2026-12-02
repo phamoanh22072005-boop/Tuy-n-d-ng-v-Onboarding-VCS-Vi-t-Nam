@@ -4,7 +4,6 @@ import {
   BriefcaseBusiness,
   Building2,
   Share2,
-  Sparkles,
   BarChart2,
   RotateCcw,
   LayoutGrid,
@@ -16,6 +15,7 @@ import {
 import { CustomSelect } from "../../../components/ui/CustomSelect";
 import { departments } from "../../../shared/domain";
 import type { CandidateFilterState, ViewMode } from "../types";
+import { candidateStatusGroups } from "../lib/candidate-helpers";
 
 export function CandidatesFilterBar({
   filters,
@@ -49,7 +49,6 @@ export function CandidatesFilterBar({
     filters.department !== "all",
     filters.source !== "all",
     filters.fitScore !== "all",
-    filters.aiStatus !== "all",
     filters.onlyDuplicates,
     filters.selectedSkills.length > 0,
   ].filter(Boolean).length;
@@ -153,6 +152,7 @@ export function CandidatesFilterBar({
             onChange={(v) => onChange({ status: v })}
             options={[
               { value: "all", label: "Tất cả trạng thái" },
+              ...candidateStatusGroups.map(({ value, label }) => ({ value, label })),
               ...statuses.map((s) => ({ value: s, label: s })),
             ]}
           />
@@ -217,24 +217,6 @@ export function CandidatesFilterBar({
               { value: "medium", label: "Khá (60% - 79%)" },
               { value: "low", label: "Cần cân nhắc (<60%)" },
               { value: "none", label: "Chưa chấm điểm" },
-            ]}
-          />
-        </div>
-
-        {/* AI status select */}
-        <div className="filter-select-wrapper">
-          <CustomSelect
-            ariaLabel="Lọc theo đánh giá AI"
-            className="filter-select-custom"
-            icon={Sparkles}
-            value={filters.aiStatus}
-            onChange={(v: any) => onChange({ aiStatus: v })}
-            options={[
-              { value: "all", label: "Đánh giá Jev AI (Tất cả)" },
-              { value: "documented", label: "Có bằng chứng đáp ứng JD" },
-              { value: "needs_review", label: "Cần HR xác minh thêm" },
-              { value: "propose_rejection", label: "Đề xuất loại — chờ HR" },
-              { value: "processing", label: "Đang tự động xử lý CV" },
             ]}
           />
         </div>

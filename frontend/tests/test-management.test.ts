@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { cellValue } from "../src/features/records/pages/ModulePage";
+import { cellValue } from "../src/features/records/lib/cell-value";
 import { matchesRecordSearch } from "../src/features/records/lib/search";
 import { icons, navGroups } from "../src/app/config/navigation";
 import { moduleMap, type RecordItem } from "../src/shared/domain";
@@ -26,7 +26,10 @@ const record: RecordItem = {
 };
 
 test("test list shows canonical positions, content version and downloadable attachment", () => {
-  assert.equal(cellValue(record, "positionIds"), "Kế toán · Kỹ sư");
+  const positions = renderToStaticMarkup(cellValue(record, "positionIds"));
+  assert.match(positions, /class="test-position-badges"/);
+  assert.match(positions, /<span class="badge blue">Kế toán<\/span>/);
+  assert.match(positions, /<span class="badge blue">Kỹ sư<\/span>/);
   assert.equal(cellValue(record, "version"), "2.0");
   assert.equal(cellValue(record, "code"), record.code);
   const download = renderToStaticMarkup(cellValue(record, "fileId"));
@@ -84,10 +87,11 @@ test("test form position select validates required multiselect and formats multi
       positionIdsName: "Frontend · Backend · DevOps",
     },
   };
-  assert.equal(
-    cellValue(multiPositionRecord, "positionIds"),
-    "Frontend · Backend · DevOps",
-  );
+  const positions = renderToStaticMarkup(cellValue(multiPositionRecord, "positionIds"));
+  assert.equal((positions.match(/class="badge blue"/g) || []).length, 3);
+  for (const name of ["Frontend", "Backend", "DevOps"]) {
+    assert.ok(positions.includes(`>${name}</span>`));
+  }
 
   // Fallback formatting when positionIdsName is not set
   const fallbackRecord: RecordItem = {
@@ -98,5 +102,8 @@ test("test form position select validates required multiselect and formats multi
       positionIdsName: undefined,
     },
   };
-  assert.equal(cellValue(fallbackRecord, "positionIds"), "VT-001 · VT-002");
+  const fallback = renderToStaticMarkup(cellValue(fallbackRecord, "positionIds"));
+  assert.match(fallback, />VT-001<\/span>/);
+  assert.match(fallback, />VT-002<\/span>/);
+  assert.equal(cellValue({ ...record, data: { positionIds: [] } }, "positionIds"), "—");
 });

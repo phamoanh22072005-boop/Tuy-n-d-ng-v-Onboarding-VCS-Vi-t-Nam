@@ -7,6 +7,7 @@ export function Badge({ status }: { status: string }) {
     "Đồng ý nhận việc",
     "Được chấp nhận",
     "Đã hoàn thành",
+    "Đã kết luận",
     "Xác nhận tham gia",
     "Đang sử dụng",
     "Kết thúc hội nhập",
@@ -32,6 +33,7 @@ export function Badge({ status }: { status: string }) {
       ? "red"
       : [
             "Chờ đánh giá thử việc",
+            "Chờ kết luận",
             "Chờ HR quyết định",
             "Chờ hiệu lực quyết định",
             "Chờ bàn giao",

@@ -34,7 +34,7 @@ export const offers: Module = {
       required: true,
     }),
     f("probationStart", "Thử việc từ ngày", { type: "date", required: true }),
-    f("probationEnd", "Thử việc đến ngày", { type: "date", required: true }),
+    f("probationEnd", "Thử việc đến ngày", { type: "date" }),
     f("probationSalary", "Lương thử việc Gross (VNĐ)", {
       type: "number",
       min: 0,
@@ -44,6 +44,10 @@ export const offers: Module = {
       type: "number",
       min: 0,
       required: true,
+    }),
+    f("socialInsuranceSalary", "Lương cơ bản đóng BHXH (VNĐ)", {
+      type: "number",
+      min: 0,
     }),
     f("mealAllowance", "Phụ cấp ăn trưa / đi lại", {
       type: "number",

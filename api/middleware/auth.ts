@@ -3,6 +3,7 @@ import { query, parseJson } from "../database/mysql.js";
 import type { Request, Response, NextFunction } from "express";
 import { can, modules } from "../shared/domain.js";
 import type { User, Action } from "../shared/domain.js";
+import { ownsOnboardingEvaluation } from "../modules/probation/evaluation-options.js";
 export interface AuthRequest extends Request {
   user: User;
   permissions: Record<string, Record<string, boolean>>;
@@ -104,6 +105,7 @@ export function inScope(req: AuthRequest, r: any) {
   )
     return false;
   if (req.user.role === "DEPT_MANAGER") {
+    if (r.module === "onboarding" && ownsOnboardingEvaluation(r, req.user)) return true;
     if (r.module === "candidates" && req.assignedCandidateIds.has(r.id)) return true;
     if (
       r.module === "interviews" &&

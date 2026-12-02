@@ -1,7 +1,10 @@
 import { matchesRecordSearch } from "../lib/search";
-import { displayRecordStatus } from "../lib/display-status";
+import { cellValue } from "../lib/cell-value";
+export { cellValue } from "../lib/cell-value";
+import { matchesRecordStatus, upcomingInterviewFilter } from "../lib/display-status";
+import { recordDepartments } from "../lib/record-departments";
 import { screeningRecommendation } from "../../../shared/policies/ai-screening";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { hasAccess } from "../../../lib/access";
 import {
@@ -14,6 +17,7 @@ import {
   Plus,
   X,
   Download,
+  Printer,
   Building2,
   Trash2,
   Pencil,
@@ -31,18 +35,9 @@ import { useAuth } from "../../auth/stores/auth.store";
 import { useToast } from "../../../stores/toast.store";
 import { useData } from "../../dashboard/stores/dashboard.store";
 import {
-  offerResponseState,
-  probationState,
-  employeeDocumentSlots,
-  roleLabels,
-  departments,
   type Module,
   type RecordItem,
 } from "../../../shared/domain";
-import { Badge } from "../../../components/ui/Badge";
-import { Avatar } from "../../../components/ui/Avatar";
-import { Fit } from "../../../components/FitScore";
-import { money, date } from "../../../lib/format";
 import { PageHead } from "../../../components/PageHead";
 import { exportCsv } from "../../../lib/export-csv";
 import { CustomSelect } from "../../../components/ui/CustomSelect";
@@ -52,89 +47,16 @@ import { Empty } from "../../../components/ui/Empty";
 import { RecordForm } from "../components/RecordForm";
 import { RecordDetail } from "../components/RecordDetail";
 import { EvaluationHrReviewModal } from "../../interviews/components/EvaluationHrReviewModal";
+import { EvaluationHrConclusion } from "../../interviews/components/EvaluationHrConclusion";
 import { Modal } from "../../../components/ui/Modal";
 import { ModuleMetrics } from "../components/ModuleMetrics";
 import { ModuleCardsGrid } from "../components/ModuleCardsGrid";
-
-export function cellValue(r: RecordItem, key: string) {
-  if (r.module === "employeeFiles" && key === "submittedCount") {
-    const slots = employeeDocumentSlots(r.data);
-    return `${slots.filter((slot) => slot.document).length}/${slots.length}`;
-  }
-  if (key === "probationState") return <Badge status={probationState(r.data)} />;
-  if (key === "offerResponse") return <Badge status={offerResponseState(r.data)} />;
-  if (key === "code") return r.code;
-  if (key === "fileId")
-    return r.data.fileId ? (
-      <a
-        className="text-link cell-download-link"
-        href={`/api/files/${r.data.fileId}`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <Download size={13} /> Tải xuống
-      </a>
-    ) : (
-      "—"
-    );
-  if (Array.isArray(r.data[key]))
-    return r.data[`${key}Name`] || r.data[key].join(" · ") || "—";
-  if (key === "approvedAt") return date(r.data.approvedAt);
-  if (key === "status") return <Badge status={displayRecordStatus(r)} />;
-  if (key === "name")
-    return (
-      <div className="person-cell">
-        {[
-          "candidates",
-          "offers",
-          "onboarding",
-          "employeeFiles",
-          "users",
-          "interviews",
-          "evaluations",
-        ].includes(r.module) ? (
-          <Avatar name={r.data.name || "VCS"} />
-        ) : (
-          <div className="record-icon">
-            <FileText size={17} />
-          </div>
-        )}
-        <div className="person-cell-meta">
-          <b className="person-cell-name">{r.data.name || r.code}</b>
-          <small className="person-cell-sub">
-            {r.code}
-            {r.duplicate && <em className="duplicate-label">Trùng hồ sơ</em>}
-          </small>
-        </div>
-      </div>
-    );
-  if (key === "fit") return <Fit value={r.data.fit} />;
-  if (key === "progress")
-    return (
-      <div className="progress-cell">
-        <div className="progress-track">
-          <span style={{ width: `${r.data.progress || 0}%` }} />
-        </div>
-        <b>{r.data.progress || 0}%</b>
-      </div>
-    );
-  if (["salary", "probationSalary"].includes(key))
-    return <span className="tabular-num font-medium">{money(r.data[key] || 0)}</span>;
-  if (["startDate", "endDate", "scheduledAt", "neededDate"].includes(key))
-    return (
-      <span className="tabular-num text-slate-600">
-        {date(r.data[key], key === "scheduledAt")}
-      </span>
-    );
-  if (key === "totalScore")
-    return (
-      <span className="score-badge tabular-num">
-        <b>{r.data.totalScore || 0}</b> / 75
-      </span>
-    );
-  if (key === "role") return roleLabels[r.data.role] || r.data.role;
-  return r.data[key] || "—";
-}
+import { PrintPreview } from "../../reports/components/PrintPreview";
+import {
+  planPrintDocument,
+  offerPrintDocument,
+  type PrintDocument,
+} from "../../reports/lib/print-document";
 
 function getColumnTitle(config: Module, k: string): string {
   if (k === "code") return config.key === "tests" ? "Mã bài test" : "Mã định danh";
@@ -175,13 +97,17 @@ export function ModulePage({ config }: { config: Module }) {
   const [search, setSearch] = useState(new URLSearchParams(queryString).get("q") || "");
   const [status, setStatus] = useState("all");
   const [department, setDepartment] = useState("all");
+  const [documentType, setDocumentType] = useState("all");
   const [position, setPosition] = useState("all");
   const [page, setPage] = useState(1);
   const [edit, setEdit] = useState<RecordItem | null | undefined>(undefined);
   const [detail, setDetail] = useState<RecordItem | null>(null);
   const [hrReview, setHrReview] = useState<RecordItem | null>(null);
   const [deletion, setDeletion] = useState<RecordItem | null>(null);
+  const [printDoc, setPrintDoc] = useState<PrintDocument | null>(null);
   const [view, setView] = useState<"list" | "grid" | "calendar">("list");
+  const allRecords = useData((s) => s.records);
+  const loadVersion = useRef(0);
 
   // Sorting
   const [sortField, setSortField] = useState<string>("createdAt");
@@ -190,15 +116,16 @@ export function ModulePage({ config }: { config: Module }) {
   const show = useToast((s) => s.show);
 
   const load = async () => {
+    const version = ++loadVersion.current;
     try {
       setLoading(true);
       setError("");
       const data = await api<RecordItem[]>(`/records/${config.key}`);
-      setRows(data);
+      if (version === loadVersion.current) setRows(data);
     } catch (e) {
-      setError((e as Error).message);
+      if (version === loadVersion.current) setError((e as Error).message);
     } finally {
-      setLoading(false);
+      if (version === loadVersion.current) setLoading(false);
     }
   };
 
@@ -206,8 +133,11 @@ export function ModulePage({ config }: { config: Module }) {
     load();
     setStatus("all");
     setDepartment("all");
+    setDocumentType("all");
     setPosition("all");
+    setSearch(new URLSearchParams(queryString).get("q") || "");
     setPage(1);
+    return () => { loadVersion.current++; };
   }, [config.key]);
 
   useEffect(() => {
@@ -252,17 +182,15 @@ export function ModulePage({ config }: { config: Module }) {
     return rows.filter(
       (r) =>
         matchesRecordSearch(r, search) &&
-        (status === "all" ||
-          (status === "Xác nhận tham gia"
-            ? r.status === status ||
-              (r.data.candidateResponse?.answer === "accepted" && r.status !== "Đã hủy")
-            : displayRecordStatus(r) === status)) &&
-        (department === "all" || r.data.department === department) &&
+        matchesRecordStatus(r, status) &&
+        (config.key === "documents"
+          ? documentType === "all" || r.data.type === documentType
+          : department === "all" || recordDepartments(r, allRecords).includes(department)) &&
         (position === "all" ||
           r.data.position === position ||
           r.data.positionIds?.includes(position)),
     );
-  }, [rows, search, status, department, position]);
+  }, [rows, search, status, department, documentType, position, config.key, allRecords]);
 
   // Sorting
   const sorted = useMemo(() => {
@@ -302,7 +230,7 @@ export function ModulePage({ config }: { config: Module }) {
     }
   };
 
-  useEffect(() => setPage(1), [search, status, department, position]);
+  useEffect(() => setPage(1), [search, status, department, documentType, position]);
   const pageSize = view === "grid" ? 12 : 8;
   const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -311,17 +239,21 @@ export function ModulePage({ config }: { config: Module }) {
   const editable = (r: RecordItem) =>
     !(user?.role === "DEPT_MANAGER" && config.key === "onboarding") &&
     (!config.approval || ["Bản nháp", "Yêu cầu chỉnh sửa"].includes(r.status));
+  const deletable = (r: RecordItem) =>
+    Boolean(has("delete") && (config.key === "offers" || editable(r)));
 
   const hasActiveFilters =
     search.trim() !== "" ||
     status !== "all" ||
     department !== "all" ||
+    documentType !== "all" ||
     position !== "all";
 
   const handleResetFilters = () => {
     setSearch("");
     setStatus("all");
     setDepartment("all");
+    setDocumentType("all");
     setPosition("all");
   };
 
@@ -354,6 +286,9 @@ export function ModulePage({ config }: { config: Module }) {
       label: p,
     }));
   }, [config.key, rows]);
+  const availableDepartments = useMemo(() =>
+    [...new Set(rows.flatMap(record => recordDepartments(record, allRecords)))].sort((a, b) => a.localeCompare(b, "vi")),
+    [rows, allRecords]);
 
   return (
     <div className="module-page-redesign">
@@ -380,12 +315,13 @@ export function ModulePage({ config }: { config: Module }) {
           <Download size={15} />
           Xuất dữ liệu
         </button>
-        {has("create") && (
+        {has("create") &&
+          (config.key !== "evaluations" || user?.role === "DEPT_MANAGER") && (
           <button className="btn primary" onClick={() => setEdit(null)}>
             <Plus size={16} />
             Thêm {config.singular}
           </button>
-        )}
+          )}
       </PageHead>
 
       {/* Bento KPI Metric Cards Strip */}
@@ -483,6 +419,7 @@ export function ModulePage({ config }: { config: Module }) {
                 onChange={setStatus}
                 options={[
                   { value: "all", label: "Tất cả trạng thái" },
+                  ...(config.key === "interviews" ? [{ value: upcomingInterviewFilter, label: "Sắp tới / Đã mời" }] : []),
                   ...(config.states
                     ?.filter(
                       (s) =>
@@ -494,7 +431,10 @@ export function ModulePage({ config }: { config: Module }) {
                     )
                     .map((s) => ({ value: s, label: s })) || []),
                   ...(config.key === "evaluations"
-                    ? ["Phù hợp", "Cân nhắc", "Chưa phù hợp"].map(value => ({ value, label: value }))
+                    ? ["Phù hợp", "Cân nhắc", "Chưa phù hợp"].map((value) => ({
+                        value,
+                        label: value,
+                      }))
                     : []),
                 ]}
               />
@@ -516,19 +456,29 @@ export function ModulePage({ config }: { config: Module }) {
               </div>
             )}
 
-            <div className="filter-select-wrapper">
+            {(config.key === "documents" || availableDepartments.length > 0) && <div className="filter-select-wrapper">
               <CustomSelect
-                ariaLabel="Lọc phòng ban"
+                ariaLabel={
+                  config.key === "documents" ? "Lọc loại tài liệu" : "Lọc phòng ban"
+                }
                 className="filter-select-custom"
-                icon={Building2}
-                value={department}
-                onChange={setDepartment}
-                options={[
-                  { value: "all", label: "Tất cả phòng ban" },
-                  ...departments.map((d) => ({ value: d, label: d })),
-                ]}
+                icon={config.key === "documents" ? FileText : Building2}
+                value={config.key === "documents" ? documentType : department}
+                onChange={config.key === "documents" ? setDocumentType : setDepartment}
+                options={
+                  config.key === "documents"
+                    ? [
+                        { value: "all", label: "Tất cả loại tài liệu" },
+                        ...(config.fields.find((field) => field.key === "type")
+                          ?.options || []).map((type) => ({ value: type, label: type })),
+                      ]
+                    : [
+                        { value: "all", label: "Tất cả phòng ban" },
+                        ...availableDepartments.map((d) => ({ value: d, label: d })),
+                      ]
+                }
               />
-            </div>
+            </div>}
 
             {hasActiveFilters && (
               <button
@@ -562,11 +512,25 @@ export function ModulePage({ config }: { config: Module }) {
               config={config}
               records={paged}
               onView={setDetail}
-              onHrReview={config.key === "evaluations" && user?.role === "HR" ? setHrReview : undefined}
+              onHrReview={
+                config.key === "evaluations" && user?.role === "HR"
+                  ? setHrReview
+                  : undefined
+              }
               onEdit={setEdit}
               onDelete={setDeletion}
               canEdit={(r) => Boolean(has("edit") && editable(r))}
-              canDelete={(r) => Boolean(has("delete") && editable(r))}
+              canDelete={deletable}
+              onPrint={
+                ["plans", "offers"].includes(config.key) && has("view")
+                  ? (r) =>
+                      setPrintDoc(
+                        config.key === "plans"
+                          ? planPrintDocument(r, allRecords)
+                          : offerPrintDocument(r),
+                      )
+                  : undefined
+              }
             />
             <div className="pagination">
               <span className="pagination-info">
@@ -657,6 +621,9 @@ export function ModulePage({ config }: { config: Module }) {
                           ) : (
                             cellValue(r, k)
                           )}
+                          {config.key === "evaluations" && k === "name" && (
+                            <EvaluationHrConclusion decision={r.data.hrReviewDecision} compact />
+                          )}
                         </td>
                       ))}
                       {config.key === "candidates" && (
@@ -709,22 +676,94 @@ export function ModulePage({ config }: { config: Module }) {
                           >
                             <Eye size={16} />
                           </button>
-                          {config.key === "evaluations" && (
+                          {r.data.fileId && (
+                            <>
+                              <a
+                                className={
+                                  config.key === "documents" ? "btn btn-sm" : "icon-btn"
+                                }
+                                href={`/api/files/${r.data.fileId}`}
+                                download
+                                target="_blank"
+                                rel="noreferrer"
+                                title={
+                                  config.key === "tests"
+                                    ? "Tải xuống bài test"
+                                    : "Tải xuống tệp"
+                                }
+                                aria-label={`Tải xuống ${r.code}`}
+                              >
+                                <Download size={15} />
+                                {config.key === "documents" && <span>Tải xuống</span>}
+                              </a>
+                              <button
+                                type="button"
+                                className="icon-btn"
+                                title={config.key === "tests" ? "In bài test" : "In tệp"}
+                                aria-label={`In ${r.code}`}
+                                onClick={() => {
+                                  const win = window.open(
+                                    `/api/files/${r.data.fileId}?inline=1`,
+                                    "_blank",
+                                  );
+                                  if (win) {
+                                    win.focus();
+                                    win.addEventListener?.("load", () => {
+                                      try {
+                                        win.print();
+                                      } catch {
+                                        // PDF viewer has its own print action
+                                      }
+                                    });
+                                  }
+                                }}
+                              >
+                                <Printer size={15} />
+                              </button>
+                            </>
+                          )}
+                          {config.key === "documents" && !r.data.fileId && (
                             <button
                               type="button"
                               className="btn btn-sm"
-                              onClick={() => setDetail(r)}
+                              disabled
+                              title="Chưa có file đính kèm"
+                              aria-label={`Tải xuống ${r.code}`}
                             >
-                              Xem phiếu
+                              <Download size={15} /> Tải xuống
                             </button>
                           )}
-                          {config.key === "evaluations" && user?.role === "HR" && (
+                          {config.key === "evaluations" && user?.role === "HR" && !r.data.hrReviewDecision && (
                             <button
                               type="button"
                               className="btn btn-sm primary hr-review-button"
                               onClick={() => setHrReview(r)}
                             >
-                              Nhận xét và kết luận của HR
+                              Kết luận
+                            </button>
+                          )}
+                          {config.key === "plans" && has("view") && (
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              aria-label={`Xem trước bản in ${r.code}`}
+                              title="Xem trước bản in kế hoạch tuyển dụng"
+                              onClick={() =>
+                                setPrintDoc(planPrintDocument(r, allRecords))
+                              }
+                            >
+                              <Printer size={15} />
+                            </button>
+                          )}
+                          {config.key === "offers" && has("view") && (
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              aria-label={`Xem trước bản in ${r.code}`}
+                              title="Xem trước bản in đề xuất offer"
+                              onClick={() => setPrintDoc(offerPrintDocument(r))}
+                            >
+                              <Printer size={15} />
                             </button>
                           )}
                           {has("edit") && editable(r) && (
@@ -738,7 +777,7 @@ export function ModulePage({ config }: { config: Module }) {
                               <Pencil size={15} />
                             </button>
                           )}
-                          {has("delete") && editable(r) && (
+                          {deletable(r) && (
                             <button
                               type="button"
                               className="icon-btn danger"
@@ -888,8 +927,9 @@ export function ModulePage({ config }: { config: Module }) {
                   method: "DELETE",
                 });
                 show("Đã xử lý dữ liệu.");
-                setDeletion(null);
-                load();
+                 setDeletion(null);
+                 load();
+                 useData.getState().load();
               } catch (e) {
                 show((e as Error).message, "error");
               }
@@ -899,6 +939,14 @@ export function ModulePage({ config }: { config: Module }) {
           </button>
         </div>
       </Modal>
+
+      {/* Print Preview Modal */}
+      {printDoc && (
+        <PrintPreview
+          document={printDoc}
+          onClose={() => setPrintDoc(null)}
+        />
+      )}
     </div>
   );
 }

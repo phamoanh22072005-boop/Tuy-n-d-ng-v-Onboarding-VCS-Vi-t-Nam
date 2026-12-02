@@ -201,6 +201,8 @@ test("automatic processing skips HR records and records missing configuration wi
 
 test("automatic review sends the CV and professional JD criteria and rejects incomplete responses", async () => {
   const original = globalThis.fetch;
+  const previousGemini = process.env.GEMINI_ENABLED;
+  process.env.GEMINI_ENABLED = "false";
   const jd = {
     data: { skills: "ignored", education: "Đại học", gender: "Nam" },
   } as unknown as RecordItem;
@@ -227,12 +229,15 @@ test("automatic review sends the CV and professional JD criteria and rejects inc
     assert.equal(result.evidenceCoveragePercent, 100);
     assert.equal(result.items[0].label, "Trình độ học vấn");
     assert.equal(result.items[0].fitPercent, 75);
-    assert.match(result.items[0].comment, /phần lớn.*Đại học/);
+    assert.equal(result.items[0].commentVersion, "unavailable");
+    assert.match(result.items[0].comment, /Chưa tạo được nhận xét chi tiết từ CV/);
     delete answers.criterion0Fit;
     await assert.rejects(reviewApplicationFile("Professional CV evidence", jd));
     answers = {};
     await assert.rejects(reviewApplicationFile("Professional CV evidence", jd));
   } finally {
     globalThis.fetch = original;
+    if (previousGemini === undefined) delete process.env.GEMINI_ENABLED;
+    else process.env.GEMINI_ENABLED = previousGemini;
   }
 });

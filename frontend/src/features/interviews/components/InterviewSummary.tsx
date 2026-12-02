@@ -68,7 +68,7 @@ export function InterviewSummary({
               )}
             </div>
           )}
-          {canConclude && (
+          {canConclude && !summary.decision && (
             <>
               <label>
                 Kết luận của HR

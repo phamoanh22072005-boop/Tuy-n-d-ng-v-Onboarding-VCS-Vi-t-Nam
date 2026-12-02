@@ -5,9 +5,11 @@
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "db:init": "tsx database/init.ts",
+    "db:permissions": "tsx scripts/init-permissions.ts",
     "start": "tsx index.ts",
     "dev": "tsx watch index.ts",
     "db:seed": "tsx database/seed.ts",
+    "db:seed:evaluations": "tsx scripts/seed-evaluation-demo.ts",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "format:check": "prettier --check ."

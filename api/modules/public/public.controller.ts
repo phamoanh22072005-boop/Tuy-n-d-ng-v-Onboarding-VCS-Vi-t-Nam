@@ -5,7 +5,7 @@ import { getRecord } from "../records/record.repository.js";
 import { randomUUID, createHash } from "node:crypto";
 import { z } from "zod";
 import { query, pool, toRecord } from "../../database/mysql.js";
-import { dataSchema, type Data } from "../../shared/domain.js";
+import { dataSchema, vietnamToday, type Data } from "../../shared/domain.js";
 import type { Request, Response } from "express";
 import { openJobs } from "./job.repository.js";
 import { saveUpload } from "../files/upload.service.js";
@@ -62,8 +62,8 @@ export async function applyToJob(req: Request, res: Response) {
   try {
     await conn.beginTransaction();
     const [available] = await conn.execute<any[]>(
-      "SELECT id FROM job_postings WHERE id=? AND module='jobs' AND status='Đang đăng tuyển' AND (JSON_UNQUOTE(JSON_EXTRACT(data,'$.endDate'))>=CURDATE() OR JSON_EXTRACT(data,'$.endDate') IS NULL) FOR UPDATE",
-      [body.jobId],
+      "SELECT id FROM job_postings WHERE id=? AND module='jobs' AND status='Đang đăng tuyển' AND (JSON_UNQUOTE(JSON_EXTRACT(data,'$.endDate'))>=? OR JSON_EXTRACT(data,'$.endDate') IS NULL) FOR UPDATE",
+      [body.jobId, vietnamToday()],
     );
     if (!available.length) throw fail("Tin tuyển dụng đã đóng hoặc hết hạn.");
     const [claimed] = await conn.execute<any>(

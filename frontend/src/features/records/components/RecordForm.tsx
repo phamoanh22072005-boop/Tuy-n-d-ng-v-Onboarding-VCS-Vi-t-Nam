@@ -2,9 +2,9 @@ import { FieldHelp } from "../../../components/ui/FieldHelp";
 import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MapPin, Send } from "lucide-react";
+import { MapPin, Send, CalendarDays, Clock } from "lucide-react";
 import { api } from "../../../lib/api";
-import { date } from "../../../lib/format";
+import { date, money } from "../../../lib/format";
 import { useAuth } from "../../auth/stores/auth.store";
 import { useToast } from "../../../stores/toast.store";
 import {
@@ -14,6 +14,7 @@ import {
   dataSchema,
   location,
   evaluationCriteria,
+  workingHours,
   type Module,
   type RecordItem,
   type Data,
@@ -23,7 +24,9 @@ import { Modal } from "../../../components/ui/Modal";
 import { activeDescriptionForPosition } from "../../../lib/job-description";
 import { CustomSelect } from "../../../components/ui/CustomSelect";
 import { formatInterviewerReviews } from "../lib/offer-review";
+import { probationEndDate } from "../lib/probation-end-date";
 import { CustomMultiSelect } from "../../../components/ui/CustomMultiSelect";
+import { NumberInput } from "../../../components/ui/NumberInput";
 
 const SCORE_OPTIONS = [
   { value: 1, label: "Không đáp ứng" },
@@ -87,6 +90,7 @@ export function RecordForm({
       : {}),
     ...prefill,
     ...record?.data,
+    ...(["jobs", "jobDescriptions"].includes(config.key) ? { workingHours } : {}),
     ...(config.key === "onboarding" && record
       ? { planName: record.data.planName || record.data.name }
       : {}),
@@ -101,6 +105,41 @@ export function RecordForm({
     resolver: zodResolver(dataSchema(config.key, !!record)) as any,
     defaultValues: defaults,
   });
+  const [probationRate, setProbationRate] = useState(() =>
+    defaults.salary > 0 && defaults.probationSalary != null
+      ? String((defaults.probationSalary / defaults.salary) * 100)
+      : "",
+  );
+  const officialSalary = form.watch("salary");
+  const probationSalary = form.watch("probationSalary");
+  const previousSalaryInputs = useRef(
+    JSON.stringify([defaults.salary, probationRate]),
+  );
+  useEffect(() => {
+    if (config.key !== "offers") return;
+    const inputs = JSON.stringify([officialSalary, probationRate]);
+    if (inputs === previousSalaryInputs.current) return;
+    previousSalaryInputs.current = inputs;
+    const rate = Number(probationRate);
+    const amount =
+      officialSalary != null && probationRate !== "" && Number.isFinite(rate) && rate >= 0 && rate <= 100
+        ? Math.round((Number(officialSalary) * rate) / 100)
+        : undefined;
+    form.setValue("probationSalary", amount, { shouldDirty: true, shouldValidate: true });
+  }, [config.key, officialSalary, probationRate, form]);
+  const probationStart = form.watch("probationStart");
+  const probationMonths = form.watch("probationMonths");
+  const previousProbationInputs = useRef(
+    record ? JSON.stringify([defaults.probationStart, defaults.probationMonths]) : null,
+  );
+  useEffect(() => {
+    if (config.key !== "offers") return;
+    const inputs = JSON.stringify([probationStart, probationMonths]);
+    if (inputs === previousProbationInputs.current) return;
+    previousProbationInputs.current = inputs;
+    const end = probationEndDate(probationStart || "", probationMonths);
+    form.setValue("probationEnd", end, { shouldDirty: true, shouldValidate: true });
+  }, [config.key, probationStart, probationMonths, form]);
   useEffect(() => {
     if (config.key === "users")
       api("/roles")
@@ -109,7 +148,7 @@ export function RecordForm({
     if (
       ["plans", "offers", "interviews", "evaluations", "proposals"].includes(config.key)
     )
-      api(`/records/${config.key}/form-options`)
+      api(`/records/${config.key}/form-options${config.key === "offers" && record ? `?recordId=${encodeURIComponent(record.id)}` : ""}`)
         .then((result) => {
           setUsers(result.users);
           setRefs((v) => ({ ...v, ...result.refs }));
@@ -121,7 +160,7 @@ export function RecordForm({
             ) {
               form.setValue("candidateId", "", { shouldValidate: true });
               setError(
-                "Ứng viên đã chọn chưa có kết luận Phù hợp của HR còn hiệu lực. Vui lòng chọn ứng viên đã được đánh giá phù hợp.",
+                "Ứng viên đã chọn đã có offer hoặc chưa có kết luận Phù hợp của HR còn hiệu lực. Vui lòng chọn ứng viên phù hợp và chưa có offer.",
               );
             }
           }
@@ -200,7 +239,7 @@ export function RecordForm({
   useEffect(() => {
     if (config.key !== "evaluations") return;
     const chosen = refs.interviews?.find((r) => r.id === interviewId);
-    for (const key of ["scheduledAt", "format", "round"])
+    for (const key of ["scheduledAt", "format", "round", "interviewerTitle"])
       form.setValue(key, chosen?.data[key] || "");
     if (chosen)
       form.setValue(
@@ -276,7 +315,20 @@ export function RecordForm({
     (!record || record.data.probationWorkflowVersion === 1);
   const handoverWorkflow =
     config.key === "onboarding" && (!record || record.data.handoverWorkflowVersion === 1);
-  const fields = config.fields.filter(
+  const orderedFields = config.key === "offers"
+    ? config.fields.flatMap((field) => {
+        if (field.key === "salary") return [];
+        if (field.key === "probationSalary") {
+          const salaryField = config.fields.find((item) => item.key === "salary")!;
+          return [
+            { ...salaryField, label: "Lương chính thức Gross (VNĐ)" },
+            { ...field, label: "Tỷ lệ lương thử việc (%)" },
+          ];
+        }
+        return [field];
+      })
+    : config.fields;
+  const fields = orderedFields.filter(
     (field) =>
       !(config.key === "candidates" && field.key === "notes") &&
       (!documentWorkflow || !/^doc\d+$/.test(field.key)) &&
@@ -382,7 +434,7 @@ export function RecordForm({
                           ? config.key === "employeeFiles" && !field.required
                             ? null
                             : undefined
-                          : Number(v),
+                          : Number(String(v).replace(/,/g, "")),
                     }
                   : {},
               );
@@ -445,11 +497,27 @@ export function RecordForm({
                   ) : (
                     <label className={field.type === "checkbox" ? "checkbox-label" : ""}>
                     {field.type !== "checkbox" && (
-                      <span>
-                        {field.label} {field.required && <em>*</em>}
+                      <span className={config.key === "offers" && field.key === "probationSalary" ? "offer-probation-salary-label" : undefined}>
+                        <span>{field.label} {field.required && <em>*</em>}</span>
+                        {config.key === "offers" && field.key === "probationSalary" && (
+                          <strong aria-live="polite">
+                            {probationSalary != null ? money(probationSalary) : "—"}
+                          </strong>
+                        )}
                       </span>
                     )}
-                    {config.key === "jobs" && field.key === "jobDescriptionId" ? (
+                    {config.key === "offers" && field.key === "probationSalary" ? (
+                      <input
+                        type="number"
+                        aria-label={field.label}
+                        min={0}
+                        max={100}
+                        step="any"
+                        required
+                        value={probationRate}
+                        onChange={(event) => setProbationRate(event.target.value)}
+                      />
+                    ) : config.key === "jobs" && field.key === "jobDescriptionId" ? (
                       <input
                         readOnly
                         aria-label={field.label}
@@ -662,6 +730,17 @@ export function RecordForm({
                             />
                           )}
                       </>
+                    ) : field.type === "number" && !/Year$/.test(field.key) ? (
+                      <NumberInput
+                        name={registered.name}
+                        ref={registered.ref}
+                        onBlur={registered.onBlur}
+                        aria-label={field.label}
+                        value={form.watch(field.key)}
+                        onValueChange={value => form.setValue(field.key,
+                          value === undefined && config.key === "employeeFiles" && !field.required ? null : value,
+                          { shouldDirty: true, shouldValidate: true })}
+                      />
                     ) : field.type === "file" ? (
                       <div className="file-field">
                         <>
@@ -698,6 +777,28 @@ export function RecordForm({
                         </>
                         <span>{field.label}</span>
                       </>
+                    ) : ["date", "datetime-local", "month"].includes(field.type || "") ? (
+                      <div className="date-input-wrap">
+                        {field.type === "datetime-local" ? (
+                          <Clock size={15} className="date-icon" />
+                        ) : (
+                          <CalendarDays size={15} className="date-icon" />
+                        )}
+                        <input
+                          readOnly={field.readOnly}
+                          type={field.type}
+                          min={field.min}
+                          max={field.max}
+                          onClick={(e) => {
+                            if (!field.readOnly) {
+                              try {
+                                e.currentTarget.showPicker?.();
+                              } catch {}
+                            }
+                          }}
+                          {...registered}
+                        />
+                      </div>
                     ) : (
                       <input
                         readOnly={
@@ -722,7 +823,7 @@ export function RecordForm({
                 </div>
               );
             })}
-            {!config.approval && !documentWorkflow && !probationWorkflow && (
+            {!config.approval && !documentWorkflow && !probationWorkflow && config.key !== "evaluations" && (
               <label className="form-field">
                 <span>Trạng thái</span>
                 <CustomSelect

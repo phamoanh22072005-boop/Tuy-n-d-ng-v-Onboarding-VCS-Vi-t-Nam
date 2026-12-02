@@ -1,4 +1,7 @@
 import { rateLimit } from "express-rate-limit";
+import { randomUUID } from "node:crypto";
+import { assertOnboardingEligible } from "../offers/offer.service.js";
+import { deriveEmployeeDocuments, isAcceptedOffer } from "../../shared/domain.js";
 import { Router } from "express";
 import { z } from "zod";
 import { auth, type AuthRequest } from "../../middleware/auth.js";
@@ -23,6 +26,31 @@ import {
   validateQuestionnaire,
 } from "./questionnaire.policy.js";
 export const router = Router();
+router.post("/offers/:id/employee-questionnaire-link", auth, async (req, res) => {
+  const r = req as AuthRequest;
+  if (!["HR", "ADMIN"].includes(r.user.role)) throw fail("Chỉ HR được tạo link hồ sơ nhân viên.", 403);
+  const initial = await getRecord(String(req.params.id));
+  if (initial.module !== "offers") throw fail("Không tìm thấy offer.", 404);
+  check(r, "offers", "view", initial);
+  check(r, "employeeFiles", "create");
+  const { version } = z.object({ version: z.number().int().positive() }).parse(req.body);
+  const link = createResponseLink("/employee-questionnaire");
+  const expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
+  await transaction(async conn => {
+    await conn.execute("SELECT id FROM candidates WHERE id=? FOR UPDATE", [initial.data.candidateId]);
+    const [rows] = await conn.execute<any[]>("SELECT * FROM offers WHERE id=? FOR UPDATE", [initial.id]);
+    if (!rows.length) throw fail("Không tìm thấy offer.", 404);
+    const offer = toRecord(rows[0]);
+    if (offer.version !== version) throw fail("Offer đã thay đổi. Vui lòng tải lại.", 409);
+    if (!isAcceptedOffer(offer)) throw fail("Ứng viên cần đồng ý nhận việc trước khi tạo link.", 409);
+    const [existing] = await conn.execute<any[]>("SELECT id FROM employee_files WHERE JSON_UNQUOTE(JSON_EXTRACT(data,'$.candidateId'))=? LIMIT 1", [offer.data.candidateId]);
+    if (existing.length) throw fail("Ứng viên đã có hồ sơ nhân viên. Vui lòng mở hồ sơ hiện có.", 409);
+    await conn.execute("UPDATE offers SET data=JSON_SET(data,'$.employeeQuestionnaireTokenHash',?,'$.employeeQuestionnaireExpiresAt',?,'$.employeeQuestionnaireActorId',?),version=version+1 WHERE id=?", [link.tokenHash, expiresAt, r.user.id, offer.id]);
+    await conn.execute("INSERT INTO audit_logs(record_id,actor_id,action,details) VALUES(?,?,?,?)", [offer.id,r.user.id,"create_employee_questionnaire_link",JSON.stringify({expiresAt})]);
+  });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({url:link.url, expiresAt, record:projectRecord(await getRecord(initial.id))});
+});
 
 router.post(
   "/records/employeeFiles/:id/questionnaire-link",
@@ -90,8 +118,34 @@ for (const submit of [false, true])
         "SELECT * FROM records WHERE module='employeeFiles' AND JSON_UNQUOTE(JSON_EXTRACT(data,'$.questionnaireTokenHash'))=?",
         [hashResponseToken(body.token)],
       );
-      if (rows.length !== 1)
-        throw fail("Liên kết không hợp lệ hoặc đã được thay thế.", 410);
+      if (rows.length !== 1) {
+        const offers = await query<any[]>("SELECT * FROM offers WHERE JSON_UNQUOTE(JSON_EXTRACT(data,'$.employeeQuestionnaireTokenHash'))=?", [hashResponseToken(body.token)]);
+        if (offers.length !== 1) throw fail("Liên kết không hợp lệ hoặc đã được thay thế.", 410);
+        const initial = toRecord(offers[0]);
+        const result = await transaction(async conn => {
+          const [candidates] = await conn.execute<any[]>("SELECT * FROM candidates WHERE id=? FOR UPDATE", [initial.data.candidateId]);
+          const [current] = await conn.execute<any[]>("SELECT * FROM offers WHERE id=? FOR UPDATE", [initial.id]);
+          if (!candidates.length || !current.length) throw fail("Liên kết không còn hiệu lực.", 410);
+          const offer = toRecord(current[0]);
+          if (offer.data.employeeQuestionnaireTokenHash !== hashResponseToken(body.token) || !(Date.parse(offer.data.employeeQuestionnaireExpiresAt || "") > Date.now()) || !isAcceptedOffer(offer))
+            throw fail("Liên kết đã hết hạn hoặc không còn hiệu lực.", 410);
+          const candidate = toRecord(candidates[0]);
+          if (!submit) return {version:offer.version, answers:{birthName:candidate.data.name || "", personalEmail:candidate.data.email || "", personalPhone:candidate.data.phone || ""}};
+          if (!("version" in body) || body.version !== offer.version) throw fail("Thông tin đã thay đổi. Vui lòng tải lại form.", 409);
+          await assertOnboardingEligible(candidate.id, conn, offer.id);
+          const [existing] = await conn.execute<any[]>("SELECT id FROM employee_files WHERE JSON_UNQUOTE(JSON_EXTRACT(data,'$.candidateId'))=? LIMIT 1", [candidate.id]);
+          if (existing.length) throw fail("Ứng viên đã có hồ sơ nhân viên.", 409);
+          const answers = questionnaireAnswers.parse(req.body.answers);
+          const id = randomUUID();
+          const code = `NV-${new Date().getFullYear()}-${id.slice(0,6).toUpperCase()}`;
+          const data = deriveEmployeeDocuments({...answers, candidateId:candidate.id, candidateCode:candidate.code, name:candidate.data.name, department:candidate.data.department, position:candidate.data.position, acceptedOfferId:offer.id, documentWorkflowVersion:1, documentChecklistVersion:2, employeeDocuments:{}, questionnaireSubmittedAt:new Date().toISOString()});
+          await conn.execute("INSERT INTO employee_files(id,code,module,data,status,created_by) VALUES(?,?,'employeeFiles',?,'Chưa đủ hồ sơ',?)", [id,code,JSON.stringify(data),offer.data.employeeQuestionnaireActorId]);
+          await conn.execute("UPDATE offers SET data=JSON_REMOVE(data,'$.employeeQuestionnaireTokenHash','$.employeeQuestionnaireExpiresAt','$.employeeQuestionnaireActorId'),version=version+1 WHERE id=?", [offer.id]);
+          await conn.execute("INSERT INTO audit_logs(record_id,actor_id,action,details) VALUES(?,?,?,?)", [id,offer.data.employeeQuestionnaireActorId,"submit_questionnaire",JSON.stringify({source:"offer_questionnaire",offerId:offer.id})]);
+          return {message:"Đã gửi thông tin và tạo hồ sơ nhân viên thành công."};
+        });
+        return res.json(result);
+      }
       const result = await transaction(async (conn) => {
         const record = await lockEmployeeFile(conn, toRecord(rows[0]));
         validateQuestionnaire(record, body.token);

@@ -22,7 +22,7 @@ export const employeeFiles: Module = {
     }),
     ...employeeQuestionnaireFields,
     ...documentChecklist.map((label, i) =>
-      f(`doc${i + 4}`, label, {
+      f(`doc${i + 5}`, label, {
         type: "checkbox",
         readOnly: true,
         section: "Checklist tài liệu",

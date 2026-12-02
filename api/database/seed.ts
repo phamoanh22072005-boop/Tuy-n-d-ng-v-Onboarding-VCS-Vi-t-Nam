@@ -55,7 +55,7 @@ for (const [username, name, role, department] of accounts)
   );
 const users = await query<any[]>("SELECT id,username FROM users");
 const ids = Object.fromEntries(users.map((u) => [u.username, u.id]));
-const existing = await query<any[]>("SELECT id FROM records LIMIT 1");
+const existing = await query<any[]>("SELECT id FROM records WHERE module<>'permissions' LIMIT 1");
 if (existing.length) {
   console.log("Demo data already exists; preserved.");
   await pool.end();

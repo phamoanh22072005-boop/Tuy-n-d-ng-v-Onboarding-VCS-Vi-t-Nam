@@ -3,7 +3,6 @@ import {
   Clock,
   CalendarDays,
   Award,
-  Sparkles,
   AlertTriangle,
 } from "lucide-react";
 import type { CandidateFilterState, CandidateStats } from "../types";
@@ -53,8 +52,8 @@ export function CandidatesMetrics({
 
       {/* 2. Chờ sàng lọc */}
       <div
-        className={`candidate-kpi-card ${activeFilter.status === "Chờ sàng lọc" ? "active-kpi" : ""}`}
-        onClick={() => onFilterChange({ status: "Chờ sàng lọc", onlyDuplicates: false, aiStatus: "all" })}
+        className={`candidate-kpi-card ${activeFilter.status === "group:screening" ? "active-kpi" : ""}`}
+        onClick={() => onFilterChange({ status: "group:screening", onlyDuplicates: false, aiStatus: "all" })}
         role="button"
         tabIndex={0}
       >
@@ -76,9 +75,9 @@ export function CandidatesMetrics({
       {/* 3. Đang phỏng vấn */}
       <div
         className={`candidate-kpi-card ${
-          ["Lên lịch phỏng vấn", "Đã lên lịch phỏng vấn"].includes(activeFilter.status) ? "active-kpi" : ""
+          activeFilter.status === "group:interviewing" ? "active-kpi" : ""
         }`}
-        onClick={() => onFilterChange({ status: "Đã lên lịch phỏng vấn", onlyDuplicates: false, aiStatus: "all" })}
+        onClick={() => onFilterChange({ status: "group:interviewing", onlyDuplicates: false, aiStatus: "all" })}
         role="button"
         tabIndex={0}
       >
@@ -99,8 +98,8 @@ export function CandidatesMetrics({
 
       {/* 4. Đề xuất Offer / Nhận việc */}
       <div
-        className={`candidate-kpi-card ${activeFilter.status === "Đang được đề xuất offer" ? "active-kpi" : ""}`}
-        onClick={() => onFilterChange({ status: "Đang được đề xuất offer", onlyDuplicates: false, aiStatus: "all" })}
+        className={`candidate-kpi-card ${activeFilter.status === "group:onboarding" ? "active-kpi" : ""}`}
+        onClick={() => onFilterChange({ status: "group:onboarding", onlyDuplicates: false, aiStatus: "all" })}
         role="button"
         tabIndex={0}
       >
@@ -119,29 +118,7 @@ export function CandidatesMetrics({
         </div>
       </div>
 
-      {/* 5. Jev AI Sàng lọc */}
-      <div
-        className={`candidate-kpi-card ${activeFilter.aiStatus === "documented" ? "active-kpi" : ""}`}
-        onClick={() => onFilterChange({ aiStatus: "documented", status: "all", onlyDuplicates: false })}
-        role="button"
-        tabIndex={0}
-      >
-        <div className="kpi-header">
-          <span className="kpi-label">Chuẩn JD qua Jev AI</span>
-          <div className="kpi-icon-pill cyan">
-            <Sparkles size={17} />
-          </div>
-        </div>
-        <div className="kpi-number-row">
-          <span className="kpi-value">{stats.aiDocumented}</span>
-          <span className="kpi-badge cyan">Độ phủ {stats.aiCoverageAvg}%</span>
-        </div>
-        <div className="kpi-footer">
-          <span>Có đủ bằng chứng xác thực trong CV</span>
-        </div>
-      </div>
-
-      {/* 6. Trùng lặp */}
+      {/* 5. Trùng lặp */}
       <div
         className={`candidate-kpi-card ${activeFilter.onlyDuplicates ? "active-kpi" : ""}`}
         onClick={() => onFilterChange({ onlyDuplicates: !activeFilter.onlyDuplicates })}

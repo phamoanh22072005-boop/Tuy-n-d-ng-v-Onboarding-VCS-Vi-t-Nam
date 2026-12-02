@@ -14,6 +14,7 @@ export function probationExportRows(record: RecordItem): unknown[][] {
   if (e.formVersion === 2) {
     const info = e.employeeInfo || record.data.probationEmployeeInfo || {};
     const hr = record.data.probationHrAssessment;
+    const hasScores = e.ratings.every((rating: { score?: number }) => typeof rating.score === "number");
     const completionLabels: Record<string, string> = {
       excellent: "Xuất sắc",
       good: "Tốt",
@@ -44,18 +45,16 @@ export function probationExportRows(record: RecordItem): unknown[][] {
         "Hệ số",
         "Tiêu chuẩn hoàn thành",
         "Mức độ hoàn thành",
-        "Xếp loại",
-        "Điểm đạt (0–10)",
+        ...(hasScores ? ["Xếp loại", "Điểm đạt (0–10)"] : []),
       ],
       ...probationTemplateCriteria.map((criterion, i) => [
         criterion.label,
         criterion.weight,
         criterion.target,
         completionLabels[e.ratings[i].completion],
-        e.ratings[i].classification,
-        e.ratings[i].score,
+        ...(hasScores ? [e.ratings[i].classification, e.ratings[i].score] : []),
       ]),
-      ["Điểm trung bình /10", e.total],
+      ...(hasScores && e.total != null ? [["Điểm trung bình /10", e.total]] : []),
       ["Xếp loại chung", e.overallRating],
       ...probationNarrativeFields.map(([key, label]) => [label, e[key]]),
       ["Đề xuất của quản lý trực tiếp", probationRecommendationLabels[e.recommendation]],

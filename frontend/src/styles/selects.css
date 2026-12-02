@@ -808,6 +808,44 @@ select option:disabled {
 }
 .custom-select-dropdown-portal .custom-dropdown-list {
   min-height: 0;
+  overscroll-behavior: contain;
+}
+.custom-select-dropdown-portal .custom-dropdown-search-box {
+  flex-shrink: 0;
+}
+.custom-select-dropdown-portal .custom-option-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.custom-select-dropdown-portal .custom-dropdown-head {
+  gap: 8px;
+}
+.custom-select-dropdown-portal .custom-dropdown-head small {
+  flex-shrink: 0;
+}
+.filter-controls-row > .module-search-box,
+.filter-controls-row > .candidate-search-box {
+  min-width: 0;
+}
+.filter-controls-row > .filter-select-wrapper {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.filter-controls-row .filter-select-custom {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+.filter-top-bar > .view-mode-tabs {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .filter-controls-row > .filter-select-wrapper,
+  .filter-controls-row > .module-search-box,
+  .filter-controls-row > .candidate-search-box {
+    flex-basis: 100%;
+  }
 }
 
 /* Custom Multi-Select Dropdown Component */

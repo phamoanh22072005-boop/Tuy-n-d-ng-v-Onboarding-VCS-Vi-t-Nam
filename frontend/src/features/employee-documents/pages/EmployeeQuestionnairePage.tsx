@@ -1,27 +1,12 @@
 import { useEffect, useState, useMemo } from "react";
 import { employeeQuestionnaireFields } from "../../../shared/modules/employee-questionnaire";
 import { api } from "../../../lib/api";
-import { Brand } from "../../../components/Brand";
-import { CustomSelect } from "../../../components/ui/CustomSelect";
 import {
-  User,
-  GraduationCap,
-  Briefcase,
-  CheckCircle2,
+  Cloud,
   AlertCircle,
-  Clock,
-  ShieldCheck,
-  Building,
-  CreditCard,
-  Phone,
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  Send,
-  Sparkles,
-  HelpCircle,
-  Eye,
-  Check,
+  RotateCcw,
+  Trash2,
+  SlidersHorizontal,
 } from "lucide-react";
 
 const DEMO_DATA: Record<string, any> = {
@@ -69,14 +54,13 @@ const DEMO_DATA: Record<string, any> = {
   company1MainTasks:
     "Tham gia phân tích nghiệp vụ, hỗ trợ khách hàng triển khai giải pháp phần mềm, phối hợp đội ngũ QA kiểm thử sản phẩm.",
   company1LeavingReason: "Thay đổi định hướng cá nhân",
+  agreed: "Tôi cam đoan",
 };
 
 interface StepConfig {
   id: number;
   title: string;
-  shortTitle: string;
   description: string;
-  icon: typeof User;
   keys: string[];
 }
 
@@ -84,9 +68,8 @@ const STEPS: StepConfig[] = [
   {
     id: 1,
     title: "Thông tin cá nhân & Liên hệ",
-    shortTitle: "Cá nhân",
-    description: "Họ tên, CCCD, địa chỉ, tài khoản nhận lương",
-    icon: User,
+    description:
+      "Họ và tên, CCCD, thông tin cư trú, tài khoản nhận lương và người liên hệ khẩn cấp.",
     keys: [
       "birthName",
       "alternateName",
@@ -116,9 +99,8 @@ const STEPS: StepConfig[] = [
   {
     id: 2,
     title: "Bằng cấp & Chứng chỉ",
-    shortTitle: "Học vấn",
-    description: "Trình độ cao nhất, bằng cấp và chứng chỉ",
-    icon: GraduationCap,
+    description:
+      "Trình độ văn hóa, chuyên môn cao nhất và các chứng chỉ tin học, ngoại ngữ.",
     keys: [
       "generalEducation",
       "highestTrainingLevel",
@@ -137,10 +119,9 @@ const STEPS: StepConfig[] = [
   },
   {
     id: 3,
-    title: "Kinh nghiệm làm việc & Xác nhận",
-    shortTitle: "Kinh nghiệm",
-    description: "Quá trình công tác và nộp thông tin",
-    icon: Briefcase,
+    title: "Kinh nghiệm làm việc & Cam đoan",
+    description:
+      "Quá trình công tác tại các đơn vị trước đây và cam kết tính xác thực của thông tin khai báo.",
     keys: [
       "company1Name",
       "company1Duration",
@@ -152,6 +133,7 @@ const STEPS: StepConfig[] = [
       "company2Title",
       "company2MainTasks",
       "company2LeavingReason",
+      "agreed",
     ],
   },
 ];
@@ -202,8 +184,12 @@ export function EmployeeQuestionnairePage() {
 
   const [isDemoMode, setIsDemoMode] = useState(!token);
   const [manualToken, setManualToken] = useState("");
+  const [showHelper, setShowHelper] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [version, setVersion] = useState<number>(1);
+  const [activeField, setActiveField] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, boolean>>({});
+
   const [answers, setAnswers] = useState<Record<string, any>>(() => {
     const draftKey = `vcs_eq_draft_${token || "demo"}`;
     try {
@@ -213,12 +199,11 @@ export function EmployeeQuestionnairePage() {
     return !token ? DEMO_DATA : {};
   });
 
-  const [error, setError] = useState("");
-  const [done, setDone] = useState("");
+  const [errorNotice, setErrorNotice] = useState("");
+  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(Boolean(token));
-  const [draftSaved, setDraftSaved] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  const [draftSaved, setDraftSaved] = useState(true);
 
   // Field lookup map
   const fieldMap = useMemo(() => {
@@ -247,7 +232,7 @@ export function EmployeeQuestionnairePage() {
       return;
     }
     setLoading(true);
-    setError("");
+    setErrorNotice("");
     request("preview", {})
       .then((data) => {
         setVersion(data.version);
@@ -263,7 +248,7 @@ export function EmployeeQuestionnairePage() {
         setIsDemoMode(false);
       })
       .catch((e) => {
-        setError(e.message);
+        setErrorNotice(e.message);
       })
       .finally(() => {
         setLoading(false);
@@ -276,993 +261,942 @@ export function EmployeeQuestionnairePage() {
     try {
       localStorage.setItem(draftKey, JSON.stringify(answers));
       setDraftSaved(true);
-      const timer = setTimeout(() => setDraftSaved(false), 2000);
-      return () => clearTimeout(timer);
     } catch {}
   }, [answers, token]);
 
   const updateAnswer = (key: string, val: any) => {
     setAnswers((prev) => ({ ...prev, [key]: val }));
+    if (errors[key]) {
+      setErrors((prev) => ({ ...prev, [key]: false }));
+    }
   };
 
-  // Active field keys across the 3 steps
-  const activeKeys = useMemo(() => STEPS.flatMap((s) => s.keys), []);
+  // Validate current step fields
+  const validateStep = (stepNumber: number) => {
+    const step = STEPS[stepNumber - 1];
+    const newErrors: Record<string, boolean> = {};
+    let firstInvalidKey: string | null = null;
 
-  const filledCount = useMemo(() => {
-    return activeKeys.filter((k) => {
-      const v = answers[k];
-      return v !== undefined && v !== null && v !== "" && v !== false;
-    }).length;
-  }, [answers, activeKeys]);
+    for (const key of step.keys) {
+      if (REQUIRED_KEYS.has(key)) {
+        const v = answers[key];
+        const isEmpty =
+          v === undefined ||
+          v === null ||
+          String(v).trim() === "";
+        if (isEmpty) {
+          newErrors[key] = true;
+          if (!firstInvalidKey) firstInvalidKey = key;
+        }
+      }
+    }
 
-  const completionPercent = Math.round((filledCount / activeKeys.length) * 100);
+    if (stepNumber === 3) {
+      const agreedVal = String(answers.agreed || "").trim();
+      if (!agreedVal) {
+        newErrors["agreed"] = true;
+        if (!firstInvalidKey) firstInvalidKey = "agreed";
+      }
+    }
 
-  const getStepProgress = (step: StepConfig) => {
-    const filled = step.keys.filter((k) => {
-      const v = answers[k];
-      return v !== undefined && v !== null && v !== "" && v !== false;
-    }).length;
-    return { filled, total: step.keys.length };
+    setErrors(newErrors);
+
+    if (firstInvalidKey) {
+      const el = document.getElementById(`gf-card-${firstInvalidKey}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return false;
+    }
+    return true;
+  };
+
+  // Step navigation
+  const handleNext = () => {
+    if (!validateStep(currentStep)) return;
+    setCurrentStep((s) => Math.min(3, s + 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleBack = () => {
+    setCurrentStep((s) => Math.max(1, s - 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Submit action
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (currentStep < 3) {
-      setCurrentStep((s) => Math.min(3, s + 1));
-      return;
-    }
-
-    if (!agreed) {
-      setError("Vui lòng tích vào ô cam kết tính xác thực của thông tin trước khi nộp.");
-      return;
-    }
+    if (!validateStep(3)) return;
 
     if (isDemoMode) {
-      setDone(
-        "Chế độ xem trước (Demo Mode): Đã gửi thông tin giả lập thành công! Bộ phận HR đã tiếp nhận hồ sơ.",
-      );
+      setDone(true);
       return;
     }
 
     setBusy(true);
-    setError("");
+    setErrorNotice("");
     try {
-      const data = await request("submit", { version, answers });
-      setDone(data.message || "Đã gửi thông tin thành công cho Bộ phận Nhân sự VCS.");
+      await request("submit", { version, answers });
+      setDone(true);
       try {
         sessionStorage.removeItem("vcs_eq_token");
         localStorage.removeItem(`vcs_eq_draft_${token}`);
       } catch {}
     } catch (e) {
-      setError((e as Error).message);
+      setErrorNotice((e as Error).message);
     } finally {
       setBusy(false);
     }
   };
 
-  // Render form field with synchronized CustomSelect
-  const renderField = (
+  // Clear Form handler
+  const handleClearForm = () => {
+    if (
+      window.confirm(
+        "Xóa hết câu trả lời? Thao tác này sẽ xóa toàn bộ nội dung bạn đã điền trong biểu mẫu.",
+      )
+    ) {
+      setAnswers({});
+      setErrors({});
+      try {
+        localStorage.removeItem(`vcs_eq_draft_${token || "demo"}`);
+      } catch {}
+    }
+  };
+
+  // Render question card as Google Form Input
+  const renderQuestionCard = (
     key: string,
     labelOverride?: string,
-    placeholder?: string,
-    colSpan?: "eq-col-full" | "",
-    forcedRequired?: boolean,
+    hintOverride?: string,
+    type: "text" | "textarea" | "date" | "number" = "text",
+    placeholderOverride?: string,
   ) => {
     const field = fieldMap.get(key);
-    if (!field) return null;
-
-    const label = labelOverride || field.label;
-    const isRequired =
-      forcedRequired !== undefined ? forcedRequired : REQUIRED_KEYS.has(key);
-
-    const hasOptions = Boolean(field.options && field.options.length > 0);
-    const rawValue = answers[key] ?? "";
-    const isCustomValue =
-      field.allowCustom && Boolean(rawValue) && !field.options?.includes(rawValue);
-
-    const selectOptions = hasOptions
-      ? [
-          ...field.options!.map((opt) => ({ value: opt, label: opt })),
-          ...(field.allowCustom
-            ? [{ value: "__custom__", label: "Khác (nhập chi tiết khác...)" }]
-            : []),
-        ]
-      : [];
+    const label = labelOverride || field?.label || key;
+    const isRequired = REQUIRED_KEYS.has(key);
+    const isInvalid = Boolean(errors[key]);
+    const isActive = activeField === key;
+    const placeholder = placeholderOverride || "Câu trả lời của bạn";
 
     return (
-      <div key={key} className={`eq-field ${colSpan || ""}`}>
-        <label htmlFor={key} className="eq-label">
-          <span>
-            {label}
-            {isRequired && <span className="eq-req">*</span>}
-          </span>
-        </label>
-
-        {field.type === "textarea" ? (
-          <textarea
-            id={key}
-            className="eq-textarea"
-            placeholder={placeholder || `Nhập ${label.toLowerCase()}...`}
-            value={answers[key] ?? ""}
-            onChange={(e) => updateAnswer(key, e.target.value)}
-          />
-        ) : hasOptions ? (
-          <div>
-            <CustomSelect
-              ariaLabel={label}
-              placeholder={placeholder || `-- Chọn ${label.toLowerCase()} --`}
-              value={isCustomValue ? "__custom__" : rawValue}
-              onChange={(val) => {
-                if (val === "__custom__") {
-                  updateAnswer(key, "Khác: ");
-                } else {
-                  updateAnswer(key, val);
-                }
-              }}
-              options={selectOptions}
-            />
-            {field.allowCustom && (isCustomValue || rawValue === "__custom__") && (
-              <input
-                type="text"
-                className="eq-input"
-                style={{ marginTop: 8 }}
-                placeholder="Vui lòng ghi rõ nội dung khác..."
-                value={
-                  rawValue.startsWith("Khác: ")
-                    ? rawValue.slice(6)
-                    : rawValue === "__custom__"
-                      ? ""
-                      : rawValue
-                }
-                onChange={(e) => updateAnswer(key, `Khác: ${e.target.value}`)}
-              />
-            )}
-          </div>
-        ) : (
-          <input
-            id={key}
-            className="eq-input"
-            type={
-              field.type === "number"
-                ? "number"
-                : field.type === "date"
-                  ? "date"
-                  : field.type === "email"
-                    ? "email"
-                    : "text"
-            }
-            placeholder={placeholder || `Nhập ${label.toLowerCase()}...`}
-            value={answers[key] ?? ""}
-            onChange={(e) =>
-              updateAnswer(
-                key,
-                field.type === "number"
-                  ? e.target.value === ""
-                    ? null
-                    : Number(e.target.value)
-                  : e.target.value,
-              )
-            }
-          />
-        )}
-      </div>
-    );
-  };
-
-  // Certificate toggle render helper
-  const renderCertificateSection = (
-    key: string,
-    label: string,
-    detailKey: string,
-    detailLabel: string,
-    detailPlaceholder: string,
-  ) => {
-    const hasCert = answers[key] === "Có";
-    return (
-      <div className="eq-col-full" style={{ marginBottom: 14 }}>
-        <div className="eq-field">
-          <label className="eq-label">
-            <span>{label}</span>
-          </label>
-          <div className="eq-segment-row">
-            <button
-              type="button"
-              className={`eq-segment-btn ${answers[key] === "Có" ? "active-yes" : ""}`}
-              onClick={() => {
-                updateAnswer(key, "Có");
-              }}
-            >
-              <Check size={16} /> Có chứng chỉ
-            </button>
-            <button
-              type="button"
-              className={`eq-segment-btn ${answers[key] === "Không" ? "active-no" : ""}`}
-              onClick={() => {
-                updateAnswer(key, "Không");
-                updateAnswer(detailKey, "");
-              }}
-            >
-              Không
-            </button>
-          </div>
+      <div
+        id={`gf-card-${key}`}
+        key={key}
+        className={`gf-card ${isActive ? "gf-card-active" : ""} ${
+          isInvalid ? "gf-card-error" : ""
+        }`}
+        onClick={() => setActiveField(key)}
+      >
+        <div className="gf-q-title">
+          <span>{label}</span>
+          {isRequired && <span className="gf-req">*</span>}
         </div>
 
-        {hasCert && (
-          <div className="eq-field" style={{ marginTop: 10 }}>
-            <label htmlFor={detailKey} className="eq-label">
-              <span>{detailLabel}</span>
-            </label>
+        {hintOverride && <div className="gf-q-hint">{hintOverride}</div>}
+
+        <div className="gf-input-wrap">
+          {field?.type === "select" && !field.allowCustom ? (
+            <select
+              className="gf-text-input"
+              aria-label={label}
+              value={answers[key] ?? ""}
+              onFocus={() => setActiveField(key)}
+              onChange={(e) => updateAnswer(key, e.target.value)}
+            >
+              <option value="">Chọn câu trả lời</option>
+              {field.options?.map(option => <option key={option} value={option}>{option}</option>)}
+              {answers[key] && !field.options?.includes(answers[key]) && (
+                <option value={answers[key]}>{answers[key]}</option>
+              )}
+            </select>
+          ) : type === "textarea" ? (
             <textarea
-              id={detailKey}
-              className="eq-textarea"
-              placeholder={detailPlaceholder}
-              value={answers[detailKey] ?? ""}
-              onChange={(e) => updateAnswer(detailKey, e.target.value)}
+              className="gf-textarea-input"
+              placeholder={placeholder}
+              rows={1}
+              value={answers[key] ?? ""}
+              onFocus={() => setActiveField(key)}
+              onChange={(e) => updateAnswer(key, e.target.value)}
             />
+          ) : type === "date" ? (
+            <input
+              type="date"
+              className="gf-date-input"
+              value={answers[key] ?? ""}
+              onFocus={() => setActiveField(key)}
+              onClick={(e) => {
+                try {
+                  e.currentTarget.showPicker?.();
+                } catch {}
+              }}
+              onChange={(e) => updateAnswer(key, e.target.value)}
+            />
+          ) : (
+            <input
+              type={type === "number" ? "number" : "text"}
+              className="gf-text-input"
+              placeholder={placeholder}
+              value={answers[key] ?? ""}
+              onFocus={() => setActiveField(key)}
+              onChange={(e) =>
+                updateAnswer(
+                  key,
+                  type === "number"
+                    ? e.target.value === ""
+                      ? null
+                      : Number(e.target.value)
+                    : e.target.value,
+                )
+              }
+            />
+          )}
+        </div>
+
+        {isInvalid && (
+          <div className="gf-error-text">
+            <AlertCircle size={15} /> Đây là một câu hỏi bắt buộc
           </div>
         )}
       </div>
     );
   };
 
-  // Success screen
+  // Loading state
+  if (loading) {
+    return (
+      <div
+        className="gf-page"
+        style={{ display: "grid", placeItems: "center", minHeight: "100vh" }}
+      >
+        <div style={{ textAlign: "center" }}>
+          <div
+            className="gf-progress-track"
+            style={{ width: 180, margin: "0 auto 16px" }}
+          >
+            <div className="gf-progress-fill" style={{ width: "70%" }} />
+          </div>
+          <div style={{ fontSize: 14, color: "#5f6368" }}>Đang tải biểu mẫu...</div>
+        </div>
+      </div>
+    );
+  }
+
+  // Submission Successful (Google Form Style Confirmation)
   if (done) {
     return (
-      <div className="eq-page">
-        <header className="eq-header">
-          <div className="eq-header-inner">
-            <Brand />
-            <div className="eq-header-badge">
-              <ShieldCheck size={14} /> Hệ thống bảo mật VCS
+      <div className="gf-page">
+        <main className="gf-main">
+          <div className="gf-header-card">
+            <div className="gf-header-stripe" />
+            <div className="gf-header-body">
+              <h1 className="gf-form-title">Phiếu Thông Tin Nhân Viên Mới</h1>
+              <p className="gf-success-msg">
+                Câu trả lời của bạn đã được ghi lại. Bộ phận Nhân sự VCS đã tiếp nhận hồ
+                sơ thông tin tiếp nhận nhân sự mới của bạn.
+              </p>
+
+              <button
+                type="button"
+                className="gf-success-link"
+                style={{ background: "none", border: "none", padding: 0 }}
+                onClick={() => {
+                  setDone(false);
+                  setCurrentStep(1);
+                }}
+              >
+                Chỉnh sửa câu trả lời của bạn
+              </button>
+
+              <div className="gf-next-steps-box">
+                <div className="gf-next-steps-title">
+                  Các bước tiếp theo cần chuẩn bị:
+                </div>
+                <ol className="gf-next-steps-list">
+                  <li>
+                    <b>Giấy tờ đối chiếu:</b> Vui lòng mang theo bản sao công chứng CCCD,
+                    bằng đại học/cao đẳng và chứng chỉ liên quan vào ngày làm việc đầu
+                    tiên để HR đối chiếu.
+                  </li>
+                  <li>
+                    <b>Kiểm tra email Onboarding:</b> Bộ phận Tuyển dụng & Đào tạo VCS sẽ
+                    gửi email thông báo kế hoạch tiếp nhận, bàn giao trang thiết bị làm
+                    việc và liên hệ người hướng dẫn (Mentor).
+                  </li>
+                  <li>
+                    <b>Hỗ trợ nhân sự:</b> Nếu cần cập nhật thông tin bổ sung, bạn có thể
+                    liên hệ trực tiếp chuyên viên tuyển dụng phụ trách.
+                  </li>
+                </ol>
+              </div>
             </div>
           </div>
-        </header>
 
-        <main className="eq-main">
-          <div className="eq-success-card">
-            <div className="eq-success-icon-wrap">
-              <CheckCircle2 size={44} />
+          <footer className="gf-footer">
+            <div className="gf-footer-warning">
+              Không bao giờ gửi mật khẩu qua Google Biểu mẫu.
             </div>
-            <h1 className="eq-success-title">Gửi thông tin thành công!</h1>
-            <p className="eq-success-desc">
-              Cảm ơn bạn đã hoàn thành phiếu thông tin nhân sự. Bộ phận Tuyển dụng & Đào
-              tạo (HR) đã tiếp nhận dữ liệu và sẽ tiến hành đối soát, hoàn tất hồ sơ tiếp
-              nhận nhân sự mới.
-            </p>
-
-            <div className="eq-next-steps">
-              <div className="eq-next-title">Các bước chuẩn bị tiếp theo:</div>
-              <ul className="eq-next-list">
-                <li>
-                  <span className="eq-next-num">1</span>
-                  <span>
-                    <b>Chuẩn bị giấy tờ gốc:</b> Vui lòng mang theo bản gốc/bản sao công
-                    chứng CCCD, bằng cấp chuyên môn và tài liệu liên quan vào ngày nhận
-                    việc đầu tiên để HR đối chiếu.
-                  </span>
-                </li>
-                <li>
-                  <span className="eq-next-num">2</span>
-                  <span>
-                    <b>Kiểm tra hộp thư điện tử:</b> HR sẽ gửi email lịch trình
-                    Onboarding, thông tin quản lý trực tiếp và hướng dẫn nhận máy
-                    tính/trang thiết bị làm việc.
-                  </span>
-                </li>
-                <li>
-                  <span className="eq-next-num">3</span>
-                  <span>
-                    <b>Hỗ trợ:</b> Nếu có bất kỳ điều chỉnh hoặc câu hỏi cần giải đáp, vui
-                    lòng liên hệ trực tiếp với chuyên viên phụ trách tuyển dụng của bạn.
-                  </span>
-                </li>
-              </ul>
+            <div className="gf-footer-links">
+              Nội dung này không phải do Google tạo ra hay xác nhận.
+              <a href="#report">Báo cáo lạm dụng</a> -
+              <a href="#terms">Điều khoản dịch vụ</a> -
+              <a href="#privacy">Chính sách quyền riêng tư</a>
             </div>
-
-            <div className="eq-hr-contact">
-              Công ty Cổ phần Công nghệ An Ninh Mạng Việt Nam (VCS) · Phòng Nhân sự
+            <div className="gf-brand-watermark">
+              <span className="gf-google-text">Google</span> Biểu mẫu
             </div>
-          </div>
+          </footer>
         </main>
       </div>
     );
   }
 
   return (
-    <div className="eq-page">
-      {/* Top Navigation Bar */}
-      <header className="eq-header">
-        <div className="eq-header-inner">
-          <Brand />
-          <div className="eq-header-badge">
-            <ShieldCheck size={14} /> Biểu mẫu Onboarding chính thức
-          </div>
-        </div>
-      </header>
-
-      <main className="eq-main">
-        {/* Direct access / Demo mode alert */}
-        {isDemoMode && !loading && (
-          <div className="eq-alert eq-alert-info">
-            <Sparkles size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ flex: 1 }}>
-              <b>Chế độ xem trước giao diện biểu mẫu (Preview / Demo Mode):</b>
-              <div style={{ marginTop: 4, color: "#0369a1" }}>
-                Biểu mẫu hiện đang tải dữ liệu mẫu để bạn trải nghiệm và đánh giá toàn bộ
-                giao diện. Để điền hồ sơ thật, mỗi ứng viên sẽ truy cập qua liên kết mã
-                hoá riêng do HR gửi qua email.
-              </div>
-              <div style={{ marginTop: 10, display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="eq-btn eq-btn-secondary"
-                  style={{ minHeight: 32, padding: "4px 12px", fontSize: 12 }}
-                  onClick={() => setAnswers(DEMO_DATA)}
-                >
-                  <Eye size={14} /> Nạp lại dữ liệu mẫu
-                </button>
-                <button
-                  type="button"
-                  className="eq-btn eq-btn-secondary"
-                  style={{ minHeight: 32, padding: "4px 12px", fontSize: 12 }}
-                  onClick={() => setAnswers({})}
-                >
-                  Làm trống biểu mẫu
-                </button>
-              </div>
-
-              <div
-                style={{
-                  marginTop: 12,
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                }}
-              >
-                <span style={{ fontSize: 12, color: "#0369a1", fontWeight: 500 }}>
-                  Hoặc nạp theo mã token cá nhân:
-                </span>
-                <input
-                  type="text"
-                  className="eq-input"
-                  style={{ width: 280, minHeight: 32, padding: "4px 8px", fontSize: 12 }}
-                  placeholder="Dán mã 64 ký tự hex..."
-                  value={manualToken}
-                  onChange={(e) => setManualToken(e.target.value.trim())}
-                />
-                <button
-                  type="button"
-                  className="eq-btn eq-btn-primary"
-                  style={{ minHeight: 32, padding: "4px 12px", fontSize: 12 }}
-                  disabled={!/^[a-f0-9]{64}$/.test(manualToken)}
-                  onClick={() => {
-                    sessionStorage.setItem("vcs_eq_token", manualToken);
-                    setToken(manualToken);
-                  }}
-                >
-                  Tải hồ sơ thật
-                </button>
-              </div>
+    <div className="gf-page">
+      {/* Main Form Body */}
+      <main className="gf-main">
+        {/* Error Notice if any */}
+        {errorNotice && (
+          <div className="gf-alert gf-alert-danger" role="alert">
+            <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+            <div>
+              <b>Lỗi hệ thống:</b> {errorNotice}
             </div>
           </div>
         )}
 
-        {/* Error Notice */}
-        {error && (
-          <div className="eq-alert eq-alert-danger" role="alert">
-            <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ flex: 1 }}>
-              <b>Thông báo:</b> {error}
-              {!isDemoMode && (
-                <div style={{ marginTop: 8 }}>
-                  <button
-                    type="button"
-                    className="eq-btn eq-btn-secondary"
-                    style={{ minHeight: 32, padding: "4px 12px", fontSize: 12 }}
-                    onClick={() => {
-                      setIsDemoMode(true);
-                      setAnswers(DEMO_DATA);
-                    }}
-                  >
-                    Chuyển sang chế độ xem trước (Demo)
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        <form onSubmit={handleSubmit} noValidate>
+          {/* Header Card (First card on Step 1) */}
+          {currentStep === 1 && (
+            <div className="gf-header-card">
+              <div className="gf-header-stripe" />
+              <div className="gf-header-body">
+                <h1 className="gf-form-title">Phiếu Thông Tin Nhân Viên Mới</h1>
+                <p className="gf-form-desc">
+                  Vui lòng điền và hoàn thiện các mục dưới đây để Bộ phận Nhân sự (HR)
+                  chuẩn bị hồ sơ tiếp nhận, hợp đồng lao động và trang thiết bị làm việc
+                  trước ngày làm việc đầu tiên của bạn tại VCS.
+                </p>
 
-        {/* Hero Card */}
-        <section className="eq-hero">
-          <div className="eq-hero-eyebrow">
-            <Sparkles size={13} className="eq-chip-icon" /> VCS TALENT · HỒ SƠ ỨNG VIÊN
-            TIẾP NHẬN
-          </div>
-          <h1 className="eq-hero-title">Phiếu Thông Tin Nhân Viên Mới</h1>
-          <p className="eq-hero-desc">
-            Vui lòng điền và rà soát các thông tin dưới đây để Bộ phận Nhân sự (HR) chuẩn
-            bị hồ sơ tiếp nhận, hợp đồng lao động và bàn giao trang thiết bị trước ngày
-            làm việc đầu tiên của bạn tại VCS.
-          </p>
+                <hr className="gf-divider" />
 
-          <div className="eq-hero-chips">
-            <div className="eq-chip">
-              <Clock size={14} className="eq-chip-icon" />
-              <span>Hiệu lực liên kết: 7 ngày</span>
-            </div>
-            <div className="eq-chip">
-              <ShieldCheck size={14} className="eq-chip-icon" />
-              <span>Bảo mật dữ liệu cá nhân theo quy định VCS</span>
-            </div>
-            <div className="eq-chip">
-              <CheckCircle2 size={14} className="eq-chip-icon" />
-              <span>Tự động lưu bản nháp</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Stepper Tabs (3 Steps) */}
-        <nav className="eq-stepper-wrap" aria-label="Các bước điền phiếu thông tin">
-          <div className="eq-stepper">
-            {STEPS.map((s) => {
-              const StepIcon = s.icon;
-              const isActive = currentStep === s.id;
-              const { filled, total } = getStepProgress(s);
-              const isCompleted = filled >= Math.max(1, total * 0.6);
-
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`eq-step-btn ${isActive ? "active" : ""} ${
-                    isCompleted ? "completed" : ""
-                  }`}
-                  onClick={() => setCurrentStep(s.id)}
-                >
-                  <div className="eq-step-top">
-                    <div className="eq-step-icon">
-                      <StepIcon size={16} />
+                <div className="gf-account-row">
+                  <div className="gf-account-info">
+                    <div className="gf-avatar-circle">
+                      {(answers.personalEmail || "M")[0].toUpperCase()}
                     </div>
-                    <span className="eq-step-badge">
-                      {filled}/{total}
-                    </span>
+                    <div>
+                      <span className="gf-account-email">
+                        {answers.personalEmail || "minhanh.nguyen@example.com"}
+                      </span>
+                      <span
+                        className="gf-account-switch"
+                        onClick={() => setShowHelper(true)}
+                      >
+                        Chuyển đổi tài khoản
+                      </span>
+                    </div>
                   </div>
-                  <div className="eq-step-title">{s.title}</div>
-                  <div className="eq-step-sub">{s.shortTitle}</div>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
 
-        {/* Overall Completion Progress */}
-        <div className="eq-progress-card">
-          <div className="eq-progress-info">
-            <div className="eq-progress-pct">{completionPercent}%</div>
-            <div className="eq-progress-text">
-              Tiến độ hoàn thiện: <b>{filledCount}</b> / {activeKeys.length} trường thông
-              tin
+                  <div className="gf-autosave-badge">
+                    <Cloud size={16} />
+                    <span>{draftSaved ? "Đã lưu" : "Đang lưu..."}</span>
+                  </div>
+                </div>
+
+                <div className="gf-account-subtext">
+                  Không được chia sẻ với bất kỳ ai bên ngoài VCS.
+                </div>
+
+                <div className="gf-required-notice">* Biểu thị câu hỏi bắt buộc</div>
+              </div>
             </div>
-          </div>
-          <div className="eq-progress-track">
-            <div
-              className="eq-progress-fill"
-              style={{ width: `${Math.min(100, completionPercent)}%` }}
-            />
-          </div>
-        </div>
+          )}
 
-        {/* Main Interactive Form */}
-        <form onSubmit={handleSubmit}>
-          {/* STEP 1: Cá nhân & Liên hệ */}
+          {/* Section Banner Card for Step 2 and Step 3 */}
+          {currentStep > 1 && (
+            <div className="gf-section-card">
+              <span className="gf-section-badge">Mục {currentStep} trên 3</span>
+              <h2 className="gf-section-title">{STEPS[currentStep - 1].title}</h2>
+              <p className="gf-section-desc">{STEPS[currentStep - 1].description}</p>
+            </div>
+          )}
+
+          {/* STEP 1: Thông tin cá nhân & Liên hệ */}
           {currentStep === 1 && (
             <div>
-              {/* Card 1: Thông tin cơ bản */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <User size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">1. Thông tin cá nhân cơ bản</h2>
-                      <p className="eq-card-subtitle">
-                        Họ tên, ngày sinh và thông tin hộ tịch theo giấy khai sinh
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {renderQuestionCard(
+                "birthName",
+                "Họ và tên khai sinh",
+                "Ghi đầy đủ họ tên bằng chữ in hoa hoặc có dấu theo giấy khai sinh / CCCD",
+                "text",
+                "Ví dụ: NGUYỄN VĂN AN",
+              )}
 
-                <div className="eq-grid-2">
-                  {renderField(
-                    "birthName",
-                    "Họ và tên khai sinh",
-                    "Ví dụ: Nguyễn Văn An",
-                  )}
-                  {renderField(
-                    "alternateName",
-                    "Tên gọi khác (nếu có)",
-                    "Biệt danh, tên thường gọi",
-                  )}
-                </div>
+              {renderQuestionCard(
+                "alternateName",
+                "Tên gọi khác (nếu có)",
+                "Biệt danh hoặc tên thường gọi khác",
+                "text",
+                "Ví dụ: Minh Anh",
+              )}
 
-                <div className="eq-grid-3" style={{ marginTop: 16 }}>
-                  {renderField("birthDate", "Ngày sinh")}
-                  {renderField("gender", "Giới tính")}
-                  {renderField("maritalStatus", "Tình trạng hôn nhân")}
-                </div>
+              {renderQuestionCard(
+                "birthDate",
+                "Ngày sinh",
+                "Chọn ngày, tháng, năm sinh theo CCCD",
+                "date",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField("birthPlace", "Nơi sinh (tỉnh/thành phố)")}
-                  {renderField(
-                    "hometown",
-                    "Quê quán",
-                    "Xã/Phường, Huyện/Quận, Tỉnh/Thành",
-                  )}
-                </div>
+              {renderQuestionCard(
+                "gender",
+                "Giới tính",
+                "Nhập giới tính của bạn (Nam / Nữ)",
+                "text",
+                "Ví dụ: Nam, Nữ",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField("ethnicity", "Dân tộc")}
-                  {renderField("religion", "Tôn giáo")}
-                </div>
-              </div>
+              {renderQuestionCard(
+                "maritalStatus",
+                "Tình trạng hôn nhân",
+                "Độc thân, Đã kết hôn hoặc tình trạng khác",
+                "text",
+                "Ví dụ: Độc thân, Đã kết hôn...",
+              )}
 
-              {/* Card 2: Giấy tờ tuỳ thân */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <FileText size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">2. Giấy tờ tuỳ thân</h2>
-                      <p className="eq-card-subtitle">
-                        Số CCCD / CMND hoặc Hộ chiếu còn hiệu lực của bạn
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {renderQuestionCard(
+                "birthPlace",
+                "Nơi sinh (tỉnh/thành phố)",
+                "Tỉnh hoặc thành phố nơi đăng ký khai sinh",
+                "text",
+                "Ví dụ: Hà Nội, Hải Phòng...",
+              )}
 
-                <div className="eq-grid-2">
-                  {renderField(
-                    "identityNumber",
-                    "Số CCCD / CMND / Hộ chiếu",
-                    "12 chữ số CCCD gắn chip",
-                  )}
-                  {renderField("identityIssuedOn", "Ngày cấp")}
-                </div>
-              </div>
+              {renderQuestionCard(
+                "hometown",
+                "Quê quán",
+                "Ghi rõ Xã/Phường, Huyện/Quận, Tỉnh/Thành phố theo quê quán trên CCCD",
+                "text",
+                "Ví dụ: Xã Đông Hưng, Huyện Tiền Hải, Tỉnh Thái Bình",
+              )}
 
-              {/* Card 3: Thông tin liên lạc */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <Phone size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">3. Thông tin liên hệ & Cư trú</h2>
-                      <p className="eq-card-subtitle">
-                        Điện thoại, email và địa chỉ để công ty liên hệ và gửi hồ sơ
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {renderQuestionCard(
+                "ethnicity",
+                "Dân tộc",
+                undefined,
+                "text",
+                "Ví dụ: Kinh, Tày, Nùng...",
+              )}
 
-                <div className="eq-grid-2">
-                  {renderField(
-                    "personalPhone",
-                    "Số điện thoại cá nhân",
-                    "Ví dụ: 0912345678",
-                  )}
-                  {renderField("personalEmail", "Email cá nhân", "name@example.com")}
-                </div>
+              {renderQuestionCard(
+                "religion",
+                "Tôn giáo",
+                undefined,
+                "text",
+                "Ví dụ: Không, Phật giáo, Công giáo...",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField(
-                    "permanentAddress",
-                    "Địa chỉ đăng ký thường trú (theo CCCD)",
-                    "Ghi rõ số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố",
-                    "eq-col-full",
-                  )}
-                  {renderField(
-                    "currentAddress",
-                    "Nơi ở hiện tại (chỗ ở thực tế hiện nay)",
-                    "Ghi rõ số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố",
-                    "eq-col-full",
-                  )}
-                </div>
-              </div>
+              {renderQuestionCard(
+                "identityNumber",
+                "Số CCCD / CMND / Hộ chiếu",
+                "12 chữ số CCCD gắn chip còn hiệu lực",
+                "text",
+                "Nhập 12 chữ số CCCD",
+              )}
 
-              {/* Card 4: Ngân hàng & Thuế / BHXH */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <CreditCard size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">
-                        4. Tài khoản ngân hàng & Thuế / BHXH
-                      </h2>
-                      <p className="eq-card-subtitle">
-                        Tài khoản phục vụ chi trả lương và thông tin nghĩa vụ bảo hiểm
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {renderQuestionCard(
+                "identityIssuedOn",
+                "Ngày cấp CCCD / CMND / Hộ chiếu",
+                undefined,
+                "date",
+              )}
 
-                <div className="eq-grid-2">
-                  {renderField(
-                    "personalTaxNumber",
-                    "Mã số thuế cá nhân (nếu có)",
-                    "10 chữ số mã số thuế",
-                  )}
-                  {renderField(
-                    "socialInsuranceNumber",
-                    "Số sổ BHXH (nếu có)",
-                    "10 chữ số mã số BHXH",
-                  )}
-                </div>
+              {renderQuestionCard(
+                "personalPhone",
+                "Số điện thoại cá nhân",
+                "Số điện thoại đang sử dụng để nhận thông báo và liên hệ công việc",
+                "text",
+                "Ví dụ: 0912345678",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField("bankName", "Tên ngân hàng")}
-                  {renderField(
-                    "bankBranch",
-                    "Chi nhánh ngân hàng",
-                    "Ví dụ: Chi nhánh Thăng Long",
-                  )}
-                </div>
+              {renderQuestionCard(
+                "personalEmail",
+                "Email cá nhân",
+                "Địa chỉ email chính thức để HR gửi tài liệu onboarding và hợp đồng",
+                "text",
+                "name@example.com",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField(
-                    "bankAccountNumber",
-                    "Số tài khoản ngân hàng",
-                    "Nhập số tài khoản",
-                  )}
-                  {renderField(
-                    "bankAccountOwner",
-                    "Tên chủ tài khoản (in hoa không dấu)",
-                    "NGUYEN VAN AN",
-                  )}
-                </div>
-              </div>
+              {renderQuestionCard(
+                "permanentAddress",
+                "Địa chỉ đăng ký thường trú (theo CCCD)",
+                "Ghi rõ số nhà, ngõ/đường, phường/xã, quận/huyện, tỉnh/thành phố",
+                "textarea",
+                "Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố",
+              )}
 
-              {/* Card 5: Người liên hệ khẩn cấp */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <HelpCircle size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">5. Người liên hệ khi cần khẩn cấp</h2>
-                      <p className="eq-card-subtitle">
-                        Thông tin người thân để liên lạc trong các tình huống cần thiết
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {renderQuestionCard(
+                "currentAddress",
+                "Nơi ở hiện tại (chỗ ở thực tế)",
+                "Địa chỉ bạn đang cư trú để nhận thư từ / trang thiết bị nếu cần",
+                "textarea",
+                "Địa chỉ cư trú thực tế hiện nay",
+              )}
 
-                <div className="eq-grid-2">
-                  {renderField(
-                    "emergencyContact",
-                    "Họ tên & Số điện thoại người liên hệ",
-                    "Ví dụ: Nguyễn Văn Hùng (0988776655)",
-                  )}
-                  {renderField(
-                    "emergencyRelationship",
-                    "Mối quan hệ với người báo tin",
-                    "Bố, Mẹ, Vợ, Chồng, Anh/Chị...",
-                  )}
-                </div>
-              </div>
+              {renderQuestionCard(
+                "personalTaxNumber",
+                "Mã số thuế cá nhân (nếu có)",
+                "10 chữ số mã số thuế thu nhập cá nhân",
+                "text",
+                "10 chữ số mã số thuế",
+              )}
+
+              {renderQuestionCard(
+                "socialInsuranceNumber",
+                "Số sổ BHXH (nếu có)",
+                "10 chữ số mã số bảo hiểm xã hội đã được cấp",
+                "text",
+                "10 chữ số mã số BHXH",
+              )}
+
+              {renderQuestionCard(
+                "bankName",
+                "Tên ngân hàng nhận lương",
+                "Ngân hàng bạn đang sở hữu tài khoản",
+                "text",
+                "Ví dụ: Techcombank, Vietcombank, MB Bank, BIDV...",
+              )}
+
+              {renderQuestionCard(
+                "bankBranch",
+                "Chi nhánh ngân hàng",
+                "Ví dụ: Chi nhánh Thăng Long, Chi nhánh Cầu Giấy...",
+                "text",
+                "Chi nhánh mở tài khoản",
+              )}
+
+              {renderQuestionCard(
+                "bankAccountNumber",
+                "Số tài khoản ngân hàng",
+                "Số tài khoản chính xác để phòng Tài chính chi trả lương hàng tháng",
+                "text",
+                "Nhập số tài khoản ngân hàng",
+              )}
+
+              {renderQuestionCard(
+                "bankAccountOwner",
+                "Tên chủ tài khoản (in hoa không dấu)",
+                "Ví dụ: NGUYEN MINH ANH",
+                "text",
+                "NGUYEN MINH ANH",
+              )}
+
+              {renderQuestionCard(
+                "emergencyContact",
+                "Người liên hệ khi cần khẩn cấp (Họ tên & SĐT)",
+                "Ví dụ: Nguyễn Văn Hùng (Bố) - 0988776655",
+                "text",
+                "Họ tên và số điện thoại người liên hệ",
+              )}
+
+              {renderQuestionCard(
+                "emergencyRelationship",
+                "Mối quan hệ với người báo tin",
+                "Ví dụ: Bố, Mẹ, Vợ, Chồng, Anh/Chị...",
+                "text",
+                "Mối quan hệ",
+              )}
             </div>
           )}
 
-          {/* STEP 2: Học vấn & Chứng chỉ */}
+          {/* STEP 2: Bằng cấp & Chứng chỉ */}
           {currentStep === 2 && (
             <div>
-              {/* Card 1: Học vấn */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <GraduationCap size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">
-                        1. Trình độ đào tạo & Bằng cấp cao nhất
-                      </h2>
-                      <p className="eq-card-subtitle">
-                        Thông tin văn hóa và bằng cấp chuyên môn cao nhất bạn đã tốt
-                        nghiệp
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {renderQuestionCard(
+                "generalEducation",
+                "Trình độ văn hóa",
+                "Ví dụ: 12/12, 11/12, 10/12...",
+                "text",
+                "Ví dụ: 12/12",
+              )}
 
-                <div className="eq-grid-2">
-                  {renderField("generalEducation", "Trình độ văn hóa")}
-                  {renderField("highestTrainingLevel", "Trình độ đào tạo cao nhất")}
-                </div>
+              {renderQuestionCard(
+                "highestTrainingLevel",
+                "Trình độ đào tạo cao nhất",
+                "Trình độ đào tạo chuyên môn bạn đã tốt nghiệp",
+                "text",
+                "Ví dụ: Đại học, Cao đẳng, Thạc sĩ...",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField(
-                    "trainingSchool",
-                    "Nơi đào tạo (Trường cấp bằng)",
-                    "Tên trường Đại học / Cao đẳng",
-                  )}
-                  {renderField(
-                    "trainingSpecialty",
-                    "Chuyên ngành đào tạo",
-                    "Ví dụ: Kỹ thuật phần mềm, Quản trị kinh doanh...",
-                  )}
-                </div>
+              {renderQuestionCard(
+                "trainingSchool",
+                "Nơi đào tạo (Trường cấp bằng)",
+                "Tên trường Đại học / Cao đẳng / Học viện đã tốt nghiệp",
+                "text",
+                "Ví dụ: Đại học Quốc gia Hà Nội, ĐH Bách Khoa...",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField("degreeClassification", "Xếp loại bằng cấp")}
-                  {renderField("graduationYear", "Năm tốt nghiệp", "Ví dụ: 2023")}
-                </div>
-              </div>
+              {renderQuestionCard(
+                "trainingSpecialty",
+                "Chuyên ngành đào tạo",
+                "Ví dụ: An toàn thông tin, Kỹ thuật phần mềm, Quản trị kinh doanh...",
+                "text",
+                "Chuyên ngành đào tạo",
+              )}
 
-              {/* Card 2: Chứng chỉ */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <Sparkles size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">
-                        2. Chứng chỉ chuyên môn, Tin học & Ngoại ngữ
-                      </h2>
-                      <p className="eq-card-subtitle">
-                        Khai báo các chứng chỉ đã được cấp để cập nhật vào hồ sơ năng lực
-                        nhân viên
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {renderQuestionCard(
+                "degreeClassification",
+                "Xếp loại bằng cấp",
+                "Ví dụ: Xuất sắc, Giỏi, Khá, Trung bình - Khá...",
+                "text",
+                "Ví dụ: Giỏi, Khá...",
+              )}
 
-                {renderCertificateSection(
-                  "professionalCertificate",
-                  "Bạn có chứng chỉ chuyên môn liên quan đến công việc không?",
-                  "professionalCertificateDetails",
-                  "Tên chứng chỉ chuyên môn & Đơn vị cấp:",
-                  "Ví dụ: Chứng chỉ AWS Solutions Architect, Chứng chỉ Google Cloud, PMP, CPA...",
-                )}
+              {renderQuestionCard(
+                "graduationYear",
+                "Năm tốt nghiệp",
+                "Năm được cấp bằng tốt nghiệp",
+                "number",
+                "Ví dụ: 2023",
+              )}
 
-                {renderCertificateSection(
-                  "itCertificate",
-                  "Bạn có chứng chỉ Tin học / Công nghệ không?",
-                  "itCertificateDetails",
-                  "Tên chứng chỉ Tin học & Chi tiết:",
-                  "Ví dụ: MOS (Word, Excel, PowerPoint), IC3, CNTT cơ bản/nâng cao...",
-                )}
+              {renderQuestionCard(
+                "professionalCertificate",
+                "Chứng chỉ chuyên môn liên quan đến công việc (nếu có)",
+                "Chọn Có hoặc Không; ghi tên chứng chỉ và đơn vị cấp ở phần chi tiết bên dưới",
+                "text",
+                "Ví dụ: Có - AWS Certified Solutions Architect (hoặc ghi Không)",
+              )}
 
-                {renderCertificateSection(
-                  "languageCertificate",
-                  "Bạn có chứng chỉ Ngoại ngữ không?",
-                  "languageCertificateDetails",
-                  "Loại ngoại ngữ, tên chứng chỉ, điểm số & Level:",
-                  "Ví dụ: IELTS 7.5, TOEIC 850, JLPT N2, HSK 5...",
-                )}
+              {renderQuestionCard(
+                "professionalCertificateDetails",
+                "Chi tiết chứng chỉ chuyên môn & Đơn vị cấp",
+                "Ghi rõ số hiệu chứng chỉ, năm cấp, đơn vị cấp...",
+                "textarea",
+                "Chi tiết chứng chỉ chuyên môn...",
+              )}
 
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField(
-                    "otherCertificates",
-                    "Các chứng chỉ hoặc giải thưởng khác (nếu có)",
-                    "Ghi rõ tên chứng chỉ, đơn vị đào tạo, năm cấp...",
-                    "eq-col-full",
-                  )}
-                </div>
-              </div>
+              {renderQuestionCard(
+                "itCertificate",
+                "Chứng chỉ Tin học / Công nghệ (nếu có)",
+                "Chọn Có hoặc Không; ghi loại chứng chỉ ở phần chi tiết bên dưới",
+                "text",
+                "Ví dụ: MOS (Word, Excel, PowerPoint Expert), IC3...",
+              )}
+
+              {renderQuestionCard(
+                "itCertificateDetails",
+                "Chi tiết chứng chỉ Tin học",
+                undefined,
+                "textarea",
+                "Chi tiết chứng chỉ tin học...",
+              )}
+
+              {renderQuestionCard(
+                "languageCertificate",
+                "Chứng chỉ Ngoại ngữ (nếu có)",
+                "Chọn Có hoặc Không; ghi ngoại ngữ, tên chứng chỉ và điểm số ở phần chi tiết bên dưới",
+                "text",
+                "Ví dụ: IELTS Academic 7.5, TOEIC 850, JLPT N2...",
+              )}
+
+              {renderQuestionCard(
+                "languageCertificateDetails",
+                "Chi tiết chứng chỉ Ngoại ngữ",
+                undefined,
+                "textarea",
+                "Điểm các kỹ năng hoặc cấp độ...",
+              )}
+
+              {renderQuestionCard(
+                "otherCertificates",
+                "Các chứng chỉ hoặc giải thưởng khác (nếu có)",
+                "Ghi rõ tên chứng chỉ, giải thưởng, đơn vị đào tạo, năm cấp...",
+                "textarea",
+                "Chứng chỉ khác...",
+              )}
             </div>
           )}
 
-          {/* STEP 3: Kinh nghiệm làm việc & Xác nhận */}
+          {/* STEP 3: Kinh nghiệm làm việc & Cam đoan */}
           {currentStep === 3 && (
             <div>
               {/* Công ty 1 */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <Building size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">
-                        1. Đơn vị công tác gần nhất (Công ty 1)
-                      </h2>
-                      <p className="eq-card-subtitle">
-                        Nơi làm việc gần đây nhất của bạn
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="eq-grid-2">
-                  {renderField(
-                    "company1Name",
-                    "Tên Công ty / Cơ quan",
-                    "Ví dụ: Công ty TNHH ABC",
-                  )}
-                  {renderField("company1Duration", "Thời gian làm việc")}
-                </div>
-
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField(
-                    "company1Title",
-                    "Chức danh / Vị trí đảm nhiệm",
-                    undefined,
-                    "eq-col-full",
-                  )}
-                  {renderField(
-                    "company1MainTasks",
-                    "Công việc và nhiệm vụ chính",
-                    "Mô tả tóm tắt trách nhiệm và thành tích chính...",
-                    "eq-col-full",
-                  )}
-                  {renderField(
-                    "company1LeavingReason",
-                    "Lý do chuyển việc / Nghỉ việc",
-                    undefined,
-                    "eq-col-full",
-                  )}
-                </div>
+              <div
+                style={{
+                  fontSize: 18,
+                  fontWeight: 500,
+                  color: "#202124",
+                  margin: "16px 0 12px",
+                }}
+              >
+                1. Đơn vị công tác gần nhất (Công ty 1)
               </div>
+
+              {renderQuestionCard(
+                "company1Name",
+                "Tên Công ty / Cơ quan gần nhất",
+                "Nơi làm việc gần đây nhất của bạn",
+                "text",
+                "Ví dụ: Công ty Cổ phần Công nghệ...",
+              )}
+
+              {renderQuestionCard(
+                "company1Duration",
+                "Thời gian làm việc tại Công ty 1",
+                "Khoảng thời gian công tác",
+                "text",
+                "Ví dụ: 1 - 2 năm, Dưới 6 tháng...",
+              )}
+
+              {renderQuestionCard(
+                "company1Title",
+                "Chức danh / Vị trí đảm nhiệm tại Công ty 1",
+                "Vị trí hoặc chức danh chuyên môn",
+                "text",
+                "Ví dụ: Nhân viên / Chuyên viên, Trưởng nhóm...",
+              )}
+
+              {renderQuestionCard(
+                "company1MainTasks",
+                "Công việc và nhiệm vụ chính tại Công ty 1",
+                "Mô tả tóm tắt trách nhiệm, dự án đã tham gia và thành tích nổi bật...",
+                "textarea",
+                "Mô tả tóm tắt công việc chính...",
+              )}
+
+              {renderQuestionCard(
+                "company1LeavingReason",
+                "Lý do chuyển việc / Nghỉ việc tại Công ty 1",
+                "Lý do bạn kết thúc công tác tại đơn vị này",
+                "text",
+                "Ví dụ: Thay đổi định hướng cá nhân, Tìm kiếm cơ hội mới...",
+              )}
 
               {/* Công ty 2 */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <Briefcase size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">
-                        2. Đơn vị công tác trước đó (Công ty 2)
-                      </h2>
-                      <p className="eq-card-subtitle">
-                        Nơi làm việc trước đây (nếu có, không bắt buộc)
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="eq-grid-2">
-                  {renderField(
-                    "company2Name",
-                    "Tên Công ty / Cơ quan",
-                    "Ví dụ: Công ty Cổ phần XYZ",
-                  )}
-                  {renderField("company2Duration", "Thời gian làm việc")}
-                </div>
-
-                <div className="eq-grid-2" style={{ marginTop: 16 }}>
-                  {renderField(
-                    "company2Title",
-                    "Chức danh / Vị trí đảm nhiệm",
-                    undefined,
-                    "eq-col-full",
-                  )}
-                  {renderField(
-                    "company2MainTasks",
-                    "Công việc và nhiệm vụ chính",
-                    "Mô tả tóm tắt trách nhiệm chính...",
-                    "eq-col-full",
-                  )}
-                  {renderField(
-                    "company2LeavingReason",
-                    "Lý do chuyển việc / Nghỉ việc",
-                    undefined,
-                    "eq-col-full",
-                  )}
-                </div>
+              <div
+                style={{
+                  fontSize: 18,
+                  fontWeight: 500,
+                  color: "#202124",
+                  margin: "24px 0 12px",
+                }}
+              >
+                2. Đơn vị công tác trước đó (Công ty 2 - không bắt buộc)
               </div>
 
-              {/* Card 3: Cam kết & Xác nhận gửi */}
-              <div className="eq-card">
-                <div className="eq-card-head">
-                  <div className="eq-card-title-group">
-                    <div className="eq-card-icon">
-                      <CheckCircle2 size={20} />
-                    </div>
-                    <div>
-                      <h2 className="eq-card-title">3. Cam đoan & Xác nhận nộp hồ sơ</h2>
-                      <p className="eq-card-subtitle">
-                        Xác nhận tính xác thực của thông tin trước khi chuyển cho HR
-                      </p>
-                    </div>
-                  </div>
+              {renderQuestionCard(
+                "company2Name",
+                "Tên Công ty / Cơ quan thứ 2 (nếu có)",
+                undefined,
+                "text",
+                "Tên công ty trước đây",
+              )}
+
+              {renderQuestionCard(
+                "company2Duration",
+                "Thời gian làm việc tại Công ty 2",
+                undefined,
+                "text",
+                "Thời gian công tác",
+              )}
+
+              {renderQuestionCard(
+                "company2Title",
+                "Chức danh / Vị trí đảm nhiệm tại Công ty 2",
+                undefined,
+                "text",
+                "Vị trí công việc",
+              )}
+
+              {renderQuestionCard(
+                "company2MainTasks",
+                "Công việc và nhiệm vụ chính tại Công ty 2",
+                undefined,
+                "textarea",
+                "Nhiệm vụ chính đã thực hiện...",
+              )}
+
+              {renderQuestionCard(
+                "company2LeavingReason",
+                "Lý do chuyển việc tại Công ty 2",
+                undefined,
+                "text",
+                "Lý do kết thúc công tác",
+              )}
+
+              {/* Consent Card as Text Input */}
+              <div
+                id="gf-card-agreed"
+                className={`gf-card ${activeField === "agreed" ? "gf-card-active" : ""} ${
+                  errors["agreed"] ? "gf-card-error" : ""
+                }`}
+                onClick={() => setActiveField("agreed")}
+              >
+                <div className="gf-q-title">
+                  <span>Cam đoan & Xác nhận tính chính xác của thông tin</span>
+                  <span className="gf-req">*</span>
+                </div>
+                <div className="gf-q-hint">
+                  Tôi xin cam đoan toàn bộ các thông tin đã kê khai trong biểu mẫu này là đúng sự thật, đầy đủ và chính xác theo các giấy tờ hợp pháp. Tôi hoàn toàn chịu trách nhiệm trước Pháp luật và Công ty về tính trung thực của các thông tin này.
                 </div>
 
-                {/* Warning if essentials missing */}
-                {(!answers.birthName ||
-                  !answers.identityNumber ||
-                  !answers.personalPhone ||
-                  !answers.personalEmail) && (
-                  <div className="eq-alert eq-alert-warning">
-                    <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-                    <div>
-                      <b>Lưu ý quan trọng:</b> Bạn còn thiếu một số thông tin cơ bản thiết
-                      yếu (Họ tên, CCCD, Số điện thoại hoặc Email). Vui lòng kiểm tra lại{" "}
-                      <b>Bước 1</b> trước khi gửi.
-                    </div>
+                <div className="gf-input-wrap">
+                  <input
+                    type="text"
+                    className="gf-text-input"
+                    placeholder="Nhập 'Tôi cam đoan' hoặc 'Đồng ý' để xác nhận..."
+                    value={answers.agreed ?? ""}
+                    onFocus={() => setActiveField("agreed")}
+                    onChange={(e) => updateAnswer("agreed", e.target.value)}
+                  />
+                </div>
+
+                {errors["agreed"] && (
+                  <div className="gf-error-text">
+                    <AlertCircle size={15} /> Bạn phải xác nhận cam đoan trước khi gửi
                   </div>
                 )}
-
-                {/* Consent checkbox */}
-                <div className="eq-consent-box">
-                  <label className="eq-checkbox-label">
-                    <input
-                      type="checkbox"
-                      checked={agreed}
-                      onChange={(e) => setAgreed(e.target.checked)}
-                    />
-                    <span>
-                      <b>Cam đoan tính chính xác:</b> Tôi xin cam đoan toàn bộ các thông
-                      tin đã kê khai trong biểu mẫu này là đúng sự thật, đầy đủ và chính
-                      xác theo các giấy tờ hợp pháp. Tôi hoàn toàn chịu trách nhiệm trước
-                      Pháp luật và Công ty về tính trung thực của các thông tin này.
-                    </span>
-                  </label>
-                </div>
               </div>
             </div>
           )}
 
-          {/* Sticky Bottom Action Bar */}
-          <div className="eq-bottom-bar">
-            <div className="eq-bottom-inner">
-              <div className="eq-bottom-meta">
-                <span>
-                  Bước <b>{currentStep}</b> / 3: {STEPS[currentStep - 1].shortTitle}
-                </span>
-                {draftSaved && (
-                  <span className="eq-draft-indicator">
-                    <Check size={14} /> Đã lưu nháp
-                  </span>
+          {/* Navigation & Progress Bar */}
+          <div className="gf-nav-container">
+            <div className="gf-nav-buttons">
+              <div className="gf-nav-left">
+                {currentStep > 1 && (
+                  <button
+                    type="button"
+                    className="gf-btn-secondary"
+                    disabled={busy}
+                    onClick={handleBack}
+                  >
+                    Quay lại
+                  </button>
                 )}
-              </div>
-
-              <div className="eq-bottom-actions">
-                <button
-                  type="button"
-                  className="eq-btn eq-btn-secondary"
-                  disabled={currentStep === 1 || busy}
-                  onClick={() => setCurrentStep((s) => Math.max(1, s - 1))}
-                >
-                  <ChevronLeft size={16} /> Quay lại
-                </button>
 
                 {currentStep < 3 ? (
                   <button
                     type="button"
-                    className="eq-btn eq-btn-primary"
+                    className="gf-btn-primary"
                     disabled={busy}
-                    onClick={() => setCurrentStep((s) => Math.min(3, s + 1))}
+                    onClick={handleNext}
                   >
-                    Tiếp tục <ChevronRight size={16} />
+                    Tiếp
                   </button>
                 ) : (
                   <button
                     type="submit"
-                    className="eq-btn eq-btn-submit"
-                    disabled={busy || !agreed}
+                    className="gf-btn-primary"
+                    disabled={busy}
                   >
-                    <Send size={16} />
-                    {busy ? "Đang gửi hồ sơ..." : "Xác nhận & Gửi thông tin cho HR"}
+                    {busy ? "Đang gửi..." : "Gửi"}
                   </button>
                 )}
               </div>
+
+              <button
+                type="button"
+                className="gf-btn-clear"
+                onClick={handleClearForm}
+              >
+                Xóa hết câu trả lời
+              </button>
+            </div>
+
+            {/* Google Forms Progress Bar */}
+            <div className="gf-progress-row">
+              <div className="gf-progress-track">
+                <div
+                  className="gf-progress-fill"
+                  style={{ width: `${(currentStep / 3) * 100}%` }}
+                />
+              </div>
+              <span>Trang {currentStep} trong 3</span>
             </div>
           </div>
         </form>
+
+        {/* Google Forms Signature Footer */}
+        <footer className="gf-footer">
+          <div className="gf-footer-warning">
+            Không bao giờ gửi mật khẩu qua Google Biểu mẫu.
+          </div>
+          <div className="gf-footer-links">
+            Nội dung này không phải do Google tạo ra hay xác nhận.
+            <a href="#report">Báo cáo lạm dụng</a> -
+            <a href="#terms">Điều khoản dịch vụ</a> -
+            <a href="#privacy">Chính sách quyền riêng tư</a>
+          </div>
+          <div className="gf-brand-watermark">
+            <span className="gf-google-text">Google</span> Biểu mẫu
+          </div>
+        </footer>
       </main>
+
+      {/* Discreet Floating Helper for Demo Data & Token */}
+      <div className="gf-floating-helper">
+        <button
+          type="button"
+          className="gf-floating-trigger"
+          onClick={() => setShowHelper(!showHelper)}
+        >
+          <SlidersHorizontal size={14} />
+          <span>{isDemoMode ? "Tùy chọn bản xem trước" : "Token Options"}</span>
+        </button>
+
+        {showHelper && (
+          <div className="gf-floating-menu">
+            <div className="gf-floating-header">Tùy chọn bản xem trước</div>
+            <button
+              type="button"
+              className="gf-floating-item"
+              onClick={() => {
+                setAnswers(DEMO_DATA);
+                setErrors({});
+                setShowHelper(false);
+              }}
+            >
+              <RotateCcw size={14} /> Nạp dữ liệu mẫu
+            </button>
+            <button
+              type="button"
+              className="gf-floating-item"
+              onClick={() => {
+                setAnswers({});
+                setErrors({});
+                setShowHelper(false);
+              }}
+            >
+              <Trash2 size={14} /> Làm trống biểu mẫu
+            </button>
+            <div className="gf-floating-divider" />
+            <div className="gf-floating-header">Nhập Token cá nhân (HR cấp)</div>
+            <div className="gf-floating-token-row">
+              <input
+                type="text"
+                className="gf-floating-input"
+                placeholder="Dán mã 64 hex..."
+                value={manualToken}
+                onChange={(e) => setManualToken(e.target.value.trim())}
+              />
+              <button
+                type="button"
+                className="gf-floating-token-btn"
+                disabled={!/^[a-f0-9]{64}$/.test(manualToken)}
+                onClick={() => {
+                  sessionStorage.setItem("vcs_eq_token", manualToken);
+                  setToken(manualToken);
+                  setShowHelper(false);
+                }}
+              >
+                Tải
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export const tests: Module = {
   singular: "bài test",
   prefix: "BT",
   description: "Quản lý nội dung bài test theo vị trí tuyển dụng và phiên bản.",
-  columns: ["code", "name", "positionIds", "version", "status", "fileId"],
+  columns: ["code", "name", "positionIds", "version", "status"],
   states: ["Đang sử dụng", "Ngừng sử dụng"],
   fields: [
     f("name", "Tên bài test", { required: true }),

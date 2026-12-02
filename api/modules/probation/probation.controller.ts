@@ -12,6 +12,7 @@ import { lockOnboarding } from "../handover/handover.service.js";
 import { createResponseLink, responseTokenSchema } from "../responses/response-token.js";
 import { sendMail } from "../mail/mail.service.js";
 import { fail } from "../../utils/http-error.js";
+import { ownsOnboardingEvaluation } from "./evaluation-options.js";
 import {
   probationReportSchema,
   probationTemplateEvaluationSchema,
@@ -29,6 +30,7 @@ import {
   vietnamToday,
   projectRecord,
   publicProbation,
+  isAcceptedOffer,
   type RecordItem,
 } from "../../shared/domain.js";
 import {
@@ -38,7 +40,7 @@ import {
   validateProbationToken,
 } from "./probation.service.js";
 const version = z.number().int().positive();
-async function employeeInfo(
+export async function employeeInfo(
   record: RecordItem,
   conn: Pick<PoolConnection, "execute"> = pool,
 ) {
@@ -46,27 +48,36 @@ async function employeeInfo(
     "SELECT * FROM records WHERE id=? AND module='candidates'",
     [record.data.candidateId || ""],
   );
-  const [offers] = await conn.execute<any[]>(
-    "SELECT * FROM records WHERE id=? AND module='offers'",
-    [record.data.acceptedOfferId || ""],
-  );
+  const [offers] = record.data.acceptedOfferId
+    ? await conn.execute<any[]>(
+        "SELECT * FROM records WHERE id=? AND module='offers'",
+        [record.data.acceptedOfferId],
+      )
+    : await conn.execute<any[]>(
+        "SELECT * FROM records WHERE module='offers' AND JSON_UNQUOTE(JSON_EXTRACT(data,'$.candidateId'))=?",
+        [record.data.candidateId || ""],
+      );
   const candidate = candidates.length ? toRecord(candidates[0]).data || {} : {};
-  const offer = offers.length ? toRecord(offers[0]).data || {} : {};
+  const acceptedOffers = offers.map(toRecord).filter(isAcceptedOffer);
+  const linkedOffer = record.data.acceptedOfferId
+    ? offers.map(toRecord).find(item => item.id === record.data.acceptedOfferId)
+    : acceptedOffers.length === 1 ? acceptedOffers[0] : undefined;
+  const offer = linkedOffer?.data || {};
   const [dossiers] = await conn.execute<any[]>(
     "SELECT * FROM records WHERE module='employeeFiles' AND JSON_UNQUOTE(JSON_EXTRACT(data,'$.candidateId'))=?",
     [record.data.candidateId || ""],
   );
   const dossier = dossiers
     .map(toRecord)
-    .find((item) => item.data?.acceptedOfferId === record.data.acceptedOfferId)?.data;
+    .find((item) => linkedOffer && item.data?.acceptedOfferId === linkedOffer.id)?.data;
   return {
     name: record.data.name,
     birthDate: dossier?.birthDate || candidate.birthDate || "",
     position: record.data.position,
     department: record.data.department,
     probationMonths: offer.probationMonths,
-    probationStart: offer.probationStart || offer.startDate,
-    probationEnd: probationCurrentDue(probationDueDate(offer), record.data),
+    probationStart: offer.probationStart || offer.startDate || record.data.startDate,
+    probationEnd: probationCurrentDue(probationDueDate(offer) || record.data.probationDueOn || "", record.data),
     probationSalary: offer.probationSalary,
     manager: record.data.managerName || record.data.manager || offer.managerName || "",
   };
@@ -79,7 +90,11 @@ export async function probationEmployeeInfo(req: Request, res: Response) {
   if (record.module !== "onboarding") throw fail("Không tìm thấy kế hoạch.", 404);
   check(r, "onboarding", "view", record);
   res.setHeader("Cache-Control", "private, no-store");
-  res.json(record.data.probationEvaluation?.employeeInfo || (await employeeInfo(record)));
+  const info = await employeeInfo(record);
+  const snapshot = record.data.probationEvaluation?.employeeInfo || {};
+  res.json(Object.fromEntries(Object.entries(info).map(([key, value]) => [
+    key, snapshot[key] === "" || snapshot[key] == null ? value : snapshot[key],
+  ])));
 }
 async function internalRecord(req: Request, roles: string[]) {
   const r = req as AuthRequest;
@@ -88,6 +103,8 @@ async function internalRecord(req: Request, roles: string[]) {
   const record = await getRecord(String(req.params.id));
   if (record.module !== "onboarding") throw fail("Không tìm thấy kế hoạch.", 404);
   check(r, "onboarding", "edit", record);
+  if (r.user.role === "DEPT_MANAGER" && !ownsOnboardingEvaluation(record, r.user))
+    throw fail("Ứng viên không thuộc phạm vi đánh giá của bạn.", 403);
   return record;
 }
 async function audit(
@@ -123,6 +140,32 @@ async function save(
     "UPDATE onboarding SET data=?,status=?,version=version+1 WHERE id=?",
     [JSON.stringify(data), status, record.id],
   );
+}
+export async function deleteProbationEvaluation(req: Request, res: Response) {
+  const initial = await internalRecord(req, ["HR", "ADMIN"]);
+  const body = z.object({ version }).strict().parse(req.body);
+  await transaction(async conn => {
+    const record = await lockOnboarding(conn, initial);
+    check(req as AuthRequest, "onboarding", "edit", record);
+    if (record.version !== body.version) throw fail("Đánh giá đã thay đổi. Vui lòng tải lại.", 409);
+    assertProbationOpen(record);
+    const data = { ...record.data };
+    const removed = {
+      draft: data.probationEvaluationDraft || null,
+      evaluation: data.probationEvaluation || null,
+      hrAssessment: data.probationHrAssessment || null,
+      hrDraft: data.probationHrAssessmentDraft || null,
+    };
+    if (!removed.draft && !removed.evaluation && !removed.hrAssessment && !removed.hrDraft)
+      throw fail("Chưa có đánh giá để xóa.", 409);
+    delete data.probationEvaluationDraft;
+    delete data.probationEvaluation;
+    delete data.probationHrAssessment;
+    delete data.probationHrAssessmentDraft;
+    await save(conn, record, data);
+    await audit(conn, req, record.id, "delete_probation_evaluation", removed);
+  });
+  res.json(projectRecord(await getRecord(initial.id)));
 }
 export async function requestProbationReport(req: Request, res: Response) {
   const initial = await internalRecord(req, ["HR", "ADMIN"]);
@@ -248,7 +291,8 @@ export async function saveProbationDraft(req: Request, res: Response) {
   await transaction(async (conn) => {
     const record = await lockOnboarding(conn, initial);
     check(req as AuthRequest, "onboarding", "edit", record);
-    assertProbationOpen(record);
+    if (record.status !== "Đang hội nhập" || record.data.probationDecision)
+      throw fail("Kế hoạch đã kết thúc hoặc đã có quyết định thử việc.", 409);
     if (record.version !== body.version) throw fail("Kế hoạch đã thay đổi.", 409);
     if (record.data.probationEvaluation)
       throw fail("Đánh giá đã gửi HR, không thể sửa.", 409);
@@ -256,6 +300,7 @@ export async function saveProbationDraft(req: Request, res: Response) {
       ...record.data,
       probationEvaluationDraft: {
         ...body.data,
+        employeeInfo: await employeeInfo(record, conn),
         by: (req as AuthRequest).user.name,
         at: new Date().toISOString(),
       },
@@ -280,27 +325,23 @@ export async function evaluateProbation(req: Request, res: Response) {
     if (record.version !== body.version) throw fail("Kế hoạch đã thay đổi.", 409);
     if (record.data.probationEvaluation)
       throw fail("Đánh giá đã gửi HR, không thể sửa.", 409);
-    await assertProbationReady(conn, record);
-    const [offers] = await conn.execute<any[]>(
-      "SELECT * FROM records WHERE id=? AND module='offers'",
-      [record.data.acceptedOfferId],
-    );
-    if (!offers.length) throw fail("Không tìm thấy offer.", 404);
-    const due = probationCurrentDue(
-      probationDueDate(toRecord(offers[0]).data),
-      record.data,
-    );
-    if (!due || due > vietnamToday())
-      throw fail(
-        "Chưa đến ngày kết thúc thử việc theo offer; chưa thể đánh giá cuối kỳ.",
+    // The full onboarding sheet can be sent for HR review before onboarding is
+    // complete. The legacy end-of-probation form keeps its original prerequisites.
+    if (!("formVersion" in body.data)) {
+      await assertProbationReady(conn, record);
+      const [offers] = await conn.execute<any[]>(
+        "SELECT * FROM records WHERE id=? AND module='offers'",
+        [record.data.acceptedOfferId],
       );
-    if (!record.data.probationReports?.length)
-      throw fail("Cần ít nhất một báo cáo từ nhân viên hoặc HR ghi nhận hỗ trợ.");
-    if (
-      record.data.probationReports.length <=
-      (record.data.probationExtensions?.at(-1)?.reportCount ?? 0)
-    )
-      throw fail("Cần báo cáo mới trong đợt gia hạn trước khi đánh giá lại.");
+      if (!offers.length) throw fail("Không tìm thấy offer.", 404);
+      const due = probationCurrentDue(probationDueDate(toRecord(offers[0]).data), record.data);
+      if (!due || due > vietnamToday())
+        throw fail("Chưa đến ngày kết thúc thử việc theo offer; chưa thể đánh giá cuối kỳ.");
+      if (!record.data.probationReports?.length)
+        throw fail("Cần ít nhất một báo cáo từ nhân viên hoặc HR ghi nhận hỗ trợ.");
+      if (record.data.probationReports.length <= (record.data.probationExtensions?.at(-1)?.reportCount ?? 0))
+        throw fail("Cần báo cáo mới trong đợt gia hạn trước khi đánh giá lại.");
+    }
     const evaluation = {
       ...body.data,
       ...("formVersion" in body.data
@@ -312,7 +353,7 @@ export async function evaluateProbation(req: Request, res: Response) {
           : body.data.score0 + body.data.score1 + body.data.score2 + body.data.score3,
       by: (req as AuthRequest).user.name,
       at: new Date().toISOString(),
-      reportCount: record.data.probationReports.length,
+      reportCount: record.data.probationReports?.length ?? 0,
       version: record.version + 1,
     };
     const data = { ...record.data, probationEvaluation: evaluation };
@@ -325,6 +366,34 @@ export async function evaluateProbation(req: Request, res: Response) {
   });
   res.json(projectRecord(await getRecord(initial.id)));
 }
+async function writeProbationHrAssessment(
+  conn: PoolConnection, req: Request, record: RecordItem,
+  input: z.infer<typeof probationTemplateHrSchema> | z.infer<typeof probationHrAssessmentSchema>,
+) {
+  const assessment = {
+    ...input,
+    by: (req as AuthRequest).user.name,
+    at: new Date().toISOString(),
+    ...("formVersion" in input ? {} : { total: input.score0 + input.score1 + input.score2 + input.score3 }),
+    reportCount: record.data.probationReports?.length ?? 0,
+    departmentEvaluatedAt: record.data.probationEvaluation.at,
+    departmentEvaluationVersion: record.data.probationEvaluation.version ?? 0,
+  };
+  const data: Record<string, any> = { ...record.data, probationHrAssessment: assessment };
+  delete data.probationHrAssessmentDraft;
+  await save(conn, record, data);
+  await audit(conn, req, record.id, "assess_probation_hr", { assessment });
+}
+
+export async function saveProbationHr(req: Request, res: Response) {
+  return assessProbationHr(req, res);
+}
+
+export async function saveProbationHrDraft(req: Request, _res: Response) {
+  await internalRecord(req, ["HR", "ADMIN"]);
+  throw fail("Chỉ Trưởng phòng được lưu nháp phiếu đánh giá. HR cần lưu kết luận hoàn chỉnh.", 409);
+}
+
 export async function assessProbationHr(req: Request, res: Response) {
   const initial = await internalRecord(req, ["HR", "ADMIN"]);
   const body = z
@@ -339,36 +408,21 @@ export async function assessProbationHr(req: Request, res: Response) {
     check(req as AuthRequest, "onboarding", "edit", record);
     assertProbationOpen(record);
     if (record.version !== body.version) throw fail("Kế hoạch đã thay đổi.", 409);
-    await assertProbationReady(conn, record);
-    const [offers] = await conn.execute<any[]>(
-      "SELECT * FROM records WHERE id=? AND module='offers'",
-      [record.data.acceptedOfferId],
-    );
-    if (!offers.length) throw fail("Không tìm thấy offer.", 404);
-    const due = probationCurrentDue(
-      probationDueDate(toRecord(offers[0]).data),
-      record.data,
-    );
-    if (!due || due > vietnamToday())
-      throw fail("Chưa đến ngày kết thúc thử việc theo offer.");
     if (!probationEvaluationCurrent(record.data) || !record.data.probationEvaluation.at)
-      throw fail("Cần đánh giá phòng ban còn hiệu lực trước đánh giá HR.");
-    const assessment = {
-      ...body.data,
-      by: (req as AuthRequest).user.name,
-      at: new Date().toISOString(),
-      ...("formVersion" in body.data
-        ? {}
-        : {
-            total:
-              body.data.score0 + body.data.score1 + body.data.score2 + body.data.score3,
-          }),
-      reportCount: record.data.probationReports.length,
-      departmentEvaluatedAt: record.data.probationEvaluation.at,
-      departmentEvaluationVersion: record.data.probationEvaluation.version ?? 0,
-    };
-    await save(conn, record, { ...record.data, probationHrAssessment: assessment });
-    await audit(conn, req, record.id, "assess_probation_hr", { assessment });
+      throw fail("Cần Trưởng phòng gửi phiếu đánh giá còn hiệu lực trước khi HR kết luận.");
+    // HR can review a submitted full onboarding sheet before probation ends;
+    // completing the probation decision still checks readiness and the due date.
+    if (record.data.probationEvaluation.formVersion !== 2) {
+      const [offers] = await conn.execute<any[]>(
+        "SELECT * FROM records WHERE id=? AND module='offers'",
+        [record.data.acceptedOfferId],
+      );
+      if (!offers.length) throw fail("Không tìm thấy offer.", 404);
+      const due = probationCurrentDue(probationDueDate(toRecord(offers[0]).data), record.data);
+      if (!due || due > vietnamToday())
+        throw fail("Chưa đến ngày kết thúc thử việc theo offer.");
+    }
+    await writeProbationHrAssessment(conn, req, record, body.data);
   });
   res.json(projectRecord(await getRecord(initial.id)));
 }
@@ -436,7 +490,7 @@ export async function decideProbation(req: Request, res: Response) {
         previousDue: due,
         evaluation: record.data.probationEvaluation,
         hrAssessment: record.data.probationHrAssessment,
-        reportCount: record.data.probationReports.length,
+        reportCount: record.data.probationReports?.length ?? 0,
       };
       const data = {
         ...record.data,
@@ -445,10 +499,11 @@ export async function decideProbation(req: Request, res: Response) {
       };
       delete data.probationEvaluation;
       delete data.probationHrAssessment;
+      delete data.probationHrAssessmentDraft;
       await save(conn, record, data);
       await setCandidateStatus(conn, record.data.candidateId, candidateStatuses.extended);
       await audit(conn, req, record.id, "extend_probation", { extension });
-      await notify(conn, record, "Đã ghi nhận gia hạn thử việc");
+      await notify(conn, record, "Đã ghi nhận gia hạn thời gian hội nhập");
       return;
     }
     const data = { ...record.data, probationDecision: decision };

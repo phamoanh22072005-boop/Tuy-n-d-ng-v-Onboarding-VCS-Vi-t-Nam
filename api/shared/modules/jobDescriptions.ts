@@ -22,7 +22,7 @@ export const jobDescriptions: Module = {
     f("authority", "Quyền hạn và báo cáo", { type: "textarea" }),
     f("benefits", "Lương, thưởng và phúc lợi", { type: "textarea" }),
     f("treatment", "Đãi ngộ", { type: "textarea" }),
-    f("workingHours", "Thời gian làm việc"),
+    f("workingHours", "Thời gian làm việc", { readOnly: true }),
     ...criteria,
   ],
 };

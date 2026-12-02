@@ -38,8 +38,9 @@ const table = (rows: string[]) =>
   `<table class="details"><tbody>${rows.join("")}</tbody></table>`;
 const signatures = (
   labels = ["Người lập báo cáo", "Trưởng phòng phụ trách", "Ban lãnh đạo (nếu cần)"],
+  alignRight = false,
 ) =>
-  `<div class="signatures">${labels.map((label) => `<div><b>${escapeHtml(label)}</b><p>(Ký, ghi rõ họ tên)</p><div class="signature-space"></div></div>`).join("")}</div>`;
+  `<div class="signatures"${alignRight ? ' style="justify-content:flex-end"' : ""}>${labels.map((label) => `<div${alignRight ? ' style="flex:0 0 45%"' : ""}><b>${escapeHtml(label)}</b><p>(Ký, ghi rõ họ tên)</p><div class="signature-space"></div></div>`).join("")}</div>`;
 function header(code: string) {
   return `<header><div><b>CÔNG TY CỔ PHẦN CÔNG NGHỆ<br>VCS VIỆT NAM</b><p>${escapeHtml(code)}</p></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập - Tự do - Hạnh phúc</b><p>Hà Nội, ngày ${new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</p></div></header>`;
 }
@@ -68,10 +69,10 @@ function document(
 }
 export function planPrintDocument(
   record: RecordItem,
-  records: RecordItem[],
+  records: RecordItem[] = [],
 ): PrintDocument {
   const data = record.data;
-  const proposal = records.find(
+  const proposal = (records || []).find(
     (r) => r.module === "proposals" && r.id === data.proposalId,
   );
   const content = `<p class="center">Lập trên cơ sở đề xuất tuyển dụng đã được chấp nhận</p><p class="status">${value(record.code)} · Trạng thái: ${value(record.status)}</p>
@@ -161,7 +162,7 @@ export function offerPrintDocument(record: RecordItem): PrintDocument {
       row("Thời gian làm việc", "Thứ 2–Thứ 6: 08:00–17:30\nThứ 7: 08:00–12:00"),
       row("Người quản lý trực tiếp", value(data.managerName || data.manager)),
     ])}<h2>Chuẩn bị cho ngày nhận việc</h2><p>Vui lòng chuẩn bị bản sao CCCD, sơ yếu lý lịch, bằng cấp và các hồ sơ theo hướng dẫn của Nhân sự. Bộ phận Nhân sự đón tiếp bạn tại sảnh công ty lúc 08:30 ngày ${d(data.startDate)} để làm thủ tục hội nhập.</p>
-    <p>Liên hệ: Lê Thị Mỹ Hương – Phụ trách tuyển dụng\nSố điện thoại: 088 269 2705</p><p>Chúng tôi mong được chào đón bạn tại VCS Việt Nam.\nTrân trọng!</p>${signatures(["Giám đốc"])}`;
+    <p>Liên hệ: Lê Thị Mỹ Hương – Phụ trách tuyển dụng\nSố điện thoại: 088 269 2705</p><p>Chúng tôi mong được chào đón bạn tại VCS Việt Nam.\nTrân trọng!</p>${signatures(["Giám đốc"], true)}`;
   return document("THƯ MỜI NHẬN VIỆC", "BM-TDNS-03", content, "portrait");
 }
 function funnelTable(

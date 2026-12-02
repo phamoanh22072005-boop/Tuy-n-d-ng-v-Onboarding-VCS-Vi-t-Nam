@@ -75,7 +75,7 @@ test("template export contains weighted criteria, complete narratives, HR disagr
   } as any);
   const serialized = JSON.stringify(rows);
   for (const expected of [
-    "Gia hạn thử việc",
+    "Gia hạn thời gian hội nhập",
     "Work reason",
     "Skills reason",
     "HR comments",

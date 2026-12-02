@@ -1,5 +1,14 @@
 import type { Data, RecordItem } from "../types/index.js";
 import { isAcceptedOffer } from "./offer.js";
+import { vietnamToday } from "./probation.js";
+
+export const workingHours = "08:00–17:30 các ngày trong tuần";
+
+export function jobStatus(status: string, endDate: unknown, today = vietnamToday()) {
+  return status === "Đang đăng tuyển" && typeof endDate === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(endDate) && endDate < today
+    ? "Đã đóng" : status;
+}
 
 /** Draft content copied from a selected JD; HR can edit before publishing. */
 export function jobDraftFromDescription(jd: Data): Data {
@@ -22,7 +31,7 @@ export function jobDraftFromDescription(jd: Data): Data {
       .join("\n"),
     requirements,
     benefits: [jd.benefits, jd.treatment].filter(Boolean).join("\n"),
-    workingHours: jd.workingHours || "",
+    workingHours,
   };
 }
 

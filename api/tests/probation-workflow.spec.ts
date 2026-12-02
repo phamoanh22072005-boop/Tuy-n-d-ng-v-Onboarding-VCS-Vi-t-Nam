@@ -103,7 +103,7 @@ test("employee reports, due-date evaluation and immutable official/termination d
       [
         JSON.stringify(
           Object.fromEntries(
-            [4, 5, 6, 7, 8, 9, 10, 11].map((i) => [
+            [5, 6].map((i) => [
               i,
               {
                 fileId: `test-fixture-${i}`,
@@ -120,7 +120,7 @@ test("employee reports, due-date evaluation and immutable official/termination d
     const plan = await create("onboarding", {
       planName: "QA Probation Plan",
       candidateId: candidate.id,
-      manager: "QA Mentor",
+      manager: department === "Phòng Công nghệ" ? "manager" : "Outside mentor",
       startDate: "2026-01-01",
       task0: true,
       task2: true,
@@ -217,7 +217,7 @@ test("employee reports, due-date evaluation and immutable official/termination d
             data: {
               candidateId: official.candidate.id,
               planName: "QA Probation Plan",
-              manager: "QA",
+              manager: "manager",
               startDate: "2026-01-01",
               task0: true,
               task1: true,
@@ -281,7 +281,7 @@ test("employee reports, due-date evaluation and immutable official/termination d
     await expect
       .poll(() => page.locator("body").evaluate((el) => el.scrollWidth))
       .toBe(390);
-    await page.screenshot({ path: "docs/probation-report-mobile.png", fullPage: true });
+    await page.screenshot({ path: test.info().outputPath("probation-report-mobile.png"), fullPage: true });
     await page.setViewportSize({ width: 1280, height: 900 });
     expect(
       (
@@ -305,12 +305,12 @@ test("employee reports, due-date evaluation and immutable official/termination d
     ]);
     // Verify readiness uses current documents/activities, not merely earlier receipts.
     await query(
-      "UPDATE employee_files SET data=JSON_SET(data,'$.employeeDocuments.\"4\".status','revision') WHERE id=?",
+      "UPDATE employee_files SET data=JSON_REMOVE(data,'$.employeeDocuments.\"5\".fileId') WHERE id=?",
       [official.file.id],
     );
     expect((await action(plan.id, "evaluate", { data: evaluation })).status()).toBe(400);
     await query(
-      "UPDATE employee_files SET data=JSON_SET(data,'$.employeeDocuments.\"4\".status','approved') WHERE id=?",
+      "UPDATE employee_files SET data=JSON_SET(data,'$.employeeDocuments.\"5\".fileId','test-fixture-5') WHERE id=?",
       [official.file.id],
     );
     await query("UPDATE onboarding SET data=JSON_SET(data,'$.task2',false) WHERE id=?", [
@@ -392,7 +392,7 @@ test("employee reports, due-date evaluation and immutable official/termination d
         data: {
           candidateId: official.candidate.id,
           planName: "QA Probation Plan",
-          manager: "QA",
+          manager: "manager",
           startDate: "2026-01-01",
           task0: true,
           task2: true,
@@ -405,31 +405,15 @@ test("employee reports, due-date evaluation and immutable official/termination d
       },
     });
     expect(edit.status(), await edit.text()).toBe(200);
-    expect((await edit.json()).data.probationReports).toHaveLength(2);
+    expect((await edit.json()).data.probationReports).toHaveLength(1);
     expect((await getPlan(plan.id)).data.probationHrAssessment.by).not.toBe("Forged");
     expect(
       (await client.post("/api/public/probation-report", { data: { token } })).status(),
     ).toBe(200);
-    // HR decision via UI must require confirmation and reason.
+    // HR assessment uses the dedicated conclusion screen; decisions remain guarded by the API.
     await login("hr", browser);
-    await page.goto("/onboarding");
+    await page.goto("/onboardingEvaluations");
     await page.getByRole("button", { name: `Xem ${plan.code}`, exact: true }).click();
-    const hrForm = page.locator("form").filter({
-      has: page.getByRole("heading", { name: "Đánh giá độc lập của HR", exact: true }),
-    });
-    await hrForm
-      .getByLabel("Điểm mạnh / kết quả đạt được")
-      .fill("Nhận xét độc lập từ HR");
-    await hrForm.getByRole("button", { name: "Lưu đánh giá HR", exact: true }).click();
-    await expect(
-      page.getByText("Điểm mạnh: Nhận xét độc lập từ HR", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Quyết định của HR", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Ghi nhận quyết định thử việc", exact: true }),
-    ).toBeDisabled();
     await expect(page.getByText("Build module ? 60%", { exact: true })).toBeVisible();
     const downloadPromise = page.waitForEvent("download");
     await page
@@ -446,20 +430,24 @@ test("employee reports, due-date evaluation and immutable official/termination d
     expect(csv).toContain("Build module");
     expect(csv).toContain('"80"');
     expect(csv).not.toContain(token);
-    await page.getByLabel("Căn cứ quyết định", { exact: true }).fill(decision.reason);
-    await page.getByLabel("Ngày hiệu lực quyết định", { exact: true }).fill(today);
-    await page
-      .getByRole("checkbox", {
-        name: "Tôi đã kiểm tra đánh giá, hồ sơ và căn cứ quyết định. Quyết định sẽ khóa kết quả thử việc.",
-        exact: true,
-      })
-      .check();
-    await page
-      .getByRole("button", { name: "Ghi nhận quyết định thử việc", exact: true })
-      .click();
-    await expect(
-      page.getByRole("heading", { name: "Quyết định đã ghi nhận", exact: true }),
-    ).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Kết luận", exact: true }).click();
+    const hrForm = page.getByRole("form", { name: "Đánh giá của phòng Nhân sự", exact: true });
+    const choose = async (label: string, option: string) => {
+      await hrForm.getByRole("button", { name: label, exact: true }).click();
+      await page.getByRole("listbox", { name: label, exact: true }).getByRole("option", { name: option, exact: true }).click();
+    };
+    await choose("Kết quả công việc", "Đồng ý với đánh giá của đơn vị");
+    await choose("Đánh giá năng lực", "Đồng ý");
+    await choose("Đề xuất của bộ phận Nhân sự", "Ký hợp đồng chính thức");
+    await hrForm.getByLabel("Nhận xét của bộ phận Nhân sự", { exact: true }).fill("Nhận xét độc lập từ HR");
+    const saved = page.waitForResponse(response => response.url().endsWith("/probation/hr-assess") && response.request().method() === "POST");
+    await hrForm.getByRole("button", { name: "Lưu đánh giá HR", exact: true }).click();
+    expect((await saved).status()).toBe(200);
+    expect((await getPlan(plan.id)).data.probationHrAssessment.comments).toBe("Nhận xét độc lập từ HR");
+    expect((await action(plan.id, "decide", { data: { ...decision, reason: "" } })).status()).toBe(400);
+    expect((await action(plan.id, "decide", { data: { ...decision, confirmed: false } })).status()).toBe(400);
+    const decided = await action(plan.id, "decide", { data: decision });
+    expect(decided.status(), await decided.text()).toBe(200);
     plan = await getPlan(plan.id);
     expect(plan.status).toBe("Kết thúc hội nhập");
     expect(plan.data.probationDecision.outcome).toBe("official");
@@ -486,7 +474,8 @@ test("employee reports, due-date evaluation and immutable official/termination d
       await client.get(`/api/records/onboarding/${plan.id}/history`)
     ).json();
     expect(history.some((h: any) => h.action === "decide_probation")).toBe(true);
-    const notifications = await (await client.get("/api/notifications")).json();
+    // Workflow events are stored even though the bell only lists new application alerts.
+    const notifications = await query<any[]>("SELECT record_id,title FROM notifications WHERE record_id=?", [plan.id]);
     expect(
       notifications.some(
         (n: any) => n.record_id === plan.id && n.title.includes("nhân viên chính thức"),
@@ -496,7 +485,7 @@ test("employee reports, due-date evaluation and immutable official/termination d
     const duplicate = await create("onboarding", {
       planName: "QA Duplicate Plan",
       candidateId: official.candidate.id,
-      manager: "QA",
+      manager: "manager",
       startDate: "2026-01-01",
       task0: true,
       task2: true,
@@ -549,9 +538,7 @@ test("employee reports, due-date evaluation and immutable official/termination d
       ).status(),
     ).toBe(200);
     await page.reload();
-    await page
-      .getByRole("button", { name: `Xem ${failed.plan.code}`, exact: true })
-      .click();
+    // Reload restores the manager's open assessment from the URL.
     await expect(
       page.getByRole("heading", { name: "Kết quả phòng ban", exact: true }),
     ).toBeVisible();

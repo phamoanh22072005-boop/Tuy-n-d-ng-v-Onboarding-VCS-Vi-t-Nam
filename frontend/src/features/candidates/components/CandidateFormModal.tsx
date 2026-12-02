@@ -20,6 +20,7 @@ import {
   User,
   BookOpen,
   Share2,
+  CalendarDays,
 } from "lucide-react";
 import { api } from "../../../lib/api";
 import { useToast } from "../../../stores/toast.store";
@@ -380,12 +381,20 @@ export function CandidateFormModal({
                         <label>
                           Ngày sinh <span className="req">*</span>
                         </label>
-                        <input
-                          type="date"
-                          value={birthDate}
-                          onChange={(e) => setBirthDate(e.target.value)}
-                          required
-                        />
+                        <div className="input-with-icon">
+                          <CalendarDays size={14} className="field-icon" />
+                          <input
+                            type="date"
+                            value={birthDate}
+                            onChange={(e) => setBirthDate(e.target.value)}
+                            onClick={(e) => {
+                              try {
+                                e.currentTarget.showPicker?.();
+                              } catch {}
+                            }}
+                            required
+                          />
+                        </div>
                       </div>
                     </div>
 

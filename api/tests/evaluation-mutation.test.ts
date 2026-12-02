@@ -109,7 +109,7 @@ for (const mode of ["create", "update"] as const) {
           )
             return [[sql.includes("module='candidates'") ? candidate : interview]];
           if (sql.startsWith("SELECT id FROM records WHERE module='offers'")) return [[]];
-          if (sql === "SELECT name,data FROM users WHERE email=?")
+          if (sql.startsWith("SELECT name,data,role FROM users"))
             return [[{ name: "Interviewer", data: {} }]];
           if (sql === "SELECT id FROM users WHERE role='HR' AND active=TRUE")
             return [[{ id: 2 }]];

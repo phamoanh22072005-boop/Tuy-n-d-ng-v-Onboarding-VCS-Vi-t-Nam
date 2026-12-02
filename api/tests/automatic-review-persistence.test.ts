@@ -8,7 +8,8 @@ import { pool } from "../database/mysql.js";
 import { automaticallyReviewApplication } from "../modules/ai/automatic-application-review.js";
 
 test("automatic save locks JD and conditionally saves candidate; source conflicts finish after transaction", async () => {
-  const prior = [process.env.TYPESAFE_ENABLED, process.env.TYPESAFE_API_KEY];
+  const prior = [process.env.TYPESAFE_ENABLED, process.env.TYPESAFE_API_KEY, process.env.GEMINI_ENABLED];
+  process.env.GEMINI_ENABLED = "false";
   process.env.TYPESAFE_ENABLED = "true";
   process.env.TYPESAFE_API_KEY = "mock";
   let conflict = "none";
@@ -153,7 +154,8 @@ test("automatic save locks JD and conditionally saves candidate; source conflict
           candidate.data.aiReview.items[0].fitRubric,
           "professional-requirement-v1",
         );
-        assert.match(candidate.data.aiReview.items[0].comment, /một phần.*Three years/);
+        assert.equal(candidate.data.aiReview.items[0].commentVersion, "unavailable");
+        assert.match(candidate.data.aiReview.items[0].comment, /Chưa tạo được nhận xét chi tiết từ CV/);
         assert.equal(queue.logs.at(-1).stage, "save");
       } else {
         assert.equal(queue.status, "skipped");
@@ -172,7 +174,7 @@ test("automatic save locks JD and conditionally saves candidate; source conflict
     syncBuiltinESMExports();
     extract.mock.restore();
     fetchMock.mock.restore();
-    for (const [i, key] of ["TYPESAFE_ENABLED", "TYPESAFE_API_KEY"].entries()) {
+    for (const [i, key] of ["TYPESAFE_ENABLED", "TYPESAFE_API_KEY", "GEMINI_ENABLED"].entries()) {
       if (prior[i] === undefined) delete process.env[key];
       else process.env[key] = prior[i];
     }

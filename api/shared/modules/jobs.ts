@@ -30,7 +30,7 @@ export const jobs: Module = {
     }),
     f("benefits", "Quyền lợi", { type: "textarea", required: true }),
     f("salary", "Mức lương hiển thị"),
-    f("workingHours", "Thời gian làm việc"),
+    f("workingHours", "Thời gian làm việc", { readOnly: true }),
     f("endDate", "Hạn nộp hồ sơ", { type: "date", required: true }),
   ],
 };

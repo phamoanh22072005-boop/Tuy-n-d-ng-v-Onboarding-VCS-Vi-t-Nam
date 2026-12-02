@@ -1,4 +1,5 @@
 import type { RecordItem } from "../../../shared/domain";
+import { normalizeSearch } from "../../../lib/search";
 import { defaultJobSkills } from "../../careers/lib/skills";
 import { screeningRecommendation } from "../../../shared/policies/ai-screening";
 import type {
@@ -269,6 +270,19 @@ export function getAiReviewStatus(record: RecordItem) {
   };
 }
 
+export const candidateStatusGroups = [
+  { value: "group:screening", label: "Chờ sàng lọc CV", statuses: PIPELINE_STAGES[0].statuses },
+  { value: "group:interviewing", label: "Đang phỏng vấn", statuses: PIPELINE_STAGES[1].statuses },
+  { value: "group:onboarding", label: "Offer & Hội nhập", statuses: [...PIPELINE_STAGES[2].statuses, ...PIPELINE_STAGES[3].statuses] },
+];
+
+export function candidateFitScore(record: RecordItem): number | null {
+  const value = record.data.fit;
+  if ((typeof value !== "number" && typeof value !== "string") || String(value).trim() === "") return null;
+  const score = Number(value);
+  return Number.isFinite(score) && score >= 0 && score <= 100 ? score : null;
+}
+
 export function calculateCandidateStats(candidates: RecordItem[]): CandidateStats {
   let pendingScreening = 0;
   let interviewing = 0;
@@ -333,31 +347,17 @@ export function filterAndSortCandidates(
   let result = candidates.filter((r) => {
     // 1. Search text
     if (filters.search) {
-      const q = filters.search.toLowerCase().trim();
-      const code = (r.code || "").toLowerCase();
-      const name = (r.data.name || "").toLowerCase();
-      const email = (r.data.email || "").toLowerCase();
-      const phone = (r.data.phone || "").toLowerCase();
-      const school = (r.data.school || "").toLowerCase();
-      const specialty = (r.data.specialty || "").toLowerCase();
-      const position = (r.data.position || "").toLowerCase();
-      const skills = getCandidateSkills(r).join(" ").toLowerCase();
-
-      const matched =
-        code.includes(q) ||
-        name.includes(q) ||
-        email.includes(q) ||
-        phone.includes(q) ||
-        school.includes(q) ||
-        specialty.includes(q) ||
-        position.includes(q) ||
-        skills.includes(q);
-
-      if (!matched) return false;
+      const tokens = normalizeSearch(filters.search).split(" ").filter(Boolean);
+      const searchable = normalizeSearch([
+        r.code, r.data.name, r.data.email, r.data.phone, r.data.school,
+        r.data.specialty, r.data.position, r.data.department, ...getCandidateSkills(r),
+      ].join(" "));
+      if (!tokens.every(token => searchable.includes(token))) return false;
     }
 
     // 2. Status
-    if (filters.status !== "all" && r.status !== filters.status) {
+    const statusGroup = candidateStatusGroups.find(group => group.value === filters.status);
+    if (filters.status !== "all" && !(statusGroup ? statusGroup.statuses.includes(r.status) : r.status === filters.status)) {
       return false;
     }
 
@@ -372,17 +372,17 @@ export function filterAndSortCandidates(
     }
 
     // 5. Source
-    if (filters.source !== "all" && r.data.source !== filters.source) {
+    if (filters.source !== "all" && (r.data.source || "Khác") !== filters.source) {
       return false;
     }
 
     // 6. Fit score
-    const fit = Number(r.data.fit);
-    if (filters.fitScore === "high" && !(fit >= 80)) return false;
-    if (filters.fitScore === "medium" && !(fit >= 60 && fit < 80)) return false;
-    if (filters.fitScore === "low" && !(fit < 60 && !isNaN(fit) && r.data.fit !== ""))
+    const fit = candidateFitScore(r);
+    if (filters.fitScore === "high" && !(fit !== null && fit >= 80)) return false;
+    if (filters.fitScore === "medium" && !(fit !== null && fit >= 60 && fit < 80)) return false;
+    if (filters.fitScore === "low" && !(fit !== null && fit < 60))
       return false;
-    if (filters.fitScore === "none" && r.data.fit !== "" && r.data.fit !== undefined)
+    if (filters.fitScore === "none" && fit !== null)
       return false;
 
     // 7. Duplicate only

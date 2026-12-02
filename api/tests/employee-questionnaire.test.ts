@@ -67,10 +67,10 @@ test("explicit null clears optional years across form schema, JSON, API schema a
   }
 });
 
-test("questionnaire has four source sections, 60 optional answers and only candidate link required", () => {
-  assert.equal(employeeQuestionnaireFields.length, 60);
+test("questionnaire has four source sections, 61 optional answers including declaration and only candidate link required", () => {
+  assert.equal(employeeQuestionnaireFields.length, 61);
   assert.equal(new Set(employeeQuestionnaireFields.map((f) => f.section)).size, 4);
-  assert.equal(new Set(employeeQuestionnaireFields.map((f) => f.key)).size, 60);
+  assert.equal(new Set(employeeQuestionnaireFields.map((f) => f.key)).size, 61);
   assert.deepEqual(
     moduleMap.employeeFiles.fields.filter((f) => f.required).map((f) => f.key),
     ["candidateId"],
@@ -149,8 +149,8 @@ test("generic input cannot forge identity, document approvals, tokens or derived
     candidateCode: "Forged",
     submittedCount: 8,
     progress: 100,
-    doc4: true,
-    employeeDocuments: { 4: { status: "approved" } },
+    doc5: true,
+    employeeDocuments: { 5: { status: "approved" } },
     documentWorkflowVersion: 99,
     documentChecklistVersion: 99,
     documentRequestTokenHash: "Forged",
@@ -175,7 +175,7 @@ test("generic input cannot forge identity, document approvals, tokens or derived
   assert.equal(merged.candidateCode, "UV-1");
   assert.equal(merged.progress, 0);
   assert.equal(merged.submittedCount, 0);
-  assert.equal(merged.doc4, false);
+  assert.equal(merged.doc5, false);
   assert.equal(merged.acceptedOfferId, "accepted");
   assert.equal(merged.documentRequestTokenHash, "private");
   const legacy = {

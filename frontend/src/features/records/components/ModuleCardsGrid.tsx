@@ -6,6 +6,7 @@ import {
   Pencil,
   Trash2,
   Download,
+  Printer,
   Coins,
   Award,
   Users,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import type { Module, RecordItem } from "../../../shared/domain";
 import { displayRecordStatus } from "../lib/display-status";
+import { EvaluationHrConclusion } from "../../interviews/components/EvaluationHrConclusion";
 import { Badge } from "../../../components/ui/Badge";
 import { date, money } from "../../../lib/format";
 import { Avatar } from "../../../components/ui/Avatar";
@@ -28,6 +30,7 @@ interface ModuleCardsGridProps {
   onDelete: (record: RecordItem) => void;
   canEdit: (record: RecordItem) => boolean;
   canDelete: (record: RecordItem) => boolean;
+  onPrint?: (record: RecordItem) => void;
 }
 
 export function ModuleCardsGrid({
@@ -39,6 +42,7 @@ export function ModuleCardsGrid({
   onDelete,
   canEdit,
   canDelete,
+  onPrint,
 }: ModuleCardsGridProps) {
   return (
     <div className="module-cards-grid">
@@ -130,7 +134,9 @@ export function ModuleCardsGrid({
                 {score !== undefined && (
                   <div className="card-meta-item highlight-score">
                     <Award size={14} className="meta-icon" />
-                    <span className="meta-val">Điểm: <b>{score} / 75</b></span>
+                    <span className="meta-val">
+                      Điểm: <b>{score} / 75</b>
+                    </span>
                   </div>
                 )}
 
@@ -144,11 +150,13 @@ export function ModuleCardsGrid({
                 {quantity !== undefined && (
                   <div className="card-meta-item">
                     <Users size={14} className="meta-icon" />
-                    <span className="meta-val">Chỉ tiêu: <b>{quantity}</b></span>
+                    <span className="meta-val">
+                      Chỉ tiêu: <b>{quantity}</b>
+                    </span>
                   </div>
                 )}
 
-                {d.fileId && (
+                {config.key !== "tests" && d.fileId && (
                   <div className="card-meta-item">
                     <a
                       className="card-download-link"
@@ -163,6 +171,7 @@ export function ModuleCardsGrid({
               </div>
             </div>
 
+            {config.key === "evaluations" && <EvaluationHrConclusion decision={d.hrReviewDecision} compact />}
             <div className="card-footer-actions">
               <button
                 type="button"
@@ -174,9 +183,83 @@ export function ModuleCardsGrid({
               </button>
 
               <div className="card-extra-actions">
-                {onHrReview && (
-                  <button type="button" className="btn btn-sm primary hr-review-button" onClick={() => onHrReview(r)}>
-                    Nhận xét và kết luận của HR
+                {d.fileId && (
+                  <>
+                    <a
+                      className={
+                        config.key === "documents" ? "btn btn-sm" : "icon-btn"
+                      }
+                      href={`/api/files/${d.fileId}`}
+                      download
+                      target="_blank"
+                      rel="noreferrer"
+                      title={
+                        config.key === "tests" ? "Tải xuống bài test" : "Tải xuống tệp"
+                      }
+                      aria-label={`Tải xuống ${r.code}`}
+                    >
+                      <Download size={15} />
+                      {config.key === "documents" && <span>Tải xuống</span>}
+                    </a>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      title={config.key === "tests" ? "In bài test" : "In tệp"}
+                      aria-label={`In ${r.code}`}
+                      onClick={() => {
+                        const win = window.open(
+                          `/api/files/${d.fileId}?inline=1`,
+                          "_blank",
+                        );
+                        if (win) {
+                          win.focus();
+                          win.addEventListener?.("load", () => {
+                            try {
+                              win.print();
+                            } catch {
+                              // PDF viewer has its own print action
+                            }
+                          });
+                        }
+                      }}
+                    >
+                      <Printer size={15} />
+                    </button>
+                  </>
+                )}
+                {config.key === "documents" && !d.fileId && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled
+                    title="Chưa có file đính kèm"
+                    aria-label={`Tải xuống ${r.code}`}
+                  >
+                    <Download size={15} /> Tải xuống
+                  </button>
+                )}
+                {onPrint && (
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title={
+                      config.key === "plans"
+                        ? "Xem trước bản in kế hoạch"
+                        : "Xem trước bản in đề xuất"
+                    }
+                    aria-label={`Xem trước bản in ${r.code}`}
+                    onClick={() => onPrint(r)}
+                  >
+                    <Printer size={15} />
+                  </button>
+                )}
+                {onHrReview && !d.hrReviewDecision && (
+                  <button
+                    type="button"
+                    className="btn btn-sm primary hr-review-button"
+                    onClick={() => onHrReview(r)}
+                  >
+                    Kết luận
                   </button>
                 )}
                 {canEdit(r) && (
